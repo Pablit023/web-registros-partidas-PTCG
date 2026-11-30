@@ -1,8 +1,11 @@
 // Fotos de las cartas, de la API pública de TCGdex (https://tcgdex.dev), igual que la traducción:
 // busca la expansión por su código oficial, como TWM, y la carta por su número. Usa la foto en
-// español si TCGdex la tiene y, si no, la inglesa. Sin conexión, las cartas se enseñan sin foto.
+// español si TCGdex la tiene y, si no, la inglesa.
+// Las fotos de las cartas de los mazos se descargan al guardar el mazo y se quedan en la base de
+// datos local, así que salen aunque no haya conexión. Si falta alguna, se descarga al enseñarla.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { db } from './db';
 import { basicEnergyLogName, normalizeCardNumber, SET_CODE_ALIASES } from '../domain/cardNames';
 import type { CardCategory } from '../domain/types';
 
@@ -129,38 +132,113 @@ export async function loadCardImages(
   return result;
 }
 
-/** La foto de una carta dentro del resultado de `useCardImages`. */
-export function imageOf(images: Map<string, string>, card: CardRef): string | undefined {
+function imageKey(card: CardRef): string | null {
   const lookup = imageLookup(card);
-  return lookup ? images.get(`${lookup.set}|${lookup.number}`) : undefined;
+  return lookup ? `${lookup.set}|${lookup.number}` : null;
 }
 
-/** Carga las fotos de unas cartas. Empieza vacío y se rellena cuando llegan. */
+function keysOf(cards: CardRef[]): string[] {
+  return [...new Set(cards.map(imageKey).filter((key) => key !== null))].sort();
+}
+
+function refOf(key: string): CardRef {
+  const [set = '', number = ''] = key.split('|');
+  return { name: '', set, number };
+}
+
+/** Descarga las fotos de `keys` que estén en `urls` y las guarda. Devuelve cuántas ha guardado. */
+async function storeImages(urls: Map<string, string>, keys: string[], fetchFn: Fetch) {
+  const saved = await Promise.all(
+    keys.map(async (key) => {
+      const url = urls.get(key);
+      if (!url) return false;
+      try {
+        const response = await fetchFn(url);
+        if (!response.ok) return false;
+        await db.cardImages.put({ key, blob: await response.blob() });
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+  );
+  return saved.filter(Boolean).length;
+}
+
+/**
+ * Guarda en la base de datos local las fotos de unas cartas que aún no estén. Se usa al guardar un
+ * mazo. Sin conexión no hace nada: las que falten se descargan la próxima vez que se enseñen.
+ */
+export async function saveCardImages(
+  cards: CardRef[],
+  fetchFn: Fetch = (url) => fetch(url),
+): Promise<number> {
+  try {
+    const keys = keysOf(cards);
+    const stored = await db.cardImages.bulkGet(keys);
+    const missing = keys.filter((_, i) => !stored[i]);
+    if (missing.length === 0) return 0;
+    const urls = await loadCardImages(missing.map(refOf), fetchFn);
+    return await storeImages(urls, missing, fetchFn);
+  } catch {
+    return 0;
+  }
+}
+
+/** La foto de una carta dentro del resultado de `useCardImages`. */
+export function imageOf(images: Map<string, string>, card: CardRef): string | undefined {
+  const key = imageKey(card);
+  return key ? images.get(key) : undefined;
+}
+
+/**
+ * Las fotos de unas cartas: las guardadas en local y, si falta alguna, la descarga y la guarda.
+ * Mientras tanto, o si no se puede guardar, usa la foto de TCGdex directamente.
+ */
 export function useCardImages(cards: CardRef[]): Map<string, string> {
-  const [images, setImages] = useState(() => new Map<string, string>());
-  const wanted = cards
-    .map(imageLookup)
-    .filter((l) => l !== null)
-    .map((l) => `${l.set}|${l.number}`)
-    .sort()
-    .join(',');
+  const [local, setLocal] = useState(() => new Map<string, string>());
+  const [remote, setRemote] = useState(() => new Map<string, string>());
+  const wanted = keysOf(cards).join(',');
 
   useEffect(() => {
     if (!wanted) return;
+    const keys = wanted.split(',');
     let active = true;
-    const refs = wanted.split(',').map((key) => {
-      const [set = '', number = ''] = key.split('|');
-      return { name: '', set, number };
-    });
-    void loadCardImages(refs).then((loaded) => {
-      if (active) setImages(loaded);
-    });
+    const created: string[] = [];
+
+    /** Enseña las guardadas y devuelve cuáles son. */
+    async function showStored(): Promise<Set<string>> {
+      const rows = await db.cardImages.bulkGet(keys);
+      if (!active) return new Set(keys);
+      const urls = new Map<string, string>();
+      for (const row of rows) {
+        if (!row) continue;
+        const url = URL.createObjectURL(row.blob);
+        created.push(url);
+        urls.set(row.key, url);
+      }
+      setLocal(urls);
+      return new Set(urls.keys());
+    }
+
+    async function load() {
+      const stored = await showStored();
+      const missing = keys.filter((key) => !stored.has(key));
+      if (missing.length === 0) return;
+      const urls = await loadCardImages(missing.map(refOf));
+      if (!active) return;
+      setRemote(urls);
+      if ((await storeImages(urls, missing, (url) => fetch(url))) > 0) await showStored();
+    }
+
+    load().catch(() => undefined);
     return () => {
       active = false;
+      created.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [wanted]);
 
-  return images;
+  return useMemo(() => new Map([...remote, ...local]), [remote, local]);
 }
 
 /** Solo para los tests: vacía la caché de expansiones. */

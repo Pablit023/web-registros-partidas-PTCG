@@ -31,7 +31,7 @@ App web local para registrar y analizar tus partidas de **Pokémon TCG Live**: i
 ## 🔄 Cómo funciona una partida
 
 1. **Importa tu mazo** en _Mis mazos_: en TCG Live abre el mazo, pulsa _Exportar_ y pega el texto. TCG Live exporta los nombres en inglés y escribe el log en español, así que al guardar el mazo cada carta se traduce con [TCGdex](https://tcgdex.dev) por su expansión y número (las Energías básicas, sin conexión). Si alguna no se encuentra, o no tenías conexión, escribe su nombre en _Editar_ o pulsa _Traducir las que faltan_.
-2. **Crea la partida** en _Nueva partida_ y pulsa las 6 cartas que han quedado como premios. Cada carta sale con su foto de [TCGdex](https://tcgdex.dev) (en español si la tiene); sin conexión, salen solo con el nombre.
+2. **Crea la partida** en _Nueva partida_ y pulsa las 6 cartas que han quedado como premios. Cada carta sale con su foto de [TCGdex](https://tcgdex.dev) (en español si la tiene). Las fotos de tus mazos se descargan al guardarlos y se quedan en el navegador, así que también salen sin conexión. No van en la copia de seguridad: se vuelven a descargar.
 3. **Al terminar, pega el log** en la partida. Se lee solo al pegarlo (o con _Leer log_):
    - jugadores, quién empezó y número de turnos;
    - ganador y cómo terminó (premios, rendición, sin Pokémon, sin cartas);

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { DeckIcons } from '../components/DeckIcons';
 import { CATEGORY_LABEL, Empty, PageHeader } from '../components/ui';
+import { saveCardImages } from '../data/cardImages';
 import { translateDeckCards, type TranslationResult } from '../data/cardTranslation';
 import { db, newId, setCurrentDeck } from '../data/db';
 import { useArchetypes, useDecks } from '../data/hooks';
@@ -97,6 +98,8 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
       rawText: text,
     });
     if (makeCurrent || isFirst) await setCurrentDeck(id);
+    // Las fotos de las cartas se bajan en segundo plano, para tenerlas sin conexión.
+    void saveCardImages(translation.cards);
     setName('');
     setText('');
     setLastImport(translation);
@@ -251,6 +254,7 @@ function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
       cards: withTranslations(parsed.cards),
       rawText: text,
     });
+    void saveCardImages(parsed.cards);
     onClose();
   }
 

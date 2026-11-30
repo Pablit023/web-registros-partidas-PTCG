@@ -1,5 +1,13 @@
+import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearCardImageCache, imageLookup, imageOf, loadCardImages } from './cardImages';
+import {
+  clearCardImageCache,
+  imageLookup,
+  imageOf,
+  loadCardImages,
+  saveCardImages,
+} from './cardImages';
+import { db } from './db';
 
 const IMG = 'https://assets.tcgdex.net';
 
@@ -20,6 +28,8 @@ function fakeTcgdex() {
           { localId: '020', image: `${IMG}/en/sv/sv05/020` },
         ],
       });
+    if (url.startsWith(IMG) && url.endsWith('/low.webp'))
+      return new Response(new Blob([url], { type: 'image/webp' }));
     if (url.endsWith('/en/sets/sve'))
       return json({ cards: [{ localId: '2', image: `${IMG}/en/sv/sve/2` }] });
     return json({}, 404);
@@ -76,5 +86,37 @@ describe('loadCardImages', () => {
     });
     const images = await loadCardImages([{ name: 'A', set: 'TEF', number: '144' }], fetchFn);
     expect(images.size).toBe(0);
+  });
+});
+
+describe('saveCardImages', () => {
+  beforeEach(async () => {
+    clearCardImageCache();
+    await db.cardImages.clear();
+  });
+
+  it('guarda en local las fotos del mazo y no vuelve a bajar las que ya tiene', async () => {
+    const fetchFn = fakeTcgdex();
+    const cards = [
+      { name: 'Buddy-Buddy Poffin', set: 'TEF', number: '144' },
+      { name: 'Fire Energy', set: '', number: '' },
+      { name: 'Unknown Card', set: 'XYZ', number: '1' },
+    ];
+    expect(await saveCardImages(cards, fetchFn)).toBe(2);
+    const stored = await db.cardImages.get('TEF|144');
+    expect(await stored?.blob.text()).toBe(`${IMG}/es/sv/sv05/144/low.webp`);
+    expect(await db.cardImages.count()).toBe(2);
+
+    fetchFn.mockClear();
+    expect(await saveCardImages(cards.slice(0, 2), fetchFn)).toBe(0);
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('sin conexión no guarda nada y no falla', async () => {
+    const fetchFn = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    expect(await saveCardImages([{ name: 'A', set: 'TEF', number: '144' }], fetchFn)).toBe(0);
+    expect(await db.cardImages.count()).toBe(0);
   });
 });

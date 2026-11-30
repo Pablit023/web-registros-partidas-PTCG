@@ -11,7 +11,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ### Added
 
-- Al elegir los premios, cada carta sale con su foto, y los premios elegidos llevan una miniatura, también en la partida. Las fotos vienen de TCGdex (en español si las tiene, si no en inglés) y se guardan en el navegador; sin conexión, las cartas salen sin foto como antes.
+- Al elegir los premios, cada carta sale con su foto, y los premios elegidos llevan una miniatura, también en la partida. Las fotos vienen de TCGdex (en español si las tiene, si no en inglés).
+- Las fotos de las cartas de un mazo se descargan al crearlo o editarlo y se guardan en la base de datos del navegador, así que salen aunque no haya conexión. Los mazos que ya tenías las descargan la primera vez que eliges premios con ellos.
 
 ## [0.0.8] - 2026-11-23
 
