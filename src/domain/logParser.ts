@@ -11,6 +11,12 @@
 
 import type { GameResult } from './types';
 
+/** Avisos al leer el log. La pantalla los muestra en el idioma elegido. */
+export type LogWarning =
+  | { type: 'noPlayers' }
+  | { type: 'nameNotFound'; name: string; players: string[] }
+  | { type: 'noWinner' };
+
 export interface ParsedLog {
   players: string[];
   me: string | null;
@@ -27,7 +33,7 @@ export interface ParsedLog {
   /** Cartas que fueron a tu mano al coger premios. */
   myPrizeCards: string[];
   prizesTaken: Record<string, number>;
-  warnings: string[];
+  warnings: LogWarning[];
 }
 
 const NOT_A_CARD =
@@ -53,14 +59,12 @@ export function findPlayers(log: string): string[] {
 }
 
 export function parseGameLog(log: string, playerName: string): ParsedLog {
-  const warnings: string[] = [];
+  const warnings: LogWarning[] = [];
   const players = findPlayers(log);
   const me = players.find((p) => p.toLowerCase() === playerName.trim().toLowerCase()) ?? null;
-  if (players.length === 0) warnings.push('No se han encontrado jugadores en el log.');
+  if (players.length === 0) warnings.push({ type: 'noPlayers' });
   else if (!me) {
-    warnings.push(
-      `Tu nombre "${playerName}" no aparece en el log (jugadores: ${players.join(', ')}). Cámbialo en Ajustes.`,
-    );
+    warnings.push({ type: 'nameNotFound', name: playerName, players });
   }
   const opponent = players.find((p) => p !== me) ?? null;
 
@@ -171,7 +175,7 @@ export function parseGameLog(log: string, playerName: string): ParsedLog {
   }
 
   if (winner === null && !tie && turns > 0) {
-    warnings.push('No se ha encontrado quién ganó: elige el resultado a mano.');
+    warnings.push({ type: 'noWinner' });
   }
 
   let result: GameResult | null = null;

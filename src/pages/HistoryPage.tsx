@@ -7,10 +7,12 @@ import { useArchetypes, useGames } from '../data/hooks';
 import { formatPercent, overall } from '../domain/stats';
 import { type GameScope, gamesInScope } from '../domain/tournaments';
 import type { GameResult } from '../domain/types';
+import { useT } from '../i18n';
 
 type ResultFilter = 'all' | GameResult | 'in_progress';
 
 export function HistoryPage() {
+  const t = useT();
   const games = useGames();
   const archetypes = useArchetypes();
   const [resultFilter, setResultFilter] = useState<ResultFilter>('all');
@@ -42,16 +44,17 @@ export function HistoryPage() {
 
   return (
     <>
-      <PageHeader title="Historial">
+      <PageHeader title={t.history.title}>
         <Link className="button primary" to="/partidas/nueva">
-          Nueva partida
+          {t.common.newGame}
         </Link>
       </PageHeader>
 
       {games.length === 0 ? (
         <Empty>
-          Aún no hay partidas. Importa tu mazo en <Link to="/mazos">Mis mazos</Link> y crea la
-          primera.
+          {t.history.empty.before}
+          <Link to="/mazos">{t.history.empty.link}</Link>
+          {t.history.empty.after}
         </Empty>
       ) : (
         <>
@@ -60,21 +63,21 @@ export function HistoryPage() {
             <select
               value={resultFilter}
               onChange={(e) => setResultFilter(e.target.value as ResultFilter)}
-              aria-label="Filtrar por resultado"
+              aria-label={t.history.filterResult}
             >
-              <option value="all">Todos los resultados</option>
-              <option value="win">Victorias</option>
-              <option value="loss">Derrotas</option>
-              <option value="tie">Empates</option>
-              <option value="in_progress">En curso</option>
+              <option value="all">{t.history.allResults}</option>
+              <option value="win">{t.history.wins}</option>
+              <option value="loss">{t.history.losses}</option>
+              <option value="tie">{t.history.ties}</option>
+              <option value="in_progress">{t.history.inProgress}</option>
             </select>
             <select
               value={archetypeFilter}
               onChange={(e) => setArchetypeFilter(e.target.value)}
-              aria-label="Filtrar por mazo rival"
+              aria-label={t.history.filterArchetype}
             >
-              <option value="">Todos los mazos rivales</option>
-              <option value="unknown">Desconocido</option>
+              <option value="">{t.history.allArchetypes}</option>
+              <option value="unknown">{t.common.unknown}</option>
               {archetypes?.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -83,19 +86,19 @@ export function HistoryPage() {
             </select>
             <input
               type="search"
-              placeholder="Buscar rival, mazo o notas"
+              placeholder={t.history.search}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
             <span className="muted">
-              {filtered.length} partidas · {total.wins}-{total.losses}
+              {t.common.games(filtered.length)} · {total.wins}-{total.losses}
               {total.ties > 0 ? `-${total.ties}` : ''}
-              {total.games > 0 && ` · ${formatPercent(total.winRate)} victorias`}
+              {total.games > 0 && t.history.winsSuffix(formatPercent(total.winRate))}
             </span>
           </div>
 
           <GamesTable games={filtered} showTournament={scope !== 'casual'} />
-          {filtered.length === 0 && <Empty>Ninguna partida cumple los filtros.</Empty>}
+          {filtered.length === 0 && <Empty>{t.history.noMatches}</Empty>}
         </>
       )}
     </>

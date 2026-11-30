@@ -1,5 +1,7 @@
 // Modelo de datos de la app. Todo se guarda en el navegador (IndexedDB), nunca en un servidor.
 
+import type { Language } from '../i18n';
+
 export type CardCategory = 'pokemon' | 'trainer' | 'energy';
 
 export interface DeckCard {
@@ -94,4 +96,6 @@ export interface Settings {
   saveToDisk?: boolean;
   /** Torneo en curso: las partidas nuevas se guardan en él. */
   activeTournamentId?: string | null;
+  /** Idioma de la app. Sin él, o null, se usa el del navegador. */
+  language?: Language | null;
 }

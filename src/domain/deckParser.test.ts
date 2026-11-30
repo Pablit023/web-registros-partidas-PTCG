@@ -52,7 +52,10 @@ describe('parseDeckList', () => {
   it('avisa si el mazo no tiene 60 cartas o hay líneas raras', () => {
     const parsed = parseDeckList('Pokémon: 4\n4 Dreepy TWM 128\nesto no es una carta');
     expect(parsed.total).toBe(4);
-    expect(parsed.warnings).toHaveLength(2);
+    expect(parsed.warnings).toEqual([
+      { type: 'unreadableLine', line: 'esto no es una carta' },
+      { type: 'wrongSize', total: 4 },
+    ]);
   });
 
   it('devuelve un mazo vacío sin texto', () => {

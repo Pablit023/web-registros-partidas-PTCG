@@ -4,6 +4,7 @@
 
 import { basicEnergyLogName, normalizeCardNumber, SET_CODE_ALIASES } from '../domain/cardNames';
 import type { DeckCard } from '../domain/types';
+import { getMessages } from '../i18n';
 
 const API = 'https://api.tcgdex.net/v2/es';
 
@@ -73,7 +74,7 @@ export async function translateDeckCards(
         }
         logName = (await set)?.get(normalizeCardNumber(card.number)) ?? null;
       } catch {
-        error = 'No se ha podido conectar con TCGdex para traducir las cartas.';
+        error = getMessages().decks.tcgdexUnreachable;
       }
     }
     if (logName) {

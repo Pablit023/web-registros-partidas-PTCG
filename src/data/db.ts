@@ -4,6 +4,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { META_SEED } from '../domain/metaSeed';
 import type { Archetype, Deck, Game, Settings, Tournament } from '../domain/types';
+import { getMessages } from '../i18n';
 
 /** La foto de una carta, descargada de TCGdex. No va en la copia de seguridad: se vuelve a bajar. */
 export interface StoredCardImage {
@@ -128,7 +129,7 @@ export async function importBackup(data: unknown): Promise<void> {
     !Array.isArray(backup.games) ||
     !Array.isArray(backup.archetypes)
   ) {
-    throw new Error('El archivo no es una copia de seguridad de esta app.');
+    throw new Error(getMessages().settings.notBackup);
   }
   const tables = [db.decks, db.games, db.archetypes, db.settings, db.tournaments];
   await db.transaction('rw', tables, async () => {

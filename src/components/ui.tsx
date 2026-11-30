@@ -1,19 +1,8 @@
 // Piezas pequeñas que se repiten en varias pantallas.
 
 import type { ReactNode } from 'react';
-import type { CardCategory, GameResult } from '../domain/types';
-
-export const CATEGORY_LABEL: Record<CardCategory, string> = {
-  pokemon: 'Pokémon',
-  trainer: 'Entrenador',
-  energy: 'Energía',
-};
-
-export const RESULT_LABEL: Record<GameResult, string> = {
-  win: 'Victoria',
-  loss: 'Derrota',
-  tie: 'Empate',
-};
+import type { GameResult } from '../domain/types';
+import { getLocale, useT } from '../i18n';
 
 /** Victoria, derrota o empate; pulsar el elegido lo quita. */
 export function ResultPicker({
@@ -23,8 +12,9 @@ export function ResultPicker({
   value: GameResult | null;
   onChange: (result: GameResult | null) => void;
 }) {
+  const t = useT();
   return (
-    <div className="segmented" role="radiogroup" aria-label="Resultado">
+    <div className="segmented" role="radiogroup" aria-label={t.resultLabel}>
       {(['win', 'loss', 'tie'] as const).map((r) => (
         <button
           key={r}
@@ -33,7 +23,7 @@ export function ResultPicker({
           className={value === r ? `selected sel-${r}` : ''}
           onClick={() => onChange(value === r ? null : r)}
         >
-          {RESULT_LABEL[r]}
+          {t.results[r]}
         </button>
       ))}
     </div>
@@ -41,8 +31,9 @@ export function ResultPicker({
 }
 
 export function ResultBadge({ result }: { result: GameResult | null }) {
-  if (result === null) return <span className="badge badge-pending">En curso</span>;
-  return <span className={`badge badge-${result}`}>{RESULT_LABEL[result]}</span>;
+  const t = useT();
+  if (result === null) return <span className="badge badge-pending">{t.results.pending}</span>;
+  return <span className={`badge badge-${result}`}>{t.results[result]}</span>;
 }
 
 export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
@@ -66,13 +57,22 @@ export function WinRateBar({ value }: { value: number }) {
   );
 }
 
-const dateFormat = new Intl.DateTimeFormat('es-ES', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-export function formatDate(iso: string): string {
-  return dateFormat.format(new Date(iso));
+/** Fecha y hora en el formato del idioma elegido. */
+export function formatDate(iso: string | Date): string {
+  const locale = getLocale();
+  let format = dateFormats.get(locale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    dateFormats.set(locale, format);
+  }
+  return format.format(new Date(iso));
+}
+
+/** Solo la hora, en el formato del idioma elegido. */
+export function formatTime(date: Date): string {
+  return new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(date);
 }
 
 /** Convierte una fecha ISO al valor de un <input type="datetime-local">, en hora local. */

@@ -5,8 +5,10 @@ import { finishTournament, resumeTournament, startTournament } from '../data/db'
 import { useActiveTournament, useGames, useTournaments } from '../data/hooks';
 import { formatPercent, overall } from '../domain/stats';
 import { gamesInScope } from '../domain/tournaments';
+import { useT } from '../i18n';
 
 export function TournamentsPage() {
+  const t = useT();
   const tournaments = useTournaments();
   const games = useGames();
   const active = useActiveTournament();
@@ -17,9 +19,9 @@ export function TournamentsPage() {
   const records = useMemo(
     () =>
       new Map(
-        (tournaments ?? []).map((t) => [
-          t.id,
-          overall(gamesInScope(games ?? [], { tournamentId: t.id })),
+        (tournaments ?? []).map((tournament) => [
+          tournament.id,
+          overall(gamesInScope(games ?? [], { tournamentId: tournament.id })),
         ]),
       ),
     [tournaments, games],
@@ -35,25 +37,25 @@ export function TournamentsPage() {
 
   return (
     <>
-      <PageHeader title="Torneos" />
+      <PageHeader title={t.tournaments.title} />
       <section className="card">
-        <h2>Nuevo torneo</h2>
+        <h2>{t.tournaments.new}</h2>
         <p className="muted">
-          Al crearlo se activa el <strong>modo torneo</strong>: las partidas nuevas se guardan en
-          él, con su ronda, hasta que lo termines. Se ven aparte en el historial, pero siguen
-          contando en las estadísticas.
+          {t.tournaments.help.before}
+          <strong>{t.tournaments.help.mode}</strong>
+          {t.tournaments.help.after}
         </p>
         <div className="form-grid">
           <label className="field">
-            Nombre
+            {t.common.name}
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Liga local de diciembre"
+              placeholder={t.tournaments.namePlaceholder}
             />
           </label>
           <label className="field">
-            Fecha
+            {t.common.date}
             <input
               type="datetime-local"
               value={date}
@@ -63,48 +65,49 @@ export function TournamentsPage() {
         </div>
         <div className="form-actions start">
           <button className="primary" disabled={name.trim() === ''} onClick={() => void create()}>
-            Empezar torneo
+            {t.tournaments.start}
           </button>
           {active && (
             <span className="muted">
-              Ahora mismo estás en <Link to={`/torneos/${active.id}`}>{active.name}</Link>: se
-              terminará el modo torneo de ese.
+              {t.tournaments.activeNow.before}
+              <Link to={`/torneos/${active.id}`}>{active.name}</Link>
+              {t.tournaments.activeNow.after}
             </span>
           )}
         </div>
       </section>
 
       <section className="card">
-        <h2>Tus torneos</h2>
+        <h2>{t.tournaments.yours}</h2>
         {tournaments.length === 0 ? (
-          <Empty>Todavía no has jugado ningún torneo.</Empty>
+          <Empty>{t.tournaments.empty}</Empty>
         ) : (
           <table className="table games">
             <thead>
               <tr>
-                <th>Torneo</th>
-                <th>Fecha</th>
-                <th className="num">Partidas</th>
-                <th className="num">V-D-E</th>
-                <th className="num">% victorias</th>
-                <th>Estado</th>
-                <th aria-label="Acciones" />
+                <th>{t.common.tournament}</th>
+                <th>{t.common.date}</th>
+                <th className="num">{t.tournament.games}</th>
+                <th className="num">{t.common.winsShort}</th>
+                <th className="num">{t.common.winRate}</th>
+                <th>{t.tournaments.status}</th>
+                <th aria-label={t.tournaments.actions} />
               </tr>
             </thead>
             <tbody>
-              {tournaments.map((t) => {
-                const record = records.get(t.id);
+              {tournaments.map((tournament) => {
+                const record = records.get(tournament.id);
                 return (
                   <tr
-                    key={t.id}
-                    onClick={() => navigate(`/torneos/${t.id}`)}
-                    onKeyDown={(e) => e.key === 'Enter' && navigate(`/torneos/${t.id}`)}
+                    key={tournament.id}
+                    onClick={() => navigate(`/torneos/${tournament.id}`)}
+                    onKeyDown={(e) => e.key === 'Enter' && navigate(`/torneos/${tournament.id}`)}
                     tabIndex={0}
                   >
                     <td>
-                      <strong>{t.name}</strong>
+                      <strong>{tournament.name}</strong>
                     </td>
-                    <td>{formatDate(t.startedAt)}</td>
+                    <td>{formatDate(tournament.startedAt)}</td>
                     <td className="num">{record?.games ?? 0}</td>
                     <td className="num">
                       {record ? `${record.wins}-${record.losses}-${record.ties}` : '0-0-0'}
@@ -113,19 +116,23 @@ export function TournamentsPage() {
                       {record && record.games > 0 ? formatPercent(record.winRate) : '—'}
                     </td>
                     <td>
-                      {active?.id === t.id ? (
-                        <span className="badge badge-current">Activo</span>
-                      ) : t.finishedAt ? (
-                        <span className="muted">Terminado</span>
+                      {active?.id === tournament.id ? (
+                        <span className="badge badge-current">{t.tournaments.active}</span>
+                      ) : tournament.finishedAt ? (
+                        <span className="muted">{t.common.finished}</span>
                       ) : (
-                        <span className="muted">Sin terminar</span>
+                        <span className="muted">{t.tournaments.unfinished}</span>
                       )}
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
-                      {active?.id === t.id ? (
-                        <button onClick={() => void finishTournament(t.id)}>Terminar</button>
+                      {active?.id === tournament.id ? (
+                        <button onClick={() => void finishTournament(tournament.id)}>
+                          {t.tournaments.finish}
+                        </button>
                       ) : (
-                        <button onClick={() => void resumeTournament(t.id)}>Activar</button>
+                        <button onClick={() => void resumeTournament(tournament.id)}>
+                          {t.common.activate}
+                        </button>
                       )}
                     </td>
                   </tr>

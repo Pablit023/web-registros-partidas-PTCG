@@ -4,6 +4,7 @@ import { useArchetypes, useDecks, useTournaments } from '../data/hooks';
 import { guessDeckIcons } from '../domain/pokemonIcons';
 import { PRIZE_COUNT } from '../domain/prizes';
 import type { Game } from '../domain/types';
+import { useT } from '../i18n';
 import { DeckIcons } from './DeckIcons';
 import { formatDate, ResultBadge } from './ui';
 
@@ -20,6 +21,7 @@ export function GamesTable({
   showTournament?: boolean;
   showRound?: boolean;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const archetypes = useArchetypes();
   const decks = useDecks();
@@ -45,16 +47,16 @@ export function GamesTable({
     <table className="table games">
       <thead>
         <tr>
-          {showRound && <th>Ronda</th>}
-          <th>Fecha</th>
-          <th>Resultado</th>
-          <th>Mi mazo</th>
-          <th>Mazo rival</th>
-          <th>Rival</th>
-          <th>Turno</th>
-          <th>Turnos</th>
-          <th>Premios</th>
-          {showTournament && <th>Torneo</th>}
+          {showRound && <th>{t.common.round}</th>}
+          <th>{t.common.date}</th>
+          <th>{t.gamesTable.result}</th>
+          <th>{t.common.myDeck}</th>
+          <th>{t.common.opponentDeck}</th>
+          <th>{t.gamesTable.opponent}</th>
+          <th>{t.gamesTable.turnOrder}</th>
+          <th>{t.common.turns}</th>
+          <th>{t.gamesTable.prizes}</th>
+          {showTournament && <th>{t.common.tournament}</th>}
         </tr>
       </thead>
       <tbody>
@@ -81,11 +83,17 @@ export function GamesTable({
               <td>
                 <DeckIcons
                   icons={archetype?.icons ?? []}
-                  label={archetype?.name ?? 'Desconocido'}
+                  label={archetype?.name ?? t.common.unknown}
                 />
               </td>
               <td>{game.opponentName || '—'}</td>
-              <td>{game.wentFirst === null ? '—' : game.wentFirst ? '1.º' : '2.º'}</td>
+              <td>
+                {game.wentFirst === null
+                  ? '—'
+                  : game.wentFirst
+                    ? t.gamesTable.first
+                    : t.gamesTable.second}
+              </td>
               <td>{game.turns ?? '—'}</td>
               <td>
                 {game.prizes.length > 0
@@ -95,7 +103,7 @@ export function GamesTable({
               {showTournament && (
                 <td>
                   {game.tournamentId
-                    ? `${tournamentNames.get(game.tournamentId) ?? 'Torneo'}${game.round ? ` · R${game.round}` : ''}`
+                    ? `${tournamentNames.get(game.tournamentId) ?? t.common.tournament}${game.round ? ` · ${t.gamesTable.roundShort(game.round)}` : ''}`
                     : '—'}
                 </td>
               )}

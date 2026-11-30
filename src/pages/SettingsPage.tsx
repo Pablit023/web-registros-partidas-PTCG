@@ -4,12 +4,23 @@ import { formatDate, PageHeader } from '../components/ui';
 import { db, exportBackup, importBackup, saveSettings } from '../data/db';
 import { disableDiskSync, enableDiskSync, fetchDiskData, useDiskStatus } from '../data/diskSync';
 import { usePlayerName } from '../data/hooks';
+import {
+  applyLanguage,
+  getMessages,
+  isLanguage,
+  LANGUAGE_NAMES,
+  LANGUAGES,
+  type Language,
+  useT,
+} from '../i18n';
 
 export function SettingsPage() {
+  const t = useT();
   const playerName = usePlayerName();
   return (
     <>
-      <PageHeader title="Ajustes" />
+      <PageHeader title={t.settings.title} />
+      <LanguageSection />
       <PlayerNameForm key={playerName} initial={playerName} />
       <DiskSection />
       <BackupSection />
@@ -17,15 +28,51 @@ export function SettingsPage() {
   );
 }
 
+/** Idioma de la app: el del navegador, o uno elegido. Se guarda en la base local. */
+function LanguageSection() {
+  const t = useT();
+  const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.language ?? null);
+
+  async function change(value: string) {
+    const language: Language | null = isLanguage(value) ? value : null;
+    applyLanguage(language);
+    await saveSettings({ language });
+  }
+
+  return (
+    <section className="card">
+      <h2>
+        <label htmlFor="language">{t.settings.language}</label>
+      </h2>
+      <p className="muted">{t.settings.languageHelp}</p>
+      <select
+        id="language"
+        value={choice ?? ''}
+        disabled={choice === undefined}
+        onChange={(e) => void change(e.target.value)}
+      >
+        <option value="">{t.settings.languageAuto}</option>
+        {LANGUAGES.map((language) => (
+          <option key={language} value={language} lang={language}>
+            {LANGUAGE_NAMES[language]}
+          </option>
+        ))}
+      </select>
+    </section>
+  );
+}
+
 function PlayerNameForm({ initial }: { initial: string }) {
+  const t = useT();
   const [name, setName] = useState(initial);
   const [saved, setSaved] = useState(false);
   return (
     <section className="card">
-      <h2>Tu nombre en TCG Live</h2>
-      <p className="muted">Con él se sabe en el log qué jugador eres tú y cuál es el rival.</p>
+      <h2>{t.settings.playerName}</h2>
+      <p className="muted">{t.settings.playerNameHelp}</p>
       <div className="form-actions start">
         <input
+          aria-label={t.settings.playerName}
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -37,15 +84,16 @@ function PlayerNameForm({ initial }: { initial: string }) {
           disabled={name.trim() === '' || name.trim() === initial}
           onClick={() => void saveSettings({ playerName: name.trim() }).then(() => setSaved(true))}
         >
-          Guardar
+          {t.common.save}
         </button>
-        {saved && <span className="ok">Guardado.</span>}
+        {saved && <span className="ok">{t.common.saved}</span>}
       </div>
     </section>
   );
 }
 
 function DiskSection() {
+  const t = useT();
   const enabled = useLiveQuery(
     async () => (await db.settings.get('settings'))?.saveToDisk ?? false,
   );
@@ -66,9 +114,11 @@ function DiskSection() {
       let keep: 'disk' | 'browser' = disk ? 'disk' : 'browser';
       if (disk && browserGames > 0) {
         keep = window.confirm(
-          `En el ordenador ya hay datos guardados el ${formatDate(disk.exportedAt)} con ` +
-            `${disk.games.length} partidas, y en este navegador hay ${browserGames}.\n\n` +
-            'Aceptar: usar los del ordenador.\nCancelar: sustituirlos por los de este navegador.',
+          getMessages().settings.confirmDisk(
+            formatDate(disk.exportedAt),
+            disk.games.length,
+            browserGames,
+          ),
         )
           ? 'disk'
           : 'browser';
@@ -83,12 +133,13 @@ function DiskSection() {
 
   return (
     <section className="card">
-      <h2>Guardar en el ordenador</h2>
+      <h2>{t.settings.disk}</h2>
       <p className="muted">
-        Guarda también tus datos en el archivo <code>datos/partidas.json</code> de la carpeta del
-        proyecto, que se actualiza solo con cada cambio. Así no dependen del navegador: si cambias
-        de navegador o borras su historial, al activarlo otra vez se cargan del archivo. La versión
-        anterior queda en <code>datos/partidas.anterior.json</code>.
+        {t.settings.diskHelp.before}
+        <code>datos/partidas.json</code>
+        {t.settings.diskHelp.middle}
+        <code>datos/partidas.anterior.json</code>
+        {t.settings.diskHelp.after}
       </p>
       <label className="toggle">
         <input
@@ -99,10 +150,10 @@ function DiskSection() {
           onChange={() => void toggle()}
         />
         <span className="toggle-track" aria-hidden="true" />
-        {enabled ? 'Activado' : 'Desactivado'}
+        {enabled ? t.settings.on : t.settings.off}
       </label>
       {enabled && status.state === 'saved' && (
-        <p className="ok">Último guardado: {formatDate(status.at.toISOString())}.</p>
+        <p className="ok">{t.settings.lastSaved(formatDate(status.at))}</p>
       )}
       {enabled && status.state === 'error' && <p className="warning">{status.message}</p>}
       {error && <p className="warning">{error}</p>}
@@ -111,6 +162,7 @@ function DiskSection() {
 }
 
 function BackupSection() {
+  const t = useT();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   async function download() {
@@ -119,37 +171,33 @@ function BackupSection() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `partidas-ptcg-${backup.exportedAt.slice(0, 10)}.json`;
+    link.download = `${t.settings.backupFile}-${backup.exportedAt.slice(0, 10)}.json`;
     link.click();
     URL.revokeObjectURL(url);
-    setMessage({ ok: true, text: `Copia descargada con ${backup.games.length} partidas.` });
+    setMessage({ ok: true, text: t.settings.downloaded(backup.games.length) });
   }
 
   async function restore(file: File) {
-    if (!window.confirm('Esto sustituye todos tus datos por los de la copia. ¿Seguir?')) return;
+    if (!window.confirm(t.settings.confirmRestore)) return;
     try {
       await importBackup(JSON.parse(await file.text()));
-      setMessage({ ok: true, text: 'Copia restaurada.' });
+      setMessage({ ok: true, text: t.settings.restored });
     } catch (error) {
-      const text =
-        error instanceof SyntaxError ? 'El archivo no es un JSON válido.' : String(error);
+      const text = error instanceof SyntaxError ? t.settings.invalidJson : String(error);
       setMessage({ ok: false, text: text.replace(/^Error: /, '') });
     }
   }
 
   return (
     <section className="card">
-      <h2>Copia de seguridad</h2>
-      <p className="muted">
-        Descarga todos tus datos en un archivo para guardarlo donde quieras o llevarlo a otro
-        ordenador, y restáuralo cuando lo necesites.
-      </p>
+      <h2>{t.settings.backup}</h2>
+      <p className="muted">{t.settings.backupHelp}</p>
       <div className="form-actions start">
         <button className="primary" onClick={() => void download()}>
-          Descargar copia
+          {t.settings.download}
         </button>
         <label className="button">
-          Restaurar copia
+          {t.settings.restore}
           <input
             type="file"
             accept="application/json,.json"

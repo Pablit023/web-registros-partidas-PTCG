@@ -7,8 +7,10 @@ import { formatKeyCards, parseKeyCards } from '../domain/keyCards';
 import { parseIcons } from '../domain/pokemonIcons';
 import { META_SEED } from '../domain/metaSeed';
 import type { Archetype } from '../domain/types';
+import { getMessages, useT } from '../i18n';
 
 export function MetaPage() {
+  const t = useT();
   const archetypes = useArchetypes();
   const [filter, setFilter] = useState('');
   if (archetypes === undefined) return null;
@@ -21,8 +23,8 @@ export function MetaPage() {
   );
 
   async function add() {
-    await db.archetypes.add({ id: newId(), name: 'Nuevo mazo', keyCards: [] });
-    setFilter('Nuevo mazo');
+    await db.archetypes.add({ id: newId(), name: t.meta.newDeck, keyCards: [] });
+    setFilter(t.meta.newDeck);
   }
 
   async function restoreSeed() {
@@ -31,32 +33,29 @@ export function MetaPage() {
 
   return (
     <>
-      <PageHeader title="Mazos del meta">
+      <PageHeader title={t.meta.title}>
         {missingSeed.length > 0 && (
-          <button onClick={() => void restoreSeed()}>
-            Recuperar {missingSeed.length} mazos de la lista inicial
-          </button>
+          <button onClick={() => void restoreSeed()}>{t.meta.restore(missingSeed.length)}</button>
         )}
         <button className="primary" onClick={() => void add()}>
-          Añadir mazo
+          {t.meta.add}
         </button>
       </PageHeader>
       <p className="muted">
-        La detección busca en el log las <strong>cartas clave</strong> de cada mazo. Escribe una por
-        línea con su peso delante: 3 para la carta principal, 2 para su línea evolutiva, 1 para
-        cartas de apoyo. Usa el nombre del Pokémon sin dueño (&quot;Zoroark ex&quot; encuentra
-        &quot;Zoroark ex de N&quot;). Los <strong>iconos</strong> son hasta 2 Pokémon en inglés,
-        como en Limitless: &quot;dragapult&quot; o &quot;kangaskhan-mega&quot;. Lista inicial basada
-        en Limitless TCG, noviembre de 2026.
+        {t.meta.help.before}
+        <strong>{t.meta.help.keyCards}</strong>
+        {t.meta.help.middle}
+        <strong>{t.meta.help.icons}</strong>
+        {t.meta.help.after}
       </p>
       <input
         className="search"
         type="search"
-        placeholder="Buscar mazo"
+        placeholder={t.meta.search}
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
       />
-      {shown.length === 0 && <Empty>No hay mazos con ese nombre.</Empty>}
+      {shown.length === 0 && <Empty>{t.meta.noMatches}</Empty>}
       <div className="meta-grid">
         {shown.map((archetype) => (
           <ArchetypeCard key={archetype.id} archetype={archetype} />
@@ -67,6 +66,7 @@ export function MetaPage() {
 }
 
 function ArchetypeCard({ archetype }: { archetype: Archetype }) {
+  const t = useT();
   const [name, setName] = useState(archetype.name);
   const [cardsText, setCardsText] = useState(formatKeyCards(archetype.keyCards));
   const savedIcons = (archetype.icons ?? []).join(', ');
@@ -90,8 +90,7 @@ function ArchetypeCard({ archetype }: { archetype: Archetype }) {
 
   async function remove() {
     const games = await db.games.where('archetypeId').equals(archetype.id).count();
-    const warning = games > 0 ? ` Sus ${games} partidas pasarán a "Desconocido".` : '';
-    if (!window.confirm(`¿Borrar "${archetype.name}"?${warning}`)) return;
+    if (!window.confirm(getMessages().meta.confirmDelete(archetype.name, games))) return;
     await db.transaction('rw', db.archetypes, db.games, async () => {
       await db.games.where('archetypeId').equals(archetype.id).modify({ archetypeId: null });
       await db.archetypes.delete(archetype.id);
@@ -106,29 +105,29 @@ function ArchetypeCard({ archetype }: { archetype: Archetype }) {
           className="archetype-name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          aria-label="Nombre del mazo"
+          aria-label={t.meta.deckName}
         />
       </div>
       <input
         value={iconsText}
         onChange={(e) => setIconsText(e.target.value)}
-        aria-label="Iconos"
-        placeholder="Iconos: dragapult, dusknoir"
-        title="Hasta 2 Pokémon en inglés, separados por comas"
+        aria-label={t.meta.icons}
+        placeholder={t.meta.iconsPlaceholder}
+        title={t.meta.iconsHelp}
       />
       <textarea
         rows={Math.max(3, cardsText.split('\n').length)}
         value={cardsText}
         onChange={(e) => setCardsText(e.target.value)}
-        aria-label="Cartas clave"
+        aria-label={t.meta.keyCards}
         placeholder={'3 Dragapult ex\n2 Drakloak'}
       />
       <div className="form-actions">
         <button className="danger" onClick={() => void remove()}>
-          Borrar
+          {t.common.delete}
         </button>
         <button className="primary" disabled={!dirty} onClick={() => void save()}>
-          Guardar
+          {t.common.save}
         </button>
       </div>
     </section>

@@ -4,19 +4,30 @@ import { Link, NavLink, Outlet } from 'react-router';
 import { db } from '../data/db';
 import { startDiskSync, stopDiskSync, useDiskStatus } from '../data/diskSync';
 import { useActiveTournament } from '../data/hooks';
+import { applyLanguage, type Messages, useT } from '../i18n';
+import { formatTime } from './ui';
 
-const LINKS = [
-  { to: '/', label: 'Historial', end: true },
-  { to: '/partidas/nueva', label: 'Nueva partida' },
-  { to: '/torneos', label: 'Torneos' },
-  { to: '/estadisticas', label: 'Estadísticas' },
-  { to: '/mazos', label: 'Mis mazos' },
-  { to: '/meta', label: 'Meta' },
-  { to: '/ajustes', label: 'Ajustes' },
+const LINKS: { to: string; label: keyof Messages['nav']; end?: boolean }[] = [
+  { to: '/', label: 'history', end: true },
+  { to: '/partidas/nueva', label: 'newGame' },
+  { to: '/torneos', label: 'tournaments' },
+  { to: '/estadisticas', label: 'stats' },
+  { to: '/mazos', label: 'decks' },
+  { to: '/meta', label: 'meta' },
+  { to: '/ajustes', label: 'settings' },
 ];
 
 export function Layout() {
-  const saveToDisk = useLiveQuery(async () => (await db.settings.get('settings'))?.saveToDisk);
+  const t = useT();
+  const settings = useLiveQuery(() => db.settings.get('settings'));
+  const saveToDisk = settings?.saveToDisk;
+  const language = settings?.language;
+  const loaded = settings !== undefined;
+
+  // El idioma guardado manda; también cuando llega de una copia restaurada o del ordenador.
+  useEffect(() => {
+    if (loaded) applyLanguage(language ?? null);
+  }, [loaded, language]);
 
   useEffect(() => {
     if (!saveToDisk) return;
@@ -26,14 +37,14 @@ export function Layout() {
 
   return (
     <div className="app">
-      <nav className="sidebar" aria-label="Principal">
+      <nav className="sidebar" aria-label={t.nav.label}>
         <div className="brand">
           <img src="/favicon.svg" alt="" width={28} height={28} />
-          <span>Registro PTCG</span>
+          <span>{t.nav.brand}</span>
         </div>
         {LINKS.map((link) => (
           <NavLink key={link.to} to={link.to} end={link.end} className="nav-link">
-            {link.label}
+            {t.nav[link.label]}
           </NavLink>
         ))}
         <ActiveTournament />
@@ -46,17 +57,15 @@ export function Layout() {
   );
 }
 
-const timeFormat = new Intl.DateTimeFormat('es-ES', { timeStyle: 'short' });
-
 function DiskIndicator() {
+  const t = useT();
   const status = useDiskStatus();
   if (status.state === 'off') return null;
   const text = {
-    loading: 'Cargando del ordenador…',
-    saving: 'Guardando en el ordenador…',
-    saved:
-      status.state === 'saved' ? `Guardado en el ordenador · ${timeFormat.format(status.at)}` : '',
-    error: 'No se pudo guardar en el ordenador',
+    loading: t.disk.loading,
+    saving: t.disk.saving,
+    saved: status.state === 'saved' ? t.disk.saved(formatTime(status.at)) : '',
+    error: t.disk.error,
   }[status.state];
   return (
     <Link
@@ -72,11 +81,12 @@ function DiskIndicator() {
 
 /** Recordatorio del modo torneo en la barra lateral, con enlace al torneo. */
 function ActiveTournament() {
+  const t = useT();
   const tournament = useActiveTournament();
   if (!tournament) return null;
   return (
     <Link to={`/torneos/${tournament.id}`} className="tournament-mode">
-      <span className="tournament-mode-label">Modo torneo</span>
+      <span className="tournament-mode-label">{t.nav.tournamentMode}</span>
       <span>{tournament.name}</span>
     </Link>
   );

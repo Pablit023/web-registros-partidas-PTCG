@@ -13,6 +13,7 @@ import {
 } from '../data/hooks';
 import { nextRound } from '../domain/tournaments';
 import type { GameResult, PrizeCard } from '../domain/types';
+import { useT } from '../i18n';
 
 /** Lo que se apunta a mano en una partida de torneo, que en físico no tiene log. */
 interface QuickEntry {
@@ -32,6 +33,7 @@ const EMPTY_ENTRY: QuickEntry = {
 };
 
 export function NewGamePage() {
+  const t = useT();
   const decks = useDecks();
   const currentDeck = useCurrentDeck();
   const archetypes = useArchetypes();
@@ -55,9 +57,11 @@ export function NewGamePage() {
   if (decks.length === 0) {
     return (
       <>
-        <PageHeader title="Nueva partida" />
+        <PageHeader title={t.newGame.title} />
         <Empty>
-          Primero <Link to="/mazos">importa tu mazo</Link> desde TCG Live.
+          {t.newGame.noDecks.before}
+          <Link to="/mazos">{t.newGame.noDecks.link}</Link>
+          {t.newGame.noDecks.after}
         </Empty>
       </>
     );
@@ -113,24 +117,26 @@ export function NewGamePage() {
 
   return (
     <>
-      <PageHeader title="Nueva partida">
+      <PageHeader title={t.newGame.title}>
         <button className="primary" disabled={!deck} onClick={() => void save()}>
           {finished
-            ? 'Guardar partida'
+            ? t.game.save
             : quick || prizes.length === PRIZE_COUNT
-              ? 'Empezar partida'
-              : `Empezar con ${prizes.length}/${PRIZE_COUNT} premios`}
+              ? t.newGame.start
+              : t.newGame.startWith(prizes.length, PRIZE_COUNT)}
         </button>
       </PageHeader>
       {activeTournament && tournamentId === activeTournament.id && (
         <p className="tournament-banner">
-          Modo torneo: esta partida se guarda en <strong>{activeTournament.name}</strong>, ronda{' '}
+          {t.newGame.tournamentBanner.before}
+          <strong>{activeTournament.name}</strong>
+          {t.newGame.tournamentBanner.round}
           {round ?? '—'}.
         </p>
       )}
       <section className="card form-grid">
         <label className="field">
-          Mazo
+          {t.newGame.deck}
           <select
             value={deckId}
             onChange={(e) => {
@@ -141,7 +147,7 @@ export function NewGamePage() {
             {decks.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
-                {d.isCurrent ? ' (actual)' : ''}
+                {d.isCurrent ? t.newGame.current : ''}
               </option>
             ))}
           </select>
@@ -159,23 +165,20 @@ export function NewGamePage() {
       {quick ? (
         <>
           <section className="card">
-            <h2>Partida</h2>
-            <p className="muted">
-              Elige el mazo del rival y el resultado; lo demás es opcional. Si la juegas en TCG
-              Live, puedes empezarla sin resultado y pegar el log después.
-            </p>
+            <h2>{t.newGame.game}</h2>
+            <p className="muted">{t.newGame.quickHelp}</p>
             <ResultPicker
               value={entry.result}
               onChange={(result) => setEntry({ ...entry, result })}
             />
             <div className="form-grid">
               <label className="field">
-                Mazo rival
+                {t.common.opponentDeck}
                 <select
                   value={entry.archetypeId ?? ''}
                   onChange={(e) => setEntry({ ...entry, archetypeId: e.target.value || null })}
                 >
-                  <option value="">Desconocido</option>
+                  <option value="">{t.common.unknown}</option>
                   {archetypes?.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
@@ -184,7 +187,7 @@ export function NewGamePage() {
                 </select>
               </label>
               <label className="field">
-                ¿Quién empezó? (opcional)
+                {t.newGame.whoStartedOptional}
                 <select
                   value={entry.wentFirst === null ? '' : entry.wentFirst ? 'me' : 'rival'}
                   onChange={(e) =>
@@ -194,13 +197,13 @@ export function NewGamePage() {
                     })
                   }
                 >
-                  <option value="">Sin apuntar</option>
-                  <option value="me">Yo</option>
-                  <option value="rival">El rival</option>
+                  <option value="">{t.newGame.notNoted}</option>
+                  <option value="me">{t.common.me}</option>
+                  <option value="rival">{t.common.opponent}</option>
                 </select>
               </label>
               <label className="field">
-                Nombre del rival (opcional)
+                {t.newGame.opponentNameOptional}
                 <input
                   value={entry.opponentName}
                   onChange={(e) => setEntry({ ...entry, opponentName: e.target.value })}
@@ -208,7 +211,7 @@ export function NewGamePage() {
               </label>
             </div>
             <label className="field">
-              Notas (opcional)
+              {t.newGame.notesOptional}
               <textarea
                 rows={2}
                 value={entry.notes}
@@ -216,23 +219,22 @@ export function NewGamePage() {
               />
             </label>
             <p className="muted">
-              ¿El mazo del rival no está en la lista? Añádelo en <Link to="/meta">Meta</Link>.
+              {t.newGame.missingArchetype.before}
+              <Link to="/meta">{t.nav.meta}</Link>
+              {t.newGame.missingArchetype.after}
             </p>
           </section>
           <details className="card collapsible">
             <summary>
-              <h2>Premios (opcional)</h2>
+              <h2>{t.newGame.prizesOptional}</h2>
             </summary>
             {prizePicker}
           </details>
         </>
       ) : (
         <section className="card">
-          <h2>Tus 6 cartas de Premio</h2>
-          <p className="muted">
-            Pulsa las cartas que han quedado como premios. Al final, el log marcará las que cogiste
-            y podrás corregirlas.
-          </p>
+          <h2>{t.newGame.prizesTitle}</h2>
+          <p className="muted">{t.newGame.prizesHelp}</p>
           {prizePicker}
         </section>
       )}

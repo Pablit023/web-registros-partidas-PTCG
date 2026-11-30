@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.10] - 2026-11-30
+
+### Added
+
+- La app está en español, inglés, alemán, francés, italiano y portugués. Al abrirla usa el idioma del navegador, y en _Ajustes_ se puede elegir otro, que se guarda con tus datos. Las fechas salen en el formato de cada idioma. Los nombres de las cartas y la lectura del log siguen en español.
+
 ## [0.0.9] - 2026-11-30
 
 ### Added

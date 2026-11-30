@@ -57,7 +57,7 @@ describe('parseGameLog en otros casos', () => {
     const parsed = parseGameLog(exampleLog, 'OtroNombre');
     expect(parsed.me).toBeNull();
     expect(parsed.result).toBeNull();
-    expect(parsed.warnings[0]).toContain('OtroNombre');
+    expect(parsed.warnings[0]).toMatchObject({ type: 'nameNotFound', name: 'OtroNombre' });
   });
 
   it('no distingue mayúsculas en tu nombre', () => {
@@ -89,7 +89,7 @@ describe('parseGameLog en otros casos', () => {
   it('pide el resultado a mano si el log está cortado', () => {
     const parsed = parseGameLog('Turno de Ana\nAna ha jugado Arven.', 'Yo');
     expect(parsed.result).toBeNull();
-    expect(parsed.warnings.some((w) => w.includes('quién ganó'))).toBe(true);
+    expect(parsed.warnings).toContainEqual({ type: 'noWinner' });
   });
 
   it('no rompe con un texto vacío', () => {
