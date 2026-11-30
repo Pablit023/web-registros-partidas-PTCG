@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-11-30
+
+### Added
+
+- Al elegir los premios, cada carta sale con su foto, y los premios elegidos llevan una miniatura, también en la partida. Las fotos vienen de TCGdex (en español si las tiene, si no en inglés) y se guardan en el navegador; sin conexión, las cartas salen sin foto como antes.
+
 ## [0.0.8] - 2026-11-23
 
 ### Fixed
@@ -63,7 +69,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Historial con filtros y búsqueda, y estadísticas de victorias por mazo rival, por mazo propio y según quién empieza.
 - Copia de seguridad: descargar y restaurar todos los datos en un JSON.
 
-[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.8...HEAD
+[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.9...HEAD
+[0.0.9]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.8...v0.0.9
 [0.0.8]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.7...v0.0.8
 [0.0.7]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.5...v0.0.6
