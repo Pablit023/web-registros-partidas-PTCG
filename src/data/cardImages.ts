@@ -147,7 +147,8 @@ function imageKey(card: CardRef): string | null {
   return lookup ? `${lookup.set}|${lookup.number}` : null;
 }
 
-function keysOf(cards: CardRef[]): string[] {
+/** Las fotos distintas que necesitan unas cartas, por `set|número`. */
+export function cardImageKeys(cards: CardRef[]): string[] {
   return [...new Set(cards.map(imageKey).filter((key) => key !== null))].sort();
 }
 
@@ -184,7 +185,7 @@ export async function saveCardImages(
   fetchFn: Fetch = (url) => fetch(url),
 ): Promise<number> {
   try {
-    const keys = keysOf(cards);
+    const keys = cardImageKeys(cards);
     const stored = await db.cardImages.bulkGet(keys);
     const missing = keys.filter((_, i) => !stored[i]);
     if (missing.length === 0) return 0;
@@ -208,7 +209,7 @@ export function imageOf(images: Map<string, string>, card: CardRef): string | un
 export function useCardImages(cards: CardRef[]): Map<string, string> {
   const [local, setLocal] = useState(() => new Map<string, string>());
   const [remote, setRemote] = useState(() => new Map<string, string>());
-  const wanted = keysOf(cards).join(',');
+  const wanted = cardImageKeys(cards).join(',');
 
   useEffect(() => {
     if (!wanted) return;

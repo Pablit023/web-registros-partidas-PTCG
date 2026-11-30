@@ -1,7 +1,8 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { DeckIcons } from '../components/DeckIcons';
 import { CATEGORY_LABEL, Empty, PageHeader } from '../components/ui';
-import { saveCardImages } from '../data/cardImages';
+import { cardImageKeys, saveCardImages } from '../data/cardImages';
 import { translateDeckCards, type TranslationResult } from '../data/cardTranslation';
 import { db, newId, setCurrentDeck } from '../data/db';
 import { useArchetypes, useDecks } from '../data/hooks';
@@ -25,6 +26,7 @@ export function DecksPage() {
       <section className="card">
         <h2>Mazos guardados</h2>
         {decks?.length === 0 && <Empty>Todavía no has importado ningún mazo.</Empty>}
+        {decks && decks.length > 0 && <CardImagesStatus decks={decks} />}
         <ul className="deck-list">
           {decks?.map((deck) => (
             <li key={deck.id} className={deck.isCurrent ? 'deck-row current' : 'deck-row'}>
@@ -359,4 +361,45 @@ async function deleteDeck(deck: Deck) {
     const next = await db.decks.toCollection().first();
     if (next) await setCurrentDeck(next.id);
   }
+}
+
+/** Cuántas fotos de las cartas de los mazos hay guardadas, y un botón para bajar las que falten. */
+function CardImagesStatus({ decks }: { decks: Deck[] }) {
+  const cards = useMemo(() => decks.flatMap((deck) => deck.cards), [decks]);
+  const keys = useMemo(() => cardImageKeys(cards), [cards]);
+  const stored = useLiveQuery(
+    async () => (await db.cardImages.bulkGet(keys)).filter(Boolean).length,
+    [keys],
+  );
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (stored === undefined) return null;
+  const missing = keys.length - stored;
+
+  async function download() {
+    setBusy(true);
+    const saved = await saveCardImages(cards);
+    setFailed(saved < missing);
+    setBusy(false);
+  }
+
+  return (
+    <div className="card-images-status">
+      <span className="muted">
+        Fotos de las cartas guardadas: {stored} de {keys.length}
+        {missing === 0 && ', ya salen aunque no haya conexión.'}
+      </span>
+      {missing > 0 && (
+        <button disabled={busy} onClick={() => void download()}>
+          {busy ? 'Descargando…' : `Descargar las ${missing} que faltan`}
+        </button>
+      )}
+      {failed && !busy && missing > 0 && (
+        <span className="warning">
+          Algunas no se han podido descargar: puede que no haya conexión o que TCGdex no tenga su
+          foto.
+        </span>
+      )}
+    </div>
+  );
 }
