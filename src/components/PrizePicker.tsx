@@ -1,8 +1,11 @@
 // Elige hasta 6 cartas del mazo como premios. Cada carta se puede elegir tantas veces como copias tiene.
+// Cada carta sale con su foto, si TCGdex la tiene (ver cardImages.ts).
 
+import { imageOf, useCardImages } from '../data/cardImages';
 import { logNameOf } from '../domain/cardNames';
 import { PRIZE_COUNT } from '../domain/prizes';
 import type { DeckCard, PrizeCard } from '../domain/types';
+import { CardImage } from './CardImage';
 import { CATEGORY_LABEL } from './ui';
 
 export { PRIZE_COUNT };
@@ -22,6 +25,7 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
   const used = new Map<string, number>();
   for (const prize of prizes) used.set(cardKey(prize), (used.get(cardKey(prize)) ?? 0) + 1);
   const full = prizes.length >= PRIZE_COUNT;
+  const images = useCardImages(cards);
 
   const add = (card: DeckCard) =>
     onChange([
@@ -49,7 +53,8 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
                 onClick={() => remove(i)}
                 title="Quitar de los premios"
               >
-                <span>{logNameOf(prize)}</span>
+                <CardImage src={imageOf(images, prize)} className="card-thumb" />
+                <span className="prize-name">{logNameOf(prize)}</span>
                 <span className="remove">×</span>
               </button>
             ) : (
@@ -76,10 +81,11 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
                     disabled={full || left <= 0}
                     onClick={() => add(card)}
                   >
+                    <CardImage src={imageOf(images, card)} category={category} />
+                    <span className="card-count">×{left}</span>
                     <span className="card-name" title={card.logName ? card.name : undefined}>
                       {logNameOf(card)}
                     </span>
-                    <span className="card-count">×{left}</span>
                   </button>
                 );
               })}

@@ -7,6 +7,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-11-30
+
+### Added
+
+- Al elegir los premios, cada carta sale con su foto, y los premios elegidos llevan una miniatura, también en la partida. Las fotos vienen de TCGdex (en español si las tiene, si no en inglés).
+- Las fotos de las cartas de un mazo se descargan al crearlo o editarlo y se guardan en la base de datos del navegador, así que salen aunque no haya conexión. Los mazos que ya tenías las descargan la primera vez que eliges premios con ellos.
+- En _Mis mazos_ se ve cuántas fotos de tus mazos están guardadas, con un botón para descargar de una vez las que falten.
+- Las 8 Energías básicas usan las fotos en español de Cenit Supremo, porque TCGdex no tiene las de Escarlata y Púrpura ni las de Megaevolución.
+
 ## [0.0.8] - 2026-11-23
 
 ### Fixed
@@ -63,7 +72,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Historial con filtros y búsqueda, y estadísticas de victorias por mazo rival, por mazo propio y según quién empieza.
 - Copia de seguridad: descargar y restaurar todos los datos en un JSON.
 
-[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.8...HEAD
+[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.9...HEAD
+[0.0.9]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.8...v0.0.9
 [0.0.8]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.7...v0.0.8
 [0.0.7]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.6...v0.0.7
 [0.0.6]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.5...v0.0.6

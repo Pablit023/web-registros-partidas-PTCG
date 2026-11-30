@@ -5,6 +5,13 @@ import Dexie, { type EntityTable } from 'dexie';
 import { META_SEED } from '../domain/metaSeed';
 import type { Archetype, Deck, Game, Settings, Tournament } from '../domain/types';
 
+/** La foto de una carta, descargada de TCGdex. No va en la copia de seguridad: se vuelve a bajar. */
+export interface StoredCardImage {
+  /** Expansión y número: "TEF|144". */
+  key: string;
+  blob: Blob;
+}
+
 export const DEFAULT_PLAYER_NAME = 'Pablolo23';
 
 export class PtcgDatabase extends Dexie {
@@ -13,6 +20,7 @@ export class PtcgDatabase extends Dexie {
   archetypes!: EntityTable<Archetype, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
   tournaments!: EntityTable<Tournament, 'id'>;
+  cardImages!: EntityTable<StoredCardImage, 'key'>;
 
   constructor(name = 'registro-partidas-ptcg') {
     super(name);
@@ -35,6 +43,10 @@ export class PtcgDatabase extends Dexie {
     this.version(3).stores({
       games: 'id, playedAt, status, deckId, archetypeId, tournamentId',
       tournaments: 'id, startedAt',
+    });
+    // v4: fotos de las cartas de los mazos, para que salgan sin conexión (ver cardImages.ts).
+    this.version(4).stores({
+      cardImages: 'key',
     });
     this.on('populate', (tx) => {
       void tx.table('archetypes').bulkAdd(META_SEED.map((a) => ({ ...a, id: newId() })));
