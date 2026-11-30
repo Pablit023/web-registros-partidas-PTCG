@@ -374,28 +374,89 @@ textarea {
 .prize-slot.taken .remove {
   color: var(--win);
 }
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+.prize-slot .prize-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prize-slot.filled {
   gap: 0.4rem;
 }
+.card-thumb {
+  flex: none;
+  width: 34px;
+  aspect-ratio: 63 / 88;
+  border-radius: 3px;
+  object-fit: cover;
+  background: var(--panel);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 0.5rem;
+}
 .card-tile {
-  justify-content: space-between;
-  text-align: left;
-  border-left: 4px solid var(--border);
-  padding: 0.5rem 0.65rem;
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0.35rem;
+  text-align: center;
+  padding: 0.35rem;
+  border-bottom: 4px solid var(--border);
 }
 .card-tile.cat-pokemon {
-  border-left-color: var(--pokemon);
+  border-bottom-color: var(--pokemon);
 }
 .card-tile.cat-trainer {
-  border-left-color: var(--trainer);
+  border-bottom-color: var(--trainer);
 }
 .card-tile.cat-energy {
-  border-left-color: var(--energy);
+  border-bottom-color: var(--energy);
+}
+.card-tile:hover:not(:disabled) .card-image {
+  transform: translateY(-2px);
+}
+.card-tile:disabled .card-image {
+  filter: grayscale(1);
+}
+.card-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 63 / 88;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--panel);
+  transition: transform 0.12s;
+}
+.card-image.empty,
+.card-thumb.empty {
+  border: 1px dashed var(--border);
+}
+.card-image.empty.cat-pokemon {
+  background: rgb(229 72 77 / 0.12);
+}
+.card-image.empty.cat-trainer {
+  background: rgb(76 142 247 / 0.12);
+}
+.card-image.empty.cat-energy {
+  background: rgb(242 193 78 / 0.12);
+}
+.card-name {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 .card-count {
-  color: var(--muted);
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.75);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
@@ -548,6 +609,9 @@ textarea {
   }
   .prize-slots {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   }
 }
 

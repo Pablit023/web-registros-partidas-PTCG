@@ -11,7 +11,9 @@ import {
 } from '../components/ui';
 import { TournamentFields } from '../components/TournamentFields';
 import { db } from '../data/db';
+import { CardImage } from '../components/CardImage';
 import { PrizePicker } from '../components/PrizePicker';
+import { imageOf, useCardImages } from '../data/cardImages';
 import { useArchetypes, useDecks, useGame, usePlayerName } from '../data/hooks';
 import { logNameOf } from '../domain/cardNames';
 import { detectArchetype, scoreArchetypes } from '../domain/detection';
@@ -56,6 +58,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
   const [parsed, setParsed] = useState<ParsedLog | null>(null);
   const [unmatchedPrizes, setUnmatchedPrizes] = useState<string[]>([]);
   const [saved, setSaved] = useState(false);
+  const prizeImages = useCardImages(draft.prizes);
 
   const update = (changes: Partial<Game>) => {
     setDraft((current) => ({ ...current, ...changes }));
@@ -140,7 +143,8 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
                   })
                 }
               >
-                <span>{logNameOf(prize)}</span>
+                <CardImage src={imageOf(prizeImages, prize)} className="card-thumb" />
+                <span className="prize-name">{logNameOf(prize)}</span>
                 <span className="remove">{prize.taken ? '✓' : ''}</span>
               </button>
             ))}
