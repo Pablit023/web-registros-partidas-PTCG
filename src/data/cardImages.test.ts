@@ -15,7 +15,6 @@ function fakeTcgdex() {
   return vi.fn(async (url: string) => {
     const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
     if (url.endsWith('abbreviation.official=TEF')) return json([{ id: 'sv05' }]);
-    if (url.endsWith('abbreviation.official=SVE')) return json([{ id: 'sve' }]);
     if (url.includes('abbreviation.official=')) return json([]);
     if (url.endsWith('/es/sets/sv05'))
       return json({
@@ -30,8 +29,6 @@ function fakeTcgdex() {
       });
     if (url.startsWith(IMG) && url.endsWith('/low.webp'))
       return new Response(new Blob([url], { type: 'image/webp' }));
-    if (url.endsWith('/en/sets/sve'))
-      return json({ cards: [{ localId: '2', image: `${IMG}/en/sv/sve/2` }] });
     return json({}, 404);
   });
 }
@@ -44,11 +41,11 @@ describe('imageLookup', () => {
     });
   });
 
-  it('las energías básicas sin expansión son las de SVE', () => {
-    expect(imageLookup({ name: 'Basic {R} Energy', set: '', number: '' })).toEqual({
-      set: 'SVE',
-      number: '2',
-    });
+  it('las Energías básicas van por tipo, tengan expansión o no', () => {
+    const fire = { set: 'BASIC', number: 'Fuego' };
+    expect(imageLookup({ name: 'Basic {R} Energy', set: 'SVE', number: '2' })).toEqual(fire);
+    expect(imageLookup({ name: 'Basic Fire Energy', set: 'MEE', number: '10' })).toEqual(fire);
+    expect(imageLookup({ name: 'Fire Energy', set: '', number: '' })).toEqual(fire);
     expect(imageLookup({ name: 'Professor Research', set: '', number: '' })).toBeNull();
   });
 });
@@ -68,7 +65,7 @@ describe('loadCardImages', () => {
     expect(cards.map((card) => imageOf(images, card))).toEqual([
       `${IMG}/es/sv/sv05/144/low.webp`,
       `${IMG}/en/sv/sv05/020/low.webp`,
-      `${IMG}/en/sv/sve/2/low.webp`,
+      `${IMG}/es/swsh/swsh12.5/153/low.webp`,
       undefined,
     ]);
   });

@@ -13,6 +13,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 - Al elegir los premios, cada carta sale con su foto, y los premios elegidos llevan una miniatura, también en la partida. Las fotos vienen de TCGdex (en español si las tiene, si no en inglés).
 - Las fotos de las cartas de un mazo se descargan al crearlo o editarlo y se guardan en la base de datos del navegador, así que salen aunque no haya conexión. Los mazos que ya tenías las descargan la primera vez que eliges premios con ellos.
+- Las 8 Energías básicas usan las fotos en español de Cenit Supremo, porque TCGdex no tiene las de Escarlata y Púrpura ni las de Megaevolución.
 
 ## [0.0.8] - 2026-11-23
 

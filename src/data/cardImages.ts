@@ -29,24 +29,34 @@ interface SetDetail {
   cards?: Array<{ localId: string; image?: string }>;
 }
 
-/** Algunas exportaciones ponen "Energy" en vez de la expansión: esas energías son las de SVE. */
-const BASIC_ENERGY_NUMBER: Record<string, string> = {
-  Planta: '1',
-  Fuego: '2',
-  Agua: '3',
-  Rayo: '4',
-  Psíquica: '5',
-  Lucha: '6',
-  Oscura: '7',
-  Metálica: '8',
+/**
+ * TCGdex no tiene fotos de las Energías básicas de Escarlata y Púrpura (SVE) ni de Megaevolución
+ * (MEE), así que las 8 Energías básicas usan siempre las de Cenit Supremo (swsh12.5), en español.
+ */
+const BASIC_ENERGY = 'BASIC';
+const BASIC_ENERGY_IMAGE: Record<string, string> = {
+  Planta: '152',
+  Fuego: '153',
+  Agua: '154',
+  Rayo: '155',
+  Psíquica: '156',
+  Lucha: '157',
+  Oscura: '158',
+  Metálica: '159',
 };
+
+function basicEnergyImage(type: string): string | undefined {
+  const number = BASIC_ENERGY_IMAGE[type];
+  return number && `https://assets.tcgdex.net/es/swsh/swsh12.5/${number}/low.webp`;
+}
 
 /** Dónde buscar la foto de una carta: código de expansión y número. Null si no se puede saber. */
 export function imageLookup(card: CardRef): { set: string; number: string } | null {
-  if (card.set && card.number) return { set: card.set, number: normalizeCardNumber(card.number) };
   const energy = basicEnergyLogName(card.name)?.match(/^Energía (\S+) Básica$/)?.[1];
-  const number = energy && BASIC_ENERGY_NUMBER[energy];
-  return number ? { set: 'SVE', number } : null;
+  if (energy && BASIC_ENERGY_IMAGE[energy]) return { set: BASIC_ENERGY, number: energy };
+  if (card.set === BASIC_ENERGY) return { set: BASIC_ENERGY, number: card.number };
+  if (card.set && card.number) return { set: card.set, number: normalizeCardNumber(card.number) };
+  return null;
 }
 
 /** Fotos de cada expansión, por número de carta. Se guarda mientras la app está abierta. */
@@ -111,7 +121,7 @@ export async function loadCardImages(
   fetchFn: Fetch = (url) => fetch(url),
 ): Promise<Map<string, string>> {
   const lookups = cards.map(imageLookup).filter((l) => l !== null);
-  const codes = [...new Set(lookups.map((l) => l.set))];
+  const codes = [...new Set(lookups.map((l) => l.set))].filter((code) => code !== BASIC_ENERGY);
   const sets = await Promise.all(
     codes.map(async (code) => {
       let set = setCache.get(code);
@@ -126,7 +136,7 @@ export async function loadCardImages(
   const bySet = new Map(sets);
   const result = new Map<string, string>();
   for (const { set, number } of lookups) {
-    const url = bySet.get(set)?.get(number);
+    const url = set === BASIC_ENERGY ? basicEnergyImage(number) : bySet.get(set)?.get(number);
     if (url) result.set(`${set}|${number}`, url);
   }
   return result;
