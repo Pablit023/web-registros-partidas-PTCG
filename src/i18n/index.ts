@@ -3,19 +3,37 @@
 // leer la base de datos.
 
 import { useSyncExternalStore } from 'react';
+import { de } from './de';
 import { en } from './en';
 import { es, type Messages } from './es';
+import { fr } from './fr';
+import { it } from './it';
+import { pt } from './pt';
 
 export type { Messages };
 
-export const LANGUAGES = ['es', 'en'] as const;
+export const LANGUAGES = ['es', 'en', 'de', 'fr', 'it', 'pt'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
 /** Cada idioma se ofrece con su propio nombre, para que se encuentre aunque no se entienda el otro. */
-export const LANGUAGE_NAMES: Record<Language, string> = { es: 'Español', en: 'English' };
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  es: 'Español',
+  en: 'English',
+  de: 'Deutsch',
+  fr: 'Français',
+  it: 'Italiano',
+  pt: 'Português',
+};
 
-const MESSAGES: Record<Language, Messages> = { es, en };
-const LOCALES: Record<Language, string> = { es: 'es-ES', en: 'en-GB' };
+const MESSAGES: Record<Language, Messages> = { es, en, de, fr, it, pt };
+const LOCALES: Record<Language, string> = {
+  es: 'es-ES',
+  en: 'en-GB',
+  de: 'de-DE',
+  fr: 'fr-FR',
+  it: 'it-IT',
+  pt: 'pt-PT',
+};
 const STORAGE_KEY = 'idioma';
 
 export function isLanguage(value: unknown): value is Language {

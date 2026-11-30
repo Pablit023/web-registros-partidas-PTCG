@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { de } from './de';
 import { en } from './en';
 import { es, type Messages } from './es';
+import { fr } from './fr';
+import { it as itMessages } from './it';
+import { pt } from './pt';
+
+const ALL = { en, de, fr, it: itMessages, pt };
 import { browserLanguage } from './index';
 
 /** Las rutas de todos los textos fijos de un idioma, como "nav.history". */
@@ -15,23 +21,25 @@ function textKeys(messages: object, prefix = ''): string[] {
 describe('browserLanguage', () => {
   it('usa el primer idioma del navegador que tiene la app', () => {
     expect(browserLanguage(['es-ES', 'en'])).toBe('es');
-    expect(browserLanguage(['fr-FR', 'en-US', 'es'])).toBe('en');
+    expect(browserLanguage(['ru-RU', 'en-US', 'es'])).toBe('en');
+    expect(browserLanguage(['pt-BR', 'en'])).toBe('pt');
+    expect(browserLanguage(['de-AT'])).toBe('de');
     expect(browserLanguage(['es-419'])).toBe('es');
   });
 
   it('usa el inglés si el navegador no tiene ninguno de la app', () => {
-    expect(browserLanguage(['fr-FR', 'de'])).toBe('en');
+    expect(browserLanguage(['ru-RU', 'ja'])).toBe('en');
     expect(browserLanguage([])).toBe('en');
   });
 });
 
 describe('textos', () => {
-  it('el inglés tiene las mismas claves que el español', () => {
-    expect(textKeys(en)).toEqual(textKeys(es));
+  it('cada idioma tiene las mismas claves que el español', () => {
+    for (const messages of Object.values(ALL)) expect(textKeys(messages)).toEqual(textKeys(es));
   });
 
   it('ningún texto está vacío', () => {
-    for (const messages of [es, en] as Messages[]) {
+    for (const messages of [es, ...Object.values(ALL)] as Messages[]) {
       const empty = textKeys(messages).filter((path) => {
         const value = path
           .split('.')

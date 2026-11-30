@@ -27,7 +27,7 @@ App web local para registrar y analizar tus partidas de **Pokémon TCG Live**: i
 | Torneos       | Creas un torneo y se activa el modo torneo: las partidas nuevas se guardan en él con su ronda. Cada torneo tiene su resultado y sus partidas                                                               |
 | Mis mazos     | Importas la lista que exporta TCG Live (las cartas se traducen solas al español), guardas varios mazos, los editas y marcas uno como actual                                                                |
 | Meta          | Los mazos populares con sus cartas clave y sus iconos, editables. Empieza con los 20 más jugados en Limitless TCG (noviembre de 2026)                                                                      |
-| Ajustes       | El idioma de la app (español o inglés), tu nombre en TCG Live, guardar en el ordenador y la copia de seguridad (descargar y restaurar un JSON)                                                             |
+| Ajustes       | El idioma de la app (español, inglés, alemán, francés, italiano o portugués), tu nombre en TCG Live, guardar en el ordenador y la copia de seguridad (descargar y restaurar un JSON)                       |
 
 ## 🔄 Cómo funciona una partida
 
@@ -116,11 +116,11 @@ Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, 
 
 ## 🌍 Idiomas
 
-La app está en **español** y en **inglés**. Al abrirla usa el idioma del navegador (si no es ninguno de los dos, inglés), y en _Ajustes_ se puede elegir otro; la elección se guarda en la base de datos local y en la copia de seguridad. Las fechas siguen el formato del idioma elegido.
+La app está en **español**, **inglés**, **alemán**, **francés**, **italiano** y **portugués** (de Portugal). Al abrirla usa el idioma del navegador (si no es ninguno de ellos, inglés), y en _Ajustes_ se puede elegir otro; la elección se guarda en la base de datos local y en la copia de seguridad. Las fechas siguen el formato del idioma elegido.
 
 Los nombres de las cartas y el log no cambian: TCG Live escribe el log en español y la app lo lee así, sea cual sea el idioma de la pantalla.
 
-Para añadir un texto, ponlo en `src/i18n/es.ts` y en `src/i18n/en.ts`; TypeScript avisa si falta en alguno. Para añadir un idioma, crea su archivo con las mismas claves y súmalo a `LANGUAGES` en `src/i18n/index.ts`.
+Para añadir un texto, ponlo en `src/i18n/es.ts` y en el archivo de cada idioma (`en.ts`, `de.ts`, `fr.ts`, `it.ts`, `pt.ts`); TypeScript avisa si falta en alguno. Para añadir un idioma, crea su archivo con las mismas claves y súmalo a `LANGUAGES` en `src/i18n/index.ts`.
 
 ## 🗂️ Estructura del proyecto
 
