@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { en } from './en';
+import { es, type Messages } from './es';
+import { browserLanguage } from './index';
+
+/** Las rutas de todos los textos fijos de un idioma, como "nav.history". */
+function textKeys(messages: object, prefix = ''): string[] {
+  return Object.entries(messages).flatMap(([key, value]) =>
+    typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? textKeys(value as object, `${prefix}${key}.`)
+      : [`${prefix}${key}`],
+  );
+}
+
+describe('browserLanguage', () => {
+  it('usa el primer idioma del navegador que tiene la app', () => {
+    expect(browserLanguage(['es-ES', 'en'])).toBe('es');
+    expect(browserLanguage(['fr-FR', 'en-US', 'es'])).toBe('en');
+    expect(browserLanguage(['es-419'])).toBe('es');
+  });
+
+  it('usa el inglés si el navegador no tiene ninguno de la app', () => {
+    expect(browserLanguage(['fr-FR', 'de'])).toBe('en');
+    expect(browserLanguage([])).toBe('en');
+  });
+});
+
+describe('textos', () => {
+  it('el inglés tiene las mismas claves que el español', () => {
+    expect(textKeys(en)).toEqual(textKeys(es));
+  });
+
+  it('ningún texto está vacío', () => {
+    for (const messages of [es, en] as Messages[]) {
+      const empty = textKeys(messages).filter((path) => {
+        const value = path
+          .split('.')
+          .reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], messages);
+        return value === '';
+      });
+      expect(empty).toEqual([]);
+    }
+  });
+
+  it('cuenta en singular y en plural', () => {
+    expect(es.common.games(1)).toBe('1 partida');
+    expect(en.common.games(3)).toBe('3 games');
+    expect(en.meta.confirmDelete('Gardevoir ex', 1)).toContain('Its 1 game will');
+  });
+
+  it('traduce los avisos de la lectura de la lista y del log', () => {
+    expect(en.deckWarning({ type: 'wrongSize', total: 59 })).toBe(
+      'The deck has 59 cards instead of 60.',
+    );
+    expect(es.logWarning({ type: 'nameNotFound', name: 'Yo', players: ['Ana', 'Luis'] })).toContain(
+      'jugadores: Ana, Luis',
+    );
+  });
+});

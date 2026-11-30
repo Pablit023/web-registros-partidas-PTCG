@@ -1,5 +1,6 @@
 import { useTournaments } from '../data/hooks';
 import { type GameScope, scopeFromValue, scopeToValue } from '../domain/tournaments';
+import { useT } from '../i18n';
 
 /** Elige qué partidas mirar: todas, las normales, las de torneo o las de un torneo. */
 export function ScopeSelect({
@@ -9,21 +10,22 @@ export function ScopeSelect({
   value: GameScope;
   onChange: (scope: GameScope) => void;
 }) {
+  const t = useT();
   const tournaments = useTournaments();
   return (
     <select
       value={scopeToValue(value)}
       onChange={(e) => onChange(scopeFromValue(e.target.value))}
-      aria-label="Qué partidas mostrar"
+      aria-label={t.scope.label}
     >
-      <option value="casual">Partidas normales</option>
-      <option value="tournaments">Todas las de torneo</option>
-      <option value="all">Todas las partidas</option>
+      <option value="casual">{t.scope.casual}</option>
+      <option value="tournaments">{t.scope.tournaments}</option>
+      <option value="all">{t.scope.all}</option>
       {tournaments && tournaments.length > 0 && (
-        <optgroup label="Torneos">
-          {tournaments.map((t) => (
-            <option key={t.id} value={scopeToValue({ tournamentId: t.id })}>
-              {t.name}
+        <optgroup label={t.scope.group}>
+          {tournaments.map((tournament) => (
+            <option key={tournament.id} value={scopeToValue({ tournamentId: tournament.id })}>
+              {tournament.name}
             </option>
           ))}
         </optgroup>

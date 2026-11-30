@@ -7,17 +7,19 @@ import { useActiveTournament, useGames, useTournament } from '../data/hooks';
 import { formatPercent, overall } from '../domain/stats';
 import { gamesInScope } from '../domain/tournaments';
 import type { Tournament } from '../domain/types';
+import { getMessages, useT } from '../i18n';
 
 export function TournamentPage() {
+  const t = useT();
   const { id } = useParams();
   const tournament = useTournament(id);
   if (tournament === undefined) return null;
   if (tournament === null) {
     return (
       <>
-        <PageHeader title="Torneo" />
+        <PageHeader title={t.tournament.title} />
         <Empty>
-          Este torneo no existe. <Link to="/torneos">Volver a los torneos</Link>
+          {t.tournament.notFound} <Link to="/torneos">{t.tournament.back}</Link>
         </Empty>
       </>
     );
@@ -26,6 +28,7 @@ export function TournamentPage() {
 }
 
 function TournamentDetail({ tournament }: { tournament: Tournament }) {
+  const t = useT();
   const games = useGames();
   const active = useActiveTournament();
   const navigate = useNavigate();
@@ -45,8 +48,8 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
   const dirty = name !== tournament.name || notes !== tournament.notes;
 
   async function remove() {
-    const warning = own.length > 0 ? ` Sus ${own.length} partidas pasarán a ser normales.` : '';
-    if (!window.confirm(`¿Borrar el torneo "${tournament.name}"?${warning}`)) return;
+    if (!window.confirm(getMessages().tournament.confirmDelete(tournament.name, own.length)))
+      return;
     await deleteTournament(tournament.id);
     navigate('/torneos');
   }
@@ -55,9 +58,9 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
     <>
       <PageHeader title={tournament.name}>
         {isActive ? (
-          <span className="badge badge-current">Modo torneo activo</span>
+          <span className="badge badge-current">{t.tournament.active}</span>
         ) : (
-          tournament.finishedAt && <span className="muted">Terminado</span>
+          tournament.finishedAt && <span className="muted">{t.common.finished}</span>
         )}
         {finished && (
           <button
@@ -69,27 +72,29 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
               setEditing(!editing);
             }}
           >
-            {editing ? 'Cerrar edición' : 'Editar'}
+            {editing ? t.tournament.closeEdit : t.common.edit}
           </button>
         )}
         <button className="danger" onClick={() => void remove()}>
-          Borrar
+          {t.common.delete}
         </button>
         {isActive ? (
-          <button onClick={() => void finishTournament(tournament.id)}>Terminar torneo</button>
+          <button onClick={() => void finishTournament(tournament.id)}>
+            {t.tournament.finish}
+          </button>
         ) : (
-          <button onClick={() => void resumeTournament(tournament.id)}>Activar</button>
+          <button onClick={() => void resumeTournament(tournament.id)}>{t.common.activate}</button>
         )}
         {isActive && (
           <Link className="button primary" to="/partidas/nueva">
-            Nueva partida
+            {t.common.newGame}
           </Link>
         )}
       </PageHeader>
 
       <div className="tiles">
         <div className="tile">
-          <span className="tile-label">Resultado</span>
+          <span className="tile-label">{t.tournament.result}</span>
           <span className="tile-value">
             {record.wins}-{record.losses}
             {record.ties > 0 ? `-${record.ties}` : ''}
@@ -97,22 +102,20 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
           <span className="muted">{formatDate(tournament.startedAt)}</span>
         </div>
         <div className="tile">
-          <span className="tile-label">Victorias</span>
+          <span className="tile-label">{t.common.wins}</span>
           <span className="tile-value">
             {record.games > 0 ? formatPercent(record.winRate) : '—'}
           </span>
-          <span className="muted">{own.length} partidas</span>
+          <span className="muted">{t.common.games(own.length)}</span>
         </div>
       </div>
 
       <section className="card">
-        <h2>Partidas</h2>
+        <h2>{t.tournament.games}</h2>
         {own.length === 0 ? (
           <Empty>
-            Aún no hay partidas.{' '}
-            {isActive
-              ? 'Las que crees ahora se guardarán aquí.'
-              : 'Activa el torneo para jugarlas.'}
+            {t.tournament.noGames}{' '}
+            {isActive ? t.tournament.noGamesActive : t.tournament.noGamesInactive}
           </Empty>
         ) : (
           <GamesTable games={own} showRound />
@@ -121,7 +124,7 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
 
       {!showForm && tournament.notes.trim() !== '' && (
         <section className="card">
-          <h2>Notas</h2>
+          <h2>{t.common.notes}</h2>
           <p className="notes">{tournament.notes}</p>
         </section>
       )}
@@ -129,16 +132,16 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
       {showForm && (
         <section className="card">
           <label className="field">
-            Nombre
+            {t.common.name}
             <input value={name} onChange={(e) => setName(e.target.value)} />
           </label>
           <label className="field">
-            Notas
+            {t.common.notes}
             <textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Formato, número de jugadores, puesto final..."
+              placeholder={t.tournament.notesPlaceholder}
             />
           </label>
           <div className="form-actions">
@@ -152,7 +155,7 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
                   .then(() => setEditing(false))
               }
             >
-              Guardar
+              {t.common.save}
             </button>
           </div>
         </section>

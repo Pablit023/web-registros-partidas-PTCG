@@ -4,6 +4,7 @@
 
 import { liveQuery, type Subscription } from 'dexie';
 import { useSyncExternalStore } from 'react';
+import { getMessages } from '../i18n';
 import { type Backup, db, exportBackup, importBackup, saveSettings } from './db';
 
 const API_PATH = '/api/datos';
@@ -34,16 +35,13 @@ export function useDiskStatus(): DiskStatus {
   );
 }
 
-const UNREACHABLE =
-  'No se puede hablar con el servidor local. Abre la app con "pnpm dev" o "pnpm preview".';
-
 /** Lee el archivo del ordenador, o null si todavía no existe. */
 export async function fetchDiskData(): Promise<Backup | null> {
   let response: Response;
   try {
     response = await fetch(API_PATH, { cache: 'no-store' });
   } catch {
-    throw new Error(UNREACHABLE);
+    throw new Error(getMessages().disk.unreachable);
   }
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(await errorMessage(response));
@@ -59,7 +57,7 @@ export async function writeDiskData(backup: Backup): Promise<void> {
       body: JSON.stringify(backup),
     });
   } catch {
-    throw new Error(UNREACHABLE);
+    throw new Error(getMessages().disk.unreachable);
   }
   if (!response.ok) throw new Error(await errorMessage(response));
 }
@@ -72,7 +70,7 @@ async function errorMessage(response: Response): Promise<string> {
     // Sin cuerpo JSON: el servidor no es el de la app (por ejemplo, un servidor de archivos).
   }
   return response.status === 404 || response.status === 405
-    ? UNREACHABLE
+    ? getMessages().disk.unreachable
     : `Error ${response.status}`;
 }
 

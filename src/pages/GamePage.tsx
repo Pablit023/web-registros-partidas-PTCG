@@ -21,8 +21,10 @@ import { parseGameLog, type ParsedLog } from '../domain/logParser';
 import { markTakenPrizes, PRIZE_COUNT } from '../domain/prizes';
 import { formatPercent } from '../domain/stats';
 import type { Archetype, Game } from '../domain/types';
+import { getMessages, useT } from '../i18n';
 
 export function GamePage() {
+  const t = useT();
   const { id } = useParams();
   const game = useGame(id);
   const archetypes = useArchetypes();
@@ -31,9 +33,9 @@ export function GamePage() {
   if (game === null) {
     return (
       <>
-        <PageHeader title="Partida" />
+        <PageHeader title={t.game.title} />
         <Empty>
-          Esta partida no existe. <Link to="/">Volver al historial</Link>
+          {t.game.notFound} <Link to="/">{t.game.backToHistory}</Link>
         </Empty>
       </>
     );
@@ -41,15 +43,8 @@ export function GamePage() {
   return <GameEditor key={game.id} game={game} archetypes={archetypes} />;
 }
 
-const WIN_REASONS = [
-  'Premios',
-  'Rendición',
-  'Sin Pokémon en juego',
-  'Sin cartas en la baraja',
-  'Tiempo',
-];
-
 function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] }) {
+  const t = useT();
   const navigate = useNavigate();
   const playerName = usePlayerName();
   const decks = useDecks();
@@ -98,7 +93,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
   }
 
   async function remove() {
-    if (!window.confirm('¿Borrar esta partida? No se puede deshacer.')) return;
+    if (!window.confirm(getMessages().game.confirmDelete)) return;
     await db.games.delete(game.id);
     navigate('/');
   }
@@ -107,29 +102,25 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
 
   return (
     <>
-      <PageHeader title={`${draft.deckName || 'Partida'} · ${formatDate(draft.playedAt)}`}>
+      <PageHeader title={`${draft.deckName || t.game.title} · ${formatDate(draft.playedAt)}`}>
         <ResultBadge result={draft.status === 'finished' ? draft.result : null} />
         <button className="danger" onClick={() => void remove()}>
-          Borrar
+          {t.common.delete}
         </button>
         <button className="primary" onClick={() => void save()}>
-          {draft.result ? 'Guardar partida' : 'Guardar en curso'}
+          {draft.result ? t.game.save : t.game.saveInProgress}
         </button>
       </PageHeader>
-      {saved && <p className="ok">Partida guardada.</p>}
+      {saved && <p className="ok">{t.game.saved}</p>}
 
       {(draft.prizes.length > 0 || deck) && (
         <section className="card">
           <h2>
-            Premios{' '}
-            <span className="muted">
-              ({takenCount} de {PRIZE_COUNT} cogidos)
-            </span>
+            {t.game.prizes} <span className="muted">{t.game.taken(takenCount, PRIZE_COUNT)}</span>
           </h2>
           <p className="muted">
-            Pulsa un premio para marcarlo o desmarcarlo como cogido.
-            {draft.prizes.length < PRIZE_COUNT &&
-              ' Los que falten se rellenan con los que el log diga que cogiste, o añádelos abajo.'}
+            {t.game.prizesHelp}
+            {draft.prizes.length < PRIZE_COUNT && t.game.prizesMissingHelp}
           </p>
           <div className="prize-slots">
             {draft.prizes.map((prize, i) => (
@@ -150,14 +141,14 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
             ))}
             {Array.from({ length: Math.max(0, PRIZE_COUNT - draft.prizes.length) }, (_, i) => (
               <div key={`hueco-${i}`} className="prize-slot">
-                Premio {draft.prizes.length + i + 1}
+                {t.common.prize(draft.prizes.length + i + 1)}
               </div>
             ))}
           </div>
           {deck && draft.prizes.length < PRIZE_COUNT && (
             <details className="collapsible add-prizes">
               <summary>
-                <h3>Añadir los premios que faltan</h3>
+                <h3>{t.game.addMissingPrizes}</h3>
               </summary>
               <PrizePicker
                 cards={deck.cards}
@@ -168,10 +159,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
             </details>
           )}
           {unmatchedPrizes.length > 0 && (
-            <p className="warning">
-              El log dice que cogiste {unmatchedPrizes.join(', ')}, que no estaba entre los premios
-              elegidos.
-            </p>
+            <p className="warning">{t.game.unmatchedPrizes(unmatchedPrizes.join(', '))}</p>
           )}
         </section>
       )}
@@ -179,15 +167,16 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
       {/* En un torneo en físico no hay log: se queda plegado y es opcional. */}
       <details className="card collapsible" open={!draft.tournamentId || draft.log !== ''}>
         <summary>
-          <h2>Log de la partida{draft.tournamentId ? ' (opcional)' : ''}</h2>
+          <h2>
+            {t.game.log}
+            {draft.tournamentId ? t.game.optional : ''}
+          </h2>
         </summary>
-        <p className="muted">
-          En TCG Live, al terminar, copia el log y pégalo aquí. Se lee solo al pegarlo.
-        </p>
+        <p className="muted">{t.game.logHelp}</p>
         <textarea
           rows={draft.log ? 8 : 5}
           value={draft.log}
-          placeholder="Preparación&#10;Pablolo23 ha robado 7 cartas de la mano inicial..."
+          placeholder={t.game.logPlaceholder}
           onChange={(e) => update({ log: e.target.value })}
           onPaste={(e) => {
             const text = e.clipboardData.getData('text');
@@ -199,31 +188,31 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
         />
         <div className="form-actions">
           <span className="muted">
-            {parsed && `${parsed.turns} turnos · ${parsed.opponentCards.length} cartas del rival`}
+            {parsed && t.game.logSummary(parsed.turns, parsed.opponentCards.length)}
           </span>
           <button disabled={draft.log.trim() === ''} onClick={() => readLog(draft.log)}>
-            Leer log
+            {t.game.readLog}
           </button>
         </div>
         {parsed?.warnings.map((w) => (
-          <p key={w} className="warning">
-            {w}
+          <p key={w.type} className="warning">
+            {t.logWarning(w)}
           </p>
         ))}
       </details>
 
       <section className="card">
-        <h2>Resultado</h2>
+        <h2>{t.resultLabel}</h2>
         <ResultPicker value={draft.result} onChange={(result) => update({ result })} />
 
         <div className="form-grid">
           <label className="field">
-            Mazo rival
+            {t.common.opponentDeck}
             <select
               value={draft.archetypeId ?? ''}
               onChange={(e) => update({ archetypeId: e.target.value || null })}
             >
-              <option value="">Desconocido</option>
+              <option value="">{t.common.unknown}</option>
               {archetypes.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.name}
@@ -232,27 +221,27 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
             </select>
           </label>
           <label className="field">
-            Nombre del rival
+            {t.common.opponentName}
             <input
               value={draft.opponentName}
               onChange={(e) => update({ opponentName: e.target.value })}
             />
           </label>
           <label className="field">
-            ¿Quién empezó?
+            {t.common.whoStarted}
             <select
               value={draft.wentFirst === null ? '' : draft.wentFirst ? 'me' : 'rival'}
               onChange={(e) =>
                 update({ wentFirst: e.target.value === '' ? null : e.target.value === 'me' })
               }
             >
-              <option value="">Sin saber</option>
-              <option value="me">Yo</option>
-              <option value="rival">El rival</option>
+              <option value="">{t.game.unknownOrder}</option>
+              <option value="me">{t.common.me}</option>
+              <option value="rival">{t.common.opponent}</option>
             </select>
           </label>
           <label className="field">
-            Turnos
+            {t.common.turns}
             <input
               type="number"
               min={0}
@@ -263,20 +252,20 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
             />
           </label>
           <label className="field">
-            Cómo terminó
+            {t.game.howItEnded}
             <input
               list="win-reasons"
               value={draft.winReason}
               onChange={(e) => update({ winReason: e.target.value })}
             />
             <datalist id="win-reasons">
-              {WIN_REASONS.map((r) => (
+              {t.game.winReasons.map((r) => (
                 <option key={r} value={r} />
               ))}
             </datalist>
           </label>
           <label className="field">
-            Fecha
+            {t.common.date}
             <input
               type="datetime-local"
               value={toLocalInput(draft.playedAt)}
@@ -294,13 +283,13 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
 
         {candidates.length > 0 && (
           <div className="candidates">
-            <span className="muted">Mazos que encajan con lo que jugó el rival:</span>
+            <span className="muted">{t.game.candidates}</span>
             {candidates.map((c) => (
               <button
                 key={c.archetype.id}
                 className={draft.archetypeId === c.archetype.id ? 'chip selected' : 'chip'}
                 onClick={() => update({ archetypeId: c.archetype.id })}
-                title={`Cartas clave vistas: ${c.matched.join(', ')}`}
+                title={t.game.keyCardsSeen(c.matched.join(', '))}
               >
                 {c.archetype.name} · {formatPercent(c.score)}
               </button>
@@ -309,25 +298,26 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
         )}
         {draft.log && candidates.length === 0 && (
           <p className="muted">
-            Ninguna carta del rival coincide con los mazos del <Link to="/meta">meta</Link>. Elige
-            el mazo a mano o añade el suyo.
+            {t.game.noCandidates.before}
+            <Link to="/meta">{t.game.noCandidates.link}</Link>
+            {t.game.noCandidates.after}
           </p>
         )}
 
         <label className="field">
-          Notas
+          {t.common.notes}
           <textarea
             rows={3}
             value={draft.notes}
             onChange={(e) => update({ notes: e.target.value })}
-            placeholder="Qué salió bien, qué cambiarías..."
+            placeholder={t.game.notesPlaceholder}
           />
         </label>
       </section>
 
       {draft.opponentCards.length > 0 && (
         <section className="card">
-          <h2>Cartas que mostró el rival</h2>
+          <h2>{t.game.opponentCards}</h2>
           <div className="chips">
             {draft.opponentCards.map((card) => (
               <span key={card} className="chip static">

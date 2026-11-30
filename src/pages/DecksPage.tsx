@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { DeckIcons } from '../components/DeckIcons';
-import { CATEGORY_LABEL, Empty, PageHeader } from '../components/ui';
+import { Empty, PageHeader } from '../components/ui';
 import { cardImageKeys, saveCardImages } from '../data/cardImages';
 import { translateDeckCards, type TranslationResult } from '../data/cardTranslation';
 import { db, newId, setCurrentDeck } from '../data/db';
@@ -10,10 +10,12 @@ import { cardKey, logNameOf } from '../domain/cardNames';
 import { parseDeckList } from '../domain/deckParser';
 import { guessDeckIcons, parseIcons } from '../domain/pokemonIcons';
 import type { Deck, DeckCard } from '../domain/types';
+import { getMessages, useT } from '../i18n';
 
 const CATEGORIES = ['pokemon', 'trainer', 'energy'] as const;
 
 export function DecksPage() {
+  const t = useT();
   const decks = useDecks();
   const archetypes = useArchetypes();
   const [openId, setOpenId] = useState<string | null>(null);
@@ -21,11 +23,11 @@ export function DecksPage() {
 
   return (
     <>
-      <PageHeader title="Mis mazos" />
+      <PageHeader title={t.decks.title} />
       <ImportDeck isFirst={decks?.length === 0} />
       <section className="card">
-        <h2>Mazos guardados</h2>
-        {decks?.length === 0 && <Empty>Todavía no has importado ningún mazo.</Empty>}
+        <h2>{t.decks.saved}</h2>
+        {decks?.length === 0 && <Empty>{t.decks.empty}</Empty>}
         {decks && decks.length > 0 && <CardImagesStatus decks={decks} />}
         <ul className="deck-list">
           {decks?.map((deck) => (
@@ -46,14 +48,16 @@ export function DecksPage() {
                 >
                   {deck.name}
                 </button>
-                {deck.isCurrent && <span className="badge badge-current">Actual</span>}
+                {deck.isCurrent && <span className="badge badge-current">{t.decks.current}</span>}
                 <span className="muted">
-                  {deck.cards.reduce((sum, card) => sum + card.count, 0)} cartas
+                  {t.decks.cardCount(deck.cards.reduce((sum, card) => sum + card.count, 0))}
                 </span>
               </div>
               <div className="row-actions">
                 {!deck.isCurrent && (
-                  <button onClick={() => void setCurrentDeck(deck.id)}>Marcar como actual</button>
+                  <button onClick={() => void setCurrentDeck(deck.id)}>
+                    {t.decks.makeCurrent}
+                  </button>
                 )}
                 <button
                   onClick={() => {
@@ -61,10 +65,10 @@ export function DecksPage() {
                     setOpenId(null);
                   }}
                 >
-                  Editar
+                  {t.common.edit}
                 </button>
                 <button className="danger" onClick={() => void deleteDeck(deck)}>
-                  Borrar
+                  {t.common.delete}
                 </button>
               </div>
               {openId === deck.id && <DeckCards deck={deck} />}
@@ -80,6 +84,7 @@ export function DecksPage() {
 }
 
 function ImportDeck({ isFirst }: { isFirst: boolean }) {
+  const t = useT();
   const [name, setName] = useState('');
   const [text, setText] = useState('');
   const [makeCurrent, setMakeCurrent] = useState(true);
@@ -110,17 +115,18 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
 
   return (
     <section className="card">
-      <h2>Importar mazo</h2>
+      <h2>{t.decks.importTitle}</h2>
       <p className="muted">
-        En TCG Live abre el mazo, pulsa <strong>Exportar</strong> y pega aquí el texto copiado. Al
-        guardarlo, los nombres se traducen al español para que coincidan con el log.
+        {t.decks.importHelp.before}
+        <strong>{t.decks.importHelp.button}</strong>
+        {t.decks.importHelp.after}
       </p>
       <label className="field">
-        Nombre del mazo
+        {t.decks.deckName}
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Dragapult ex" />
       </label>
       <label className="field">
-        Lista
+        {t.decks.list}
         <textarea
           rows={8}
           value={text}
@@ -130,10 +136,10 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
       </label>
       {text.trim() !== '' && (
         <p className={parsed.warnings.length > 0 ? 'warning' : 'ok'}>
-          {parsed.cards.length} cartas distintas, {parsed.total} en total.
+          {t.common.cardsSummary(parsed.cards.length, parsed.total)}
           {parsed.warnings.slice(0, 3).map((w) => (
-            <span key={w} className="block">
-              {w}
+            <span key={t.deckWarning(w)} className="block">
+              {t.deckWarning(w)}
             </span>
           ))}
         </p>
@@ -145,14 +151,14 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
             checked={makeCurrent}
             onChange={(e) => setMakeCurrent(e.target.checked)}
           />
-          Marcar como mazo actual
+          {t.decks.makeCurrentCheck}
         </label>
         <button
           className="primary"
           disabled={parsed.cards.length === 0 || saving}
           onClick={() => void save()}
         >
-          {saving ? 'Traduciendo…' : 'Guardar mazo'}
+          {saving ? t.common.translating : t.decks.saveDeck}
         </button>
       </div>
       {lastImport && <TranslationSummary result={lastImport} />}
@@ -161,6 +167,7 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
 }
 
 function DeckCards({ deck }: { deck: Deck }) {
+  const t = useT();
   return (
     <div className="deck-cards">
       {CATEGORIES.map((category) => {
@@ -169,7 +176,7 @@ function DeckCards({ deck }: { deck: Deck }) {
         return (
           <div key={category}>
             <h3>
-              {CATEGORY_LABEL[category]} ({cards.reduce((sum, card) => sum + card.count, 0)})
+              {t.categories[category]} ({cards.reduce((sum, card) => sum + card.count, 0)})
             </h3>
             <ul>
               {cards.map((card) => (
@@ -191,30 +198,36 @@ function DeckCards({ deck }: { deck: Deck }) {
 
 /** Sin nombre, el mazo se llama como su primer Pokémon ex o, si no tiene, su primer Pokémon. */
 function guessDeckName(names: string[]): string {
-  return names.find((name) => / ex$/i.test(name)) ?? names[0] ?? 'Mazo sin nombre';
+  return names.find((name) => / ex$/i.test(name)) ?? names[0] ?? getMessages().decks.unnamed;
 }
 
 function TranslationSummary({ result }: { result: TranslationResult }) {
+  const t = useT();
   if (result.error) {
     return (
       <p className="warning">
-        {result.error} El mazo se ha guardado; tradúcelo luego desde <strong>Editar</strong>.
+        {t.decks.tcgdexUnreachable}
+        {t.decks.translationError.before}
+        <strong>{t.common.edit}</strong>
+        {t.decks.translationError.after}
       </p>
     );
   }
   if (result.missing.length === 0) {
-    return <p className="ok">Todas las cartas tienen su nombre en español.</p>;
+    return <p className="ok">{t.decks.allTranslated}</p>;
   }
   return (
     <p className="warning">
-      Sin traducción: {result.missing.join(', ')}. Escríbelas a mano en <strong>Editar</strong> si
-      en el log salen con otro nombre.
+      {t.decks.missing.before(result.missing.join(', '))}
+      <strong>{t.common.edit}</strong>
+      {t.decks.missing.after}
     </p>
   );
 }
 
 /** Cambia el nombre, la lista y el nombre en español de cada carta de un mazo ya guardado. */
 function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
+  const t = useT();
   const [name, setName] = useState(deck.name);
   const [iconsText, setIconsText] = useState((deck.icons ?? []).join(', '));
   const [text, setText] = useState(deck.rawText || formatDeckList(deck.cards));
@@ -263,12 +276,11 @@ function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
   return (
     <div className="deck-editor">
       <label className="field">
-        Nombre del mazo
+        {t.decks.deckName}
         <input value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label className="field">
-        Iconos del historial: hasta 2 Pokémon en inglés, separados por comas. Vacío para elegirlos
-        solos
+        {t.decks.icons}
         <input
           value={iconsText}
           onChange={(e) => setIconsText(e.target.value)}
@@ -276,24 +288,24 @@ function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
         />
       </label>
       <label className="field">
-        Lista: pega una exportación nueva o cambia las cantidades
+        {t.decks.listEdit}
         <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} />
       </label>
       <p className={parsed.warnings.length > 0 ? 'warning' : 'muted'}>
-        {parsed.cards.length} cartas distintas, {parsed.total} en total.
+        {t.common.cardsSummary(parsed.cards.length, parsed.total)}
         {parsed.warnings.slice(0, 3).map((w) => (
-          <span key={w} className="block">
-            {w}
+          <span key={t.deckWarning(w)} className="block">
+            {t.deckWarning(w)}
           </span>
         ))}
       </p>
 
-      <h3>Nombre de cada carta en el log</h3>
+      <h3>{t.decks.logNames}</h3>
       <table className="table translations">
         <thead>
           <tr>
-            <th>Carta del mazo</th>
-            <th>Nombre en el log (español)</th>
+            <th>{t.decks.deckCard}</th>
+            <th>{t.decks.logName}</th>
           </tr>
         </thead>
         <tbody>
@@ -309,7 +321,7 @@ function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
                 <input
                   value={translations[cardKey(card)] ?? ''}
                   placeholder={card.name}
-                  aria-label={`Nombre en el log de ${card.name}`}
+                  aria-label={t.decks.logNameOf(card.name)}
                   onChange={(e) =>
                     setTranslations((current) => ({ ...current, [cardKey(card)]: e.target.value }))
                   }
@@ -323,16 +335,16 @@ function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
 
       <div className="form-actions">
         <button disabled={busy || parsed.cards.length === 0} onClick={() => void translate()}>
-          {busy ? 'Traduciendo…' : 'Traducir las que faltan'}
+          {busy ? t.common.translating : t.decks.translateMissing}
         </button>
         <div className="row-actions">
-          <button onClick={onClose}>Cancelar</button>
+          <button onClick={onClose}>{t.common.cancel}</button>
           <button
             className="primary"
             disabled={parsed.cards.length === 0}
             onClick={() => void save()}
           >
-            Guardar cambios
+            {t.decks.saveChanges}
           </button>
         </div>
       </div>
@@ -355,7 +367,7 @@ function formatDeckList(cards: DeckCard[]): string {
 }
 
 async function deleteDeck(deck: Deck) {
-  if (!window.confirm(`¿Borrar el mazo "${deck.name}"? Sus partidas se conservan.`)) return;
+  if (!window.confirm(getMessages().decks.confirmDelete(deck.name))) return;
   await db.decks.delete(deck.id);
   if (deck.isCurrent) {
     const next = await db.decks.toCollection().first();
@@ -365,6 +377,7 @@ async function deleteDeck(deck: Deck) {
 
 /** Cuántas fotos de las cartas de los mazos hay guardadas, y un botón para bajar las que falten. */
 function CardImagesStatus({ decks }: { decks: Deck[] }) {
+  const t = useT();
   const cards = useMemo(() => decks.flatMap((deck) => deck.cards), [decks]);
   const keys = useMemo(() => cardImageKeys(cards), [cards]);
   const stored = useLiveQuery(
@@ -386,20 +399,15 @@ function CardImagesStatus({ decks }: { decks: Deck[] }) {
   return (
     <div className="card-images-status">
       <span className="muted">
-        Fotos de las cartas guardadas: {stored} de {keys.length}
-        {missing === 0 && ', ya salen aunque no haya conexión.'}
+        {t.decks.images(stored, keys.length)}
+        {missing === 0 && t.decks.imagesComplete}
       </span>
       {missing > 0 && (
         <button disabled={busy} onClick={() => void download()}>
-          {busy ? 'Descargando…' : `Descargar las ${missing} que faltan`}
+          {busy ? t.decks.downloading : t.decks.downloadMissing(missing)}
         </button>
       )}
-      {failed && !busy && missing > 0 && (
-        <span className="warning">
-          Algunas no se han podido descargar: puede que no haya conexión o que TCGdex no tenga su
-          foto.
-        </span>
-      )}
+      {failed && !busy && missing > 0 && <span className="warning">{t.decks.imagesFailed}</span>}
     </div>
   );
 }

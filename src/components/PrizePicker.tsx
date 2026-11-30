@@ -6,7 +6,7 @@ import { logNameOf } from '../domain/cardNames';
 import { PRIZE_COUNT } from '../domain/prizes';
 import type { DeckCard, PrizeCard } from '../domain/types';
 import { CardImage } from './CardImage';
-import { CATEGORY_LABEL } from './ui';
+import { useT } from '../i18n';
 
 export { PRIZE_COUNT };
 
@@ -22,6 +22,7 @@ interface Props {
 }
 
 export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Props) {
+  const t = useT();
   const used = new Map<string, number>();
   for (const prize of prizes) used.set(cardKey(prize), (used.get(cardKey(prize)) ?? 0) + 1);
   const full = prizes.length >= PRIZE_COUNT;
@@ -43,7 +44,7 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
   return (
     <div className="prize-picker">
       {!hideSlots && (
-        <div className="prize-slots" aria-label="Premios elegidos">
+        <div className="prize-slots" aria-label={t.prizes.chosen}>
           {Array.from({ length: PRIZE_COUNT }, (_, i) => {
             const prize = prizes[i];
             return prize ? (
@@ -51,7 +52,7 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
                 key={i}
                 className="prize-slot filled"
                 onClick={() => remove(i)}
-                title="Quitar de los premios"
+                title={t.prizes.remove}
               >
                 <CardImage src={imageOf(images, prize)} className="card-thumb" />
                 <span className="prize-name">{logNameOf(prize)}</span>
@@ -59,7 +60,7 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
               </button>
             ) : (
               <div key={i} className="prize-slot">
-                Premio {i + 1}
+                {t.common.prize(i + 1)}
               </div>
             );
           })}
@@ -70,7 +71,7 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
         if (group.length === 0) return null;
         return (
           <div key={category} className="card-group">
-            <h3>{CATEGORY_LABEL[category]}</h3>
+            <h3>{t.categories[category]}</h3>
             <div className="card-grid">
               {group.map((card) => {
                 const left = card.count - (used.get(cardKey(card)) ?? 0);
