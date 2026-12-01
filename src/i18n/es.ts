@@ -317,6 +317,11 @@ export const es = {
     themeAuto: 'Automático',
     themeLight: 'Claro',
     themeDark: 'Oscuro',
+    sound: 'Sonidos',
+    soundHelp:
+      'Efectos cortos al guardar una partida (distintos si ganas, pierdes o empatas), al elegir premios y cuando algo falla.',
+    soundVolume: 'Volumen',
+    soundTest: 'Probar',
     playerName: 'Tu nombre en TCG Live',
     playerNameHelp: 'Con él se sabe en el log qué jugador eres tú y cuál es el rival.',
     disk: 'Guardar en el ordenador',

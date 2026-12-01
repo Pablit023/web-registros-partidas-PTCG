@@ -302,6 +302,11 @@ export const en: Messages = {
     themeAuto: 'Automatic',
     themeLight: 'Light',
     themeDark: 'Dark',
+    sound: 'Sounds',
+    soundHelp:
+      'Short effects when you save a game (different for a win, loss or tie), pick prizes, or something goes wrong.',
+    soundVolume: 'Volume',
+    soundTest: 'Test',
     playerName: 'Your TCG Live name',
     playerNameHelp: 'It tells which player in the log is you and which is the opponent.',
     disk: 'Save to your computer',

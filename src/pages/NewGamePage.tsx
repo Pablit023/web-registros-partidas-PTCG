@@ -13,6 +13,7 @@ import {
 } from '../data/hooks';
 import { nextRound } from '../domain/tournaments';
 import type { GameResult, PrizeCard } from '../domain/types';
+import { playSound, soundForSavedGame } from '../sound';
 import { useT } from '../i18n';
 
 /** Lo que se apunta a mano en una partida de torneo, que en físico no tiene log. */
@@ -103,6 +104,7 @@ export function NewGamePage() {
       tournamentId,
       round,
     });
+    playSound(soundForSavedGame(finished ? entry.result : null));
     if (finished && tournamentId) {
       // Lista para la siguiente: vuelve al torneo, donde se ve la partida recién apuntada.
       navigate(`/torneos/${tournamentId}`);

@@ -101,4 +101,8 @@ export interface Settings {
   language?: Language | null;
   /** Tema claro u oscuro. Sin él, o null, se usa el del sistema. */
   theme?: Theme | null;
+  /** Si suenan los efectos. Sin él, o null, suenan. */
+  sound?: boolean | null;
+  /** Volumen de los efectos, de 0 a 1. Sin él, o null, a medias. */
+  soundVolume?: number | null;
 }

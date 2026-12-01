@@ -5,6 +5,7 @@ import { db } from '../data/db';
 import { startDiskSync, stopDiskSync, useDiskStatus } from '../data/diskSync';
 import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, type Messages, useT } from '../i18n';
+import { applySound } from '../sound';
 import { applyTheme } from '../theme';
 import { formatTime } from './ui';
 
@@ -35,6 +36,13 @@ export function Layout() {
   useEffect(() => {
     if (loaded) applyTheme(theme ?? null);
   }, [loaded, theme]);
+
+  // Y con los sonidos.
+  const sound = settings?.sound;
+  const soundVolume = settings?.soundVolume;
+  useEffect(() => {
+    applySound(sound, soundVolume);
+  }, [sound, soundVolume]);
 
   useEffect(() => {
     if (!saveToDisk) return;

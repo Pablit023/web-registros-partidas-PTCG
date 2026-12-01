@@ -319,6 +319,11 @@ export const it: Messages = {
     themeAuto: 'Automatico',
     themeLight: 'Chiaro',
     themeDark: 'Scuro',
+    sound: 'Suoni',
+    soundHelp:
+      'Effetti brevi quando salvi una partita (diversi per vittoria, sconfitta o pareggio), quando scegli i premi e quando qualcosa va storto.',
+    soundVolume: 'Volume',
+    soundTest: 'Prova',
     playerName: 'Il tuo nome in TCG Live',
     playerNameHelp: "Serve a capire nel registro quale giocatore sei tu e quale è l'avversario.",
     disk: 'Salva sul computer',

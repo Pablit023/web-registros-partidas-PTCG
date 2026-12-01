@@ -21,6 +21,7 @@ import { parseGameLog, type ParsedLog } from '../domain/logParser';
 import { markTakenPrizes, PRIZE_COUNT } from '../domain/prizes';
 import { formatPercent } from '../domain/stats';
 import type { Archetype, Game } from '../domain/types';
+import { playSound, soundForSavedGame } from '../sound';
 import { getMessages, useT } from '../i18n';
 
 export function GamePage() {
@@ -71,6 +72,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
     const marked = markTakenPrizes(draft.prizes, result.myPrizeCards);
     setParsed(result);
     setUnmatchedPrizes(marked.unmatched);
+    if (marked.unmatched.length > 0) playSound('error');
     update({
       log,
       opponentName: result.opponent ?? draft.opponentName,
@@ -90,6 +92,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
     await db.games.put(finished);
     setDraft(finished);
     setSaved(true);
+    playSound(soundForSavedGame(finished.status === 'finished' ? finished.result : null));
   }
 
   async function remove() {
@@ -128,11 +131,12 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
                 key={i}
                 className={prize.taken ? 'prize-slot filled taken' : 'prize-slot filled'}
                 aria-pressed={prize.taken}
-                onClick={() =>
+                onClick={() => {
+                  playSound(prize.taken ? 'unprize' : 'prize');
                   update({
                     prizes: draft.prizes.map((p, j) => (j === i ? { ...p, taken: !p.taken } : p)),
-                  })
-                }
+                  });
+                }}
               >
                 <CardImage src={imageOf(prizeImages, prize)} className="card-thumb" />
                 <span className="prize-name">{logNameOf(prize)}</span>

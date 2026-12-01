@@ -320,6 +320,11 @@ export const fr: Messages = {
     themeAuto: 'Automatique',
     themeLight: 'Clair',
     themeDark: 'Sombre',
+    sound: 'Sons',
+    soundHelp:
+      "Effets courts quand tu enregistres une partie (différents selon victoire, défaite ou égalité), quand tu choisis les récompenses et en cas d'erreur.",
+    soundVolume: 'Volume',
+    soundTest: 'Tester',
     playerName: 'Votre nom dans TCG Live',
     playerNameHelp:
       "Il permet de savoir quel joueur du journal est vous et lequel est l'adversaire.",
