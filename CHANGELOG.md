@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-01
+
+### Changed
+
+- En _Ajustes_, las opciones de idioma y de tema se llaman solo _Automático_, sin la aclaración entre paréntesis.
+
 ## [0.0.11] - 2026-12-01
 
 ### Added
@@ -84,7 +90,8 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Historial con filtros y búsqueda, y estadísticas de victorias por mazo rival, por mazo propio y según quién empieza.
 - Copia de seguridad: descargar y restaurar todos los datos en un JSON.
 
-[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.11...HEAD
+[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.12...HEAD
+[0.0.12]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.11...v0.0.12
 [0.0.11]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.8...v0.0.9
