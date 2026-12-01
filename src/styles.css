@@ -14,6 +14,7 @@
   --pokemon: #e5484d;
   --trainer: #4c8ef7;
   --energy: #f2c14e;
+  --warning: #f0a35c;
   --radius: 10px;
   font-family:
     system-ui,
@@ -25,6 +26,26 @@
   line-height: 1.45;
   background: var(--bg);
   color: var(--text);
+}
+
+/* Tema claro: se elige en Ajustes o llega del sistema (ver src/theme.ts). */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f4f7;
+  --panel: #ffffff;
+  --panel-2: #eceef3;
+  --border: #d3d8e2;
+  --text: #1b1e27;
+  --muted: #5b6372;
+  --accent: #a86b00;
+  --accent-text: #ffffff;
+  --win: #1f883d;
+  --loss: #cf222e;
+  --tie: #6e7781;
+  --pokemon: #d1242f;
+  --trainer: #2f6fd6;
+  --energy: #c98a00;
+  --warning: #bc4c00;
 }
 
 * {
@@ -144,7 +165,7 @@ h3 {
   color: var(--win);
 }
 .warning {
-  color: #f0a35c;
+  color: var(--warning);
 }
 
 button,
@@ -312,6 +333,14 @@ textarea {
 .segmented .sel-tie {
   background: var(--tie);
   color: #111;
+  font-weight: 700;
+}
+[data-theme='light'] .segmented :is(.sel-win, .sel-loss, .sel-tie) {
+  color: #fff;
+}
+.segmented .sel-accent {
+  background: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -638,7 +667,7 @@ textarea {
   margin-right: 0.4rem;
 }
 .disk-status.error {
-  color: #f0a35c;
+  color: var(--warning);
 }
 .disk-status.error::before {
   color: var(--loss);

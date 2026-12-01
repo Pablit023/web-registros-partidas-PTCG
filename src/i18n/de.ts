@@ -305,6 +305,11 @@ export const de: Messages = {
     language: 'Sprache',
     languageHelp: 'Die Sprache der App. Kartennamen und das Protokoll bleiben auf Spanisch.',
     languageAuto: 'Automatisch (Browsersprache)',
+    theme: 'Design',
+    themeHelp: 'Die Farben der App. Automatisch folgt dem hellen oder dunklen Modus des Systems.',
+    themeAuto: 'Automatisch (Systemeinstellung)',
+    themeLight: 'Hell',
+    themeDark: 'Dunkel',
     playerName: 'Dein Name in TCG Live',
     playerNameHelp:
       'Damit erkennt die App im Protokoll, welcher Spieler du bist und wer der Gegner ist.',
