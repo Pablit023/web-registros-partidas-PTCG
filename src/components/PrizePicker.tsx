@@ -7,6 +7,7 @@ import { PRIZE_COUNT } from '../domain/prizes';
 import type { DeckCard, PrizeCard } from '../domain/types';
 import { CardImage } from './CardImage';
 import { useT } from '../i18n';
+import { playSound } from '../sound';
 
 export { PRIZE_COUNT };
 
@@ -28,7 +29,8 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
   const full = prizes.length >= PRIZE_COUNT;
   const images = useCardImages(cards);
 
-  const add = (card: DeckCard) =>
+  const add = (card: DeckCard) => {
+    playSound('prize');
     onChange([
       ...prizes,
       {
@@ -39,7 +41,11 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
         taken: false,
       },
     ]);
-  const remove = (index: number) => onChange(prizes.filter((_, i) => i !== index));
+  };
+  const remove = (index: number) => {
+    playSound('unprize');
+    onChange(prizes.filter((_, i) => i !== index));
+  };
 
   return (
     <div className="prize-picker">

@@ -310,6 +310,11 @@ export const de: Messages = {
     themeAuto: 'Automatisch',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
+    sound: 'Töne',
+    soundHelp:
+      'Kurze Effekte beim Speichern einer Partie (je nach Sieg, Niederlage oder Unentschieden), beim Wählen der Preiskarten und bei Fehlern.',
+    soundVolume: 'Lautstärke',
+    soundTest: 'Testen',
     playerName: 'Dein Name in TCG Live',
     playerNameHelp:
       'Damit erkennt die App im Protokoll, welcher Spieler du bist und wer der Gegner ist.',

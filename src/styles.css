@@ -835,3 +835,11 @@ details.collapsible[open] > summary {
 .add-prizes > summary h3 {
   margin: 0;
 }
+.sound-volume {
+  margin-top: 0.75rem;
+  align-items: center;
+}
+.sound-volume input[type='range'] {
+  width: min(220px, 100%);
+  accent-color: var(--accent);
+}

@@ -13,6 +13,7 @@ import {
   type Language,
   useT,
 } from '../i18n';
+import { DEFAULT_VOLUME, playSound } from '../sound';
 import { applyTheme, type Theme } from '../theme';
 
 export function SettingsPage() {
@@ -23,6 +24,7 @@ export function SettingsPage() {
       <PageHeader title={t.settings.title} />
       <LanguageSection />
       <ThemeSection />
+      <SoundSection />
       <PlayerNameForm key={playerName} initial={playerName} />
       <DiskSection />
       <BackupSection />
@@ -102,6 +104,68 @@ function ThemeSection() {
   );
 }
 
+/** Efectos de sonido: activados o no, y su volumen. Se guarda en la base local. */
+function SoundSection() {
+  const t = useT();
+  const settings = useLiveQuery(async () => (await db.settings.get('settings')) ?? null);
+  const loaded = settings !== undefined;
+  const on = settings?.sound ?? true;
+  const saved = settings?.soundVolume ?? DEFAULT_VOLUME;
+  // Mientras se arrastra, el volumen va aquí; al soltar se guarda.
+  const [dragging, setDragging] = useState<number | null>(null);
+  const volume = dragging ?? saved;
+
+  async function saveVolume(value: number) {
+    setDragging(null);
+    await saveSettings({ soundVolume: value });
+    playSound('prize', { force: true, level: value });
+  }
+
+  return (
+    <section className="card">
+      <h2>{t.settings.sound}</h2>
+      <p className="muted">{t.settings.soundHelp}</p>
+      <div className="form-actions start">
+        <label className="toggle">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={on}
+            disabled={!loaded}
+            onChange={() => void saveSettings({ sound: !on })}
+          />
+          <span className="toggle-track" aria-hidden="true" />
+          {on ? t.settings.on : t.settings.off}
+        </label>
+      </div>
+      <div className="form-actions start sound-volume">
+        <label htmlFor="sound-volume">{t.settings.soundVolume}</label>
+        <input
+          id="sound-volume"
+          type="range"
+          min={0}
+          max={100}
+          step={5}
+          value={Math.round(volume * 100)}
+          disabled={!loaded || !on}
+          onChange={(e) => setDragging(Number(e.target.value) / 100)}
+          onPointerUp={() => dragging !== null && void saveVolume(dragging)}
+          onKeyUp={() => dragging !== null && void saveVolume(dragging)}
+          onBlur={() => dragging !== null && void saveVolume(dragging)}
+        />
+        <span className="muted">{Math.round(volume * 100)}%</span>
+        <button
+          type="button"
+          disabled={!loaded || !on}
+          onClick={() => playSound('win', { force: true, level: volume })}
+        >
+          {t.settings.soundTest}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function PlayerNameForm({ initial }: { initial: string }) {
   const t = useT();
   const [name, setName] = useState(initial);
@@ -166,6 +230,7 @@ function DiskSection() {
       await enableDiskSync(keep);
     } catch (e) {
       setError((e as Error).message);
+      playSound('error');
     } finally {
       setBusy(false);
     }
@@ -225,6 +290,7 @@ function BackupSection() {
     } catch (error) {
       const text = error instanceof SyntaxError ? t.settings.invalidJson : String(error);
       setMessage({ ok: false, text: text.replace(/^Error: /, '') });
+      playSound('error');
     }
   }
 
