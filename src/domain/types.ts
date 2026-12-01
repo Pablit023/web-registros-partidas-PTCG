@@ -1,6 +1,7 @@
 // Modelo de datos de la app. Todo se guarda en el navegador (IndexedDB), nunca en un servidor.
 
 import type { Language } from '../i18n';
+import type { Theme } from '../theme';
 
 export type CardCategory = 'pokemon' | 'trainer' | 'energy';
 
@@ -98,4 +99,6 @@ export interface Settings {
   activeTournamentId?: string | null;
   /** Idioma de la app. Sin él, o null, se usa el del navegador. */
   language?: Language | null;
+  /** Tema claro u oscuro. Sin él, o null, se usa el del sistema. */
+  theme?: Theme | null;
 }

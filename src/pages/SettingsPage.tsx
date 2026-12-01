@@ -13,6 +13,7 @@ import {
   type Language,
   useT,
 } from '../i18n';
+import { applyTheme, type Theme } from '../theme';
 
 export function SettingsPage() {
   const t = useT();
@@ -21,6 +22,7 @@ export function SettingsPage() {
     <>
       <PageHeader title={t.settings.title} />
       <LanguageSection />
+      <ThemeSection />
       <PlayerNameForm key={playerName} initial={playerName} />
       <DiskSection />
       <BackupSection />
@@ -58,6 +60,44 @@ function LanguageSection() {
           </option>
         ))}
       </select>
+    </section>
+  );
+}
+
+/** Tema claro u oscuro, o el del sistema. Se guarda en la base local. */
+function ThemeSection() {
+  const t = useT();
+  const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.theme ?? null);
+  const options: { value: Theme | null; label: string }[] = [
+    { value: null, label: t.settings.themeAuto },
+    { value: 'light', label: t.settings.themeLight },
+    { value: 'dark', label: t.settings.themeDark },
+  ];
+
+  async function change(value: Theme | null) {
+    applyTheme(value);
+    await saveSettings({ theme: value });
+  }
+
+  return (
+    <section className="card">
+      <h2 id="theme">{t.settings.theme}</h2>
+      <p className="muted">{t.settings.themeHelp}</p>
+      <div className="segmented" role="radiogroup" aria-labelledby="theme">
+        {options.map((option) => (
+          <button
+            key={option.value ?? 'auto'}
+            type="button"
+            role="radio"
+            aria-checked={choice === option.value}
+            className={choice === option.value ? 'sel-accent' : undefined}
+            disabled={choice === undefined}
+            onClick={() => void change(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

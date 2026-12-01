@@ -5,6 +5,7 @@ import { db } from '../data/db';
 import { startDiskSync, stopDiskSync, useDiskStatus } from '../data/diskSync';
 import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, type Messages, useT } from '../i18n';
+import { applyTheme } from '../theme';
 import { formatTime } from './ui';
 
 const LINKS: { to: string; label: keyof Messages['nav']; end?: boolean }[] = [
@@ -28,6 +29,12 @@ export function Layout() {
   useEffect(() => {
     if (loaded) applyLanguage(language ?? null);
   }, [loaded, language]);
+
+  // Igual con el tema.
+  const theme = settings?.theme;
+  useEffect(() => {
+    if (loaded) applyTheme(theme ?? null);
+  }, [loaded, theme]);
 
   useEffect(() => {
     if (!saveToDisk) return;
