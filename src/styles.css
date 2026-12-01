@@ -8,6 +8,8 @@
   --muted: #9aa1b2;
   --accent: #f2c14e;
   --accent-text: #1b1405;
+  /* El acento cuando es texto (enlaces, menú): en claro va más oscuro para leerse sobre blanco. */
+  --accent-ink: #f2c14e;
   --win: #3fb950;
   --loss: #f85149;
   --tie: #a3a3a3;
@@ -37,8 +39,9 @@
   --border: #d3d8e2;
   --text: #1b1e27;
   --muted: #5b6372;
-  --accent: #a86b00;
+  --accent: #2563eb;
   --accent-text: #ffffff;
+  --accent-ink: #1d4ed8;
   --win: #1f883d;
   --loss: #cf222e;
   --tie: #6e7781;
@@ -57,7 +60,7 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 h1,
@@ -119,7 +122,7 @@ h3 {
 }
 .nav-link.active {
   background: var(--panel-2);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 
@@ -299,7 +302,7 @@ textarea {
 }
 .badge-pending {
   background: rgb(242 193 78 / 0.18);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .badge-current {
   background: var(--accent);
@@ -363,7 +366,7 @@ textarea {
 }
 .chip.selected {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Premios */
@@ -783,7 +786,7 @@ code {
   font-size: 0.9rem;
 }
 .tournament-mode-label {
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
