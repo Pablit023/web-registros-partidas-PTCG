@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-01
+
+### Added
+
+- Modo claro y oscuro. En _Ajustes > Tema_ se elige _Claro_, _Oscuro_ o _Automático_, que sigue el modo del sistema y cambia con él. La elección se guarda con tus datos y la app arranca ya con esos colores.
+
 ## [0.0.10] - 2026-11-30
 
 ### Added
@@ -78,7 +84,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Historial con filtros y búsqueda, y estadísticas de victorias por mazo rival, por mazo propio y según quién empieza.
 - Copia de seguridad: descargar y restaurar todos los datos en un JSON.
 
-[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.9...HEAD
+[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.11...HEAD
+[0.0.11]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.10...v0.0.11
+[0.0.10]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.9...v0.0.10
 [0.0.9]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.8...v0.0.9
 [0.0.8]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.7...v0.0.8
 [0.0.7]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.6...v0.0.7
