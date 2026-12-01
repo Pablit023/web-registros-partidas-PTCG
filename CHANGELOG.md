@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.13] - 2026-12-01
+
+### Added
+
+- Sonidos. Al guardar una partida suena una pequeña fanfarria si has ganado, un tono que baja si has perdido y otro neutro si has empatado (o un «hecho» corto si la partida sigue en juego). También suena un toque al elegir o quitar premios y al marcarlos como cogidos, y un aviso cuando algo falla. En _Ajustes > Sonidos_ se activan o silencian, se cambia el volumen y se prueban. Son efectos generados por el navegador, sin archivos de audio.
+
 ## [0.0.12] - 2026-12-01
 
 ### Changed
