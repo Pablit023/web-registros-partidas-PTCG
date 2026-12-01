@@ -313,10 +313,10 @@ export const it: Messages = {
     language: 'Lingua',
     languageHelp:
       "La lingua dell'app. I nomi delle carte e il registro di gioco restano in spagnolo.",
-    languageAuto: 'Automatica (lingua del browser)',
+    languageAuto: 'Automatica',
     theme: 'Tema',
     themeHelp: "I colori dell'app. In automatico si usa la modalità chiara o scura del sistema.",
-    themeAuto: 'Automatico (impostazione di sistema)',
+    themeAuto: 'Automatico',
     themeLight: 'Chiaro',
     themeDark: 'Scuro',
     playerName: 'Il tuo nome in TCG Live',

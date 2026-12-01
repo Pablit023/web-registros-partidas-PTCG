@@ -313,11 +313,11 @@ export const fr: Messages = {
     language: 'Langue',
     languageHelp:
       "La langue de l'app. Les noms des cartes et le journal de partie restent en espagnol.",
-    languageAuto: 'Automatique (langue du navigateur)',
+    languageAuto: 'Automatique',
     theme: 'Thème',
     themeHelp:
       "Les couleurs de l'app. En automatique, le mode clair ou sombre du système est utilisé.",
-    themeAuto: 'Automatique (réglage du système)',
+    themeAuto: 'Automatique',
     themeLight: 'Clair',
     themeDark: 'Sombre',
     playerName: 'Votre nom dans TCG Live',
