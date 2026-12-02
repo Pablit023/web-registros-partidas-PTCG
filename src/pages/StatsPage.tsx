@@ -26,6 +26,9 @@ import {
 import { type GameScope, gamesInScope, scopeToValue } from '../domain/tournaments';
 import { useT } from '../i18n';
 
+/** Fueguito para las rachas de victorias y cubito de hielo para las de derrotas. */
+const STREAK_ICONS = { win: '🔥', loss: '🧊' } as const;
+
 export function StatsPage() {
   const t = useT();
   const allGames = useGames();
@@ -58,7 +61,6 @@ export function StatsPage() {
   const starts = firstRate(games);
   const last10 = finished.slice(0, 10);
   const { current, longestWin } = streaks(games);
-  const letters = t.stats.resultLetters;
 
   return (
     <>
@@ -77,12 +79,12 @@ export function StatsPage() {
         />
         <Tile
           label={t.stats.currentStreak}
-          value={current ? `${current.length} ${letters[current.result]}` : '—'}
+          value={current ? `${current.length} ${STREAK_ICONS[current.result]}` : '—'}
           detail={current ? t.stats.streakSince(formatDay(current.from)) : t.stats.streakTie}
         />
         <Tile
           label={t.stats.bestStreak}
-          value={longestWin ? `${longestWin.length} ${letters.win}` : '—'}
+          value={longestWin ? `${longestWin.length} ${STREAK_ICONS.win}` : '—'}
           detail={
             longestWin
               ? t.stats.streakDates(formatDay(longestWin.from), formatDay(longestWin.to))

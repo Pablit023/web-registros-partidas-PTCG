@@ -11,7 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ### Added
 
-- Rachas en _Estadísticas_: el recuadro _Racha actual_ dice cuántas victorias (V) o derrotas (D) seguidas llevas y desde cuándo, y _Mejor racha_ enseña tu racha de victorias más larga con las fechas en que empezó y acabó. Se cuentan por la fecha de la partida, sin las que siguen en juego, y un empate corta la racha. Respetan el selector de partidas, así que la racha de un torneo es la de ese torneo.
+- Rachas en _Estadísticas_: el recuadro _Racha actual_ dice cuántas victorias (🔥) o derrotas (🧊) seguidas llevas y desde cuándo, y _Mejor racha_ enseña tu racha de victorias más larga con las fechas en que empezó y acabó. Se cuentan por la fecha de la partida, sin las que siguen en juego, y un empate corta la racha. Respetan el selector de partidas, así que la racha de un torneo es la de ese torneo.
 
 ## [0.0.16] - 2026-12-02
 
