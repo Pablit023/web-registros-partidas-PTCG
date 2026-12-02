@@ -145,6 +145,8 @@ h3 {
   padding: 1.5rem 2rem 3rem;
   max-width: 1200px;
   width: 100%;
+  /* Que una tabla ancha se desplace dentro de su tarjeta y no ensanche la página. */
+  min-width: 0;
 }
 
 .page-header {
@@ -571,6 +573,101 @@ textarea {
 .bar-fill {
   height: 100%;
   background: var(--win);
+}
+
+/* Tablas anchas: se desplazan en horizontal dentro de su tarjeta, no la página. */
+.table-scroll {
+  overflow-x: auto;
+  margin: 0 -0.25rem;
+}
+/* Matriz de enfrentamientos: la primera columna se queda fija al desplazarla. */
+.table.matchup {
+  width: auto;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table.matchup th,
+.table.matchup td {
+  white-space: nowrap;
+}
+.table.matchup thead th:not(:first-child) {
+  text-align: center;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.table.matchup :is(tbody, tfoot) th {
+  font-weight: 600;
+  font-size: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.table.matchup tr > :first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.table.matchup tfoot :is(th, td) {
+  border-top: 2px solid var(--border);
+}
+.table.matchup .total {
+  font-weight: 600;
+}
+.matchup-cell {
+  padding: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.5rem;
+}
+.matchup-cell.good {
+  background: color-mix(in srgb, var(--win) var(--strength), transparent);
+}
+.matchup-cell.bad {
+  background: color-mix(in srgb, var(--loss) var(--strength), transparent);
+}
+.matchup-cell.even {
+  background: color-mix(in srgb, var(--tie) 12%, transparent);
+}
+.matchup-cell.none {
+  color: var(--muted);
+  padding: 0.55rem 0.6rem;
+}
+.matchup-cell a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.4rem 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.matchup-cell a:hover,
+.matchup-cell a:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: -2px;
+}
+.matchup-percent {
+  font-weight: 600;
+}
+.matchup-record {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.matchup-cell.low-sample a {
+  opacity: 0.6;
+}
+.matchup-cell.low-sample .matchup-percent {
+  font-weight: 400;
+  font-style: italic;
+}
+.matchup-note {
+  font-size: 0.8rem;
+  margin: 0.6rem 0 0;
 }
 
 .tiles {

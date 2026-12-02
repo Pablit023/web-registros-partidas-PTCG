@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ScopeSelect } from '../components/ScopeSelect';
 import { Empty, PageHeader, WinRateBar } from '../components/ui';
 import { useArchetypes, useGames } from '../data/hooks';
+import type { Archetype, Game } from '../domain/types';
 import {
   byArchetype,
   byDeck,
@@ -10,10 +12,13 @@ import {
   detectionAccuracy,
   finishedGames,
   formatPercent,
+  LOW_SAMPLE,
+  matchupCell,
+  matchupMatrix,
   overall,
   type WinRate,
 } from '../domain/stats';
-import { type GameScope, gamesInScope } from '../domain/tournaments';
+import { type GameScope, gamesInScope, scopeToValue } from '../domain/tournaments';
 import { useT } from '../i18n';
 
 export function StatsPage() {
@@ -70,6 +75,7 @@ export function StatsPage() {
           />
         )}
       </div>
+      <MatchupTable games={games} archetypes={archetypes} scope={scope} />
       <RateTable
         title={t.stats.byArchetype}
         first={t.common.opponentDeck}
@@ -118,32 +124,165 @@ function RateTable({
   return (
     <section className="card">
       <h2>{title}</h2>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>{first}</th>
-            <th className="num">{t.stats.games}</th>
-            <th className="num">{t.common.winsShort}</th>
-            <th className="num">{t.common.winRate}</th>
-            <th className="bar-col" aria-hidden="true" />
-          </tr>
-        </thead>
-        <tbody>
-          {rates.map((rate) => (
-            <tr key={rate.key}>
-              <td>{labelOf(rate)}</td>
-              <td className="num">{rate.games}</td>
-              <td className="num">
-                {rate.wins}-{rate.losses}-{rate.ties}
-              </td>
-              <td className="num">{formatPercent(rate.winRate)}</td>
-              <td className="bar-col">
-                <WinRateBar value={rate.winRate} />
-              </td>
+      <div className="table-scroll">
+        <table className="table">
+          <thead>
+            <tr>
+              <th>{first}</th>
+              <th className="num">{t.stats.games}</th>
+              <th className="num">{t.common.winsShort}</th>
+              <th className="num">{t.common.winRate}</th>
+              <th className="bar-col" aria-hidden="true" />
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rates.map((rate) => (
+              <tr key={rate.key}>
+                <td>{labelOf(rate)}</td>
+                <td className="num">{rate.games}</td>
+                <td className="num">
+                  {rate.wins}-{rate.losses}-{rate.ties}
+                </td>
+                <td className="num">{formatPercent(rate.winRate)}</td>
+                <td className="bar-col">
+                  <WinRateBar value={rate.winRate} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+function record(rate: WinRate): string {
+  return `${rate.wins}-${rate.losses}-${rate.ties}`;
+}
+
+/** Color de fondo según el %: verde por encima del 50 %, rojo por debajo y neutro cerca. */
+function cellTone(rate: WinRate): { className: string; style?: CSSProperties } {
+  const lowSample = rate.games < LOW_SAMPLE;
+  const distance = Math.abs(rate.winRate - 0.5) * 2; // 0 en el 50 %, 1 en el 0 o el 100 %
+  const tone = distance < 0.1 ? 'even' : rate.winRate > 0.5 ? 'good' : 'bad';
+  const strength = Math.round(12 + distance * 33) * (lowSample ? 0.5 : 1);
+  return {
+    className: `matchup-cell ${tone}${lowSample ? ' low-sample' : ''}`,
+    style: tone === 'even' ? undefined : ({ '--strength': `${strength}%` } as CSSProperties),
+  };
+}
+
+/** Matriz de enfrentamientos: mis mazos en filas, mazos rivales en columnas. */
+function MatchupTable({
+  games,
+  archetypes,
+  scope,
+}: {
+  games: Game[];
+  archetypes: Archetype[];
+  scope: GameScope;
+}) {
+  const t = useT();
+  const matrix = matchupMatrix(games, archetypes);
+  if (matrix.decks.length === 0) return null;
+
+  const deckLabel = (rate: WinRate) => (rate.key === '' ? t.stats.noDeck : rate.label);
+  const rivalLabel = (rate: WinRate) => (rate.key === '' ? t.common.unknown : rate.label);
+  const historyLink = (deckKey: string | null, archetypeKey: string | null) => {
+    const params = new URLSearchParams({ ambito: scopeToValue(scope) });
+    if (deckKey !== null) params.set('mazo', deckKey || 'none');
+    if (archetypeKey !== null) params.set('rival', archetypeKey || 'unknown');
+    return `/?${params}`;
+  };
+
+  const cell = (
+    rate: WinRate | undefined,
+    deck: string | null,
+    rival: string | null,
+    names: [string, string],
+    total = false,
+  ) => {
+    if (!rate) {
+      return (
+        <td className="matchup-cell none" key={rival ?? 'total'}>
+          —
+        </td>
+      );
+    }
+    const tone = cellTone(rate);
+    const lowSample = rate.games < LOW_SAMPLE;
+    return (
+      <td
+        key={rival ?? 'total'}
+        className={`${tone.className}${total ? ' total' : ''}`}
+        style={tone.style}
+      >
+        <Link
+          to={historyLink(deck, rival)}
+          aria-label={t.stats.matchupCell(
+            names[0],
+            names[1],
+            formatPercent(rate.winRate),
+            record(rate),
+            t.common.games(rate.games),
+          )}
+          title={t.common.games(rate.games)}
+        >
+          <span className="matchup-percent">
+            {formatPercent(rate.winRate)}
+            {lowSample && <span aria-hidden="true">*</span>}
+          </span>
+          <span className="matchup-record">{record(rate)}</span>
+        </Link>
+      </td>
+    );
+  };
+
+  return (
+    <section className="card">
+      <h2>{t.stats.matchups}</h2>
+      <p className="muted">{t.stats.matchupsHint}</p>
+      <div className="table-scroll">
+        <table className="table matchup">
+          <thead>
+            <tr>
+              <th scope="col">{t.common.myDeck}</th>
+              {matrix.archetypes.map((rival) => (
+                <th scope="col" key={rival.key}>
+                  {rivalLabel(rival)}
+                </th>
+              ))}
+              <th scope="col" className="total">
+                {t.stats.total}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrix.decks.map((deck) => (
+              <tr key={deck.key}>
+                <th scope="row">{deckLabel(deck)}</th>
+                {matrix.archetypes.map((rival) =>
+                  cell(matchupCell(matrix, deck.key, rival.key), deck.key, rival.key, [
+                    deckLabel(deck),
+                    rivalLabel(rival),
+                  ]),
+                )}
+                {cell(deck, deck.key, null, [deckLabel(deck), t.stats.total], true)}
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{t.stats.total}</th>
+              {matrix.archetypes.map((rival) =>
+                cell(rival, null, rival.key, [t.stats.total, rivalLabel(rival)], true),
+              )}
+              {cell(matrix.total, null, null, [t.stats.total, t.stats.total], true)}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="muted matchup-note">{t.stats.matchupsLowSample(LOW_SAMPLE)}</p>
     </section>
   );
 }

@@ -51,16 +51,75 @@ function groupBy(games: Game[], keyOf: (game: Game) => [string, string]): WinRat
   return [...groups.values()].sort((a, b) => b.games - a.games || b.winRate - a.winRate);
 }
 
-export function byArchetype(games: Game[], archetypes: Archetype[]): WinRate[] {
-  const names = new Map(archetypes.map((a) => [a.id, a.name]));
-  return groupBy(games, (game) => {
+/** Clave y nombre del mazo rival: los que no tienen mazo (o uno que ya no existe) van juntos. */
+function archetypeKeyOf(names: Map<string, string>) {
+  return (game: Game): [string, string] => {
     const name = game.archetypeId ? names.get(game.archetypeId) : undefined;
     return name ? [game.archetypeId ?? '', name] : ['', UNKNOWN_ARCHETYPE];
-  });
+  };
+}
+
+/** Clave y nombre de mi mazo. */
+export function deckKeyOf(game: Game): [string, string] {
+  return [game.deckId ?? game.deckName, game.deckName || 'Sin mazo'];
+}
+
+export function byArchetype(games: Game[], archetypes: Archetype[]): WinRate[] {
+  return groupBy(games, archetypeKeyOf(new Map(archetypes.map((a) => [a.id, a.name]))));
 }
 
 export function byDeck(games: Game[]): WinRate[] {
-  return groupBy(games, (game) => [game.deckId ?? game.deckName, game.deckName || 'Sin mazo']);
+  return groupBy(games, deckKeyOf);
+}
+
+/** Por debajo de estas partidas, el porcentaje de un cruce se marca como poco fiable. */
+export const LOW_SAMPLE = 3;
+
+export interface MatchupMatrix {
+  /** Filas: mis mazos, de más a menos partidas. Cada uno lleva su total (igual que byDeck). */
+  decks: WinRate[];
+  /** Columnas: los mazos rivales, de más a menos partidas, con su total (igual que byArchetype). */
+  archetypes: WinRate[];
+  /** Todas las partidas terminadas. */
+  total: WinRate;
+  /** Cada cruce que se ha jugado, por clave de mazo y clave de rival (ver matchupCell). */
+  cells: Map<string, WinRate>;
+}
+
+function cellKey(deckKey: string, archetypeKey: string): string {
+  return JSON.stringify([deckKey, archetypeKey]);
+}
+
+/** Matriz de enfrentamientos: cómo va cada uno de mis mazos contra cada mazo rival. */
+export function matchupMatrix(games: Game[], archetypes: Archetype[]): MatchupMatrix {
+  const archetypeOf = archetypeKeyOf(new Map(archetypes.map((a) => [a.id, a.name])));
+  const cells = new Map<string, WinRate>();
+  for (const game of finishedGames(games)) {
+    const [deckKey] = deckKeyOf(game);
+    const [archetypeKey, archetypeName] = archetypeOf(game);
+    const key = cellKey(deckKey, archetypeKey);
+    let rate = cells.get(key);
+    if (!rate) {
+      rate = emptyRate(archetypeKey, archetypeName);
+      cells.set(key, rate);
+    }
+    addGame(rate, game);
+  }
+  return {
+    decks: byDeck(games),
+    archetypes: groupBy(games, archetypeOf),
+    total: overall(games),
+    cells,
+  };
+}
+
+/** El cruce de un mazo mío con un rival, o undefined si no se ha jugado. */
+export function matchupCell(
+  matrix: MatchupMatrix,
+  deckKey: string,
+  archetypeKey: string,
+): WinRate | undefined {
+  return matrix.cells.get(cellKey(deckKey, archetypeKey));
 }
 
 export function byTurnOrder(games: Game[]): WinRate[] {

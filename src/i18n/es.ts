@@ -77,6 +77,8 @@ export const es = {
     inProgress: 'En curso',
     filterArchetype: 'Filtrar por mazo rival',
     allArchetypes: 'Todos los mazos rivales',
+    filterDeck: 'Filtrar por mi mazo',
+    allDecks: 'Todos mis mazos',
     search: 'Buscar rival, mazo o notas',
     winsSuffix: (percent: string) => ` · ${percent} victorias`,
     noMatches: 'Ninguna partida cumple los filtros.',
@@ -267,6 +269,14 @@ export const es = {
     noDeck: 'Sin mazo',
     first: 'Empezando primero',
     second: 'Empezando segundo',
+    matchups: 'Matriz de enfrentamientos',
+    matchupsHint:
+      'Mis mazos en filas y los mazos rivales en columnas. Pulsa una celda para ver esas partidas en el historial.',
+    matchupsLowSample: (n: number) =>
+      `Las celdas atenuadas y con * tienen menos de ${n} partidas: aún son poco fiables.`,
+    total: 'Total',
+    matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
+      `${deck} contra ${rival}: ${percent} victorias (${record}), ${games}`,
   },
   tournament: {
     title: 'Torneo',

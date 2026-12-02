@@ -75,6 +75,8 @@ export const de: Messages = {
     inProgress: 'Laufend',
     filterArchetype: 'Nach gegnerischem Deck filtern',
     allArchetypes: 'Alle gegnerischen Decks',
+    filterDeck: 'Nach meinem Deck filtern',
+    allDecks: 'Alle meine Decks',
     search: 'Gegner, Deck oder Notizen suchen',
     winsSuffix: (percent: string) => ` · ${percent} Siege`,
     noMatches: 'Keine Partie passt zu den Filtern.',
@@ -262,6 +264,14 @@ export const de: Messages = {
     noDeck: 'Ohne Deck',
     first: 'Als Erster',
     second: 'Als Zweiter',
+    matchups: 'Matchup-Matrix',
+    matchupsHint:
+      'Meine Decks in den Zeilen, gegnerische Decks in den Spalten. Tippe auf eine Zelle, um diese Partien im Verlauf zu sehen.',
+    matchupsLowSample: (n: number) =>
+      `Blasse Zellen mit * haben weniger als ${n} Partien: noch nicht zuverlässig.`,
+    total: 'Gesamt',
+    matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
+      `${deck} gegen ${rival}: ${percent} Siege (${record}), ${games}`,
   },
   tournament: {
     title: 'Turnier',

@@ -75,6 +75,8 @@ export const it: Messages = {
     inProgress: 'In corso',
     filterArchetype: 'Filtra per mazzo avversario',
     allArchetypes: 'Tutti i mazzi avversari',
+    filterDeck: 'Filtra per il mio mazzo',
+    allDecks: 'Tutti i miei mazzi',
     search: 'Cerca avversario, mazzo o note',
     winsSuffix: (percent: string) => ` · ${percent} vittorie`,
     noMatches: 'Nessuna partita corrisponde ai filtri.',
@@ -265,6 +267,14 @@ export const it: Messages = {
     noDeck: 'Senza mazzo',
     first: 'Iniziando per primo',
     second: 'Iniziando per secondo',
+    matchups: 'Matrice dei matchup',
+    matchupsHint:
+      'I miei mazzi nelle righe e i mazzi avversari nelle colonne. Tocca una cella per vedere quelle partite nella cronologia.',
+    matchupsLowSample: (n: number) =>
+      `Le celle sbiadite con * hanno meno di ${n} partite: ancora poco affidabili.`,
+    total: 'Totale',
+    matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
+      `${deck} contro ${rival}: ${percent} vittorie (${record}), ${games}`,
   },
   tournament: {
     title: 'Torneo',
