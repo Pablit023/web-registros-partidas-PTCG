@@ -15,6 +15,7 @@ const LINKS: { to: string; label: keyof Messages['nav']; end?: boolean }[] = [
   { to: '/partidas/nueva', label: 'newGame' },
   { to: '/torneos', label: 'tournaments' },
   { to: '/estadisticas', label: 'stats' },
+  { to: '/perfiles', label: 'profiles' },
   { to: '/mazos', label: 'decks' },
   { to: '/meta', label: 'meta' },
   { to: '/ajustes', label: 'settings' },

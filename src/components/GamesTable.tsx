@@ -6,7 +6,7 @@ import { PRIZE_COUNT } from '../domain/prizes';
 import type { Game } from '../domain/types';
 import { useT } from '../i18n';
 import { DeckIcons } from './DeckIcons';
-import { formatDate, ResultBadge } from './ui';
+import { formatDate, ProfileLink, ResultBadge } from './ui';
 
 /**
  * La tabla de partidas del historial: cada fila abre la partida. `showTournament` añade una columna
@@ -86,7 +86,9 @@ export function GamesTable({
                   label={archetype?.name ?? t.common.unknown}
                 />
               </td>
-              <td>{game.opponentName || '—'}</td>
+              <td>
+                <ProfileLink username={game.opponentName} />
+              </td>
               <td>
                 {game.wentFirst === null
                   ? '—'

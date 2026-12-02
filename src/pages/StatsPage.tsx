@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ScopeSelect } from '../components/ScopeSelect';
-import { Empty, formatDay, PageHeader, WinRateBar } from '../components/ui';
+import { Empty, formatDay, PageHeader, STREAK_ICONS, Tile, WinRateBar } from '../components/ui';
 import { useArchetypes, useGames } from '../data/hooks';
 import type { Archetype, Game } from '../domain/types';
 import {
@@ -25,9 +25,6 @@ import {
 } from '../domain/stats';
 import { type GameScope, gamesInScope, scopeToValue } from '../domain/tournaments';
 import { useT } from '../i18n';
-
-/** Fueguito para las rachas de victorias y cubito de hielo para las de derrotas. */
-const STREAK_ICONS = { win: '🔥', loss: '🧊' } as const;
 
 export function StatsPage() {
   const t = useT();
@@ -139,16 +136,6 @@ export function StatsPage() {
         labelOf={(row) => (row.key === '' ? t.common.unknown : row.label)}
       />
     </>
-  );
-}
-
-function Tile({ label, value, detail }: { label: string; value: string; detail?: string }) {
-  return (
-    <div className="tile">
-      <span className="tile-label">{label}</span>
-      <span className="tile-value">{value}</span>
-      {detail && <span className="muted">{detail}</span>}
-    </div>
   );
 }
 

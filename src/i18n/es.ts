@@ -49,6 +49,7 @@ export const es = {
     newGame: 'Nueva partida',
     tournaments: 'Torneos',
     stats: 'Estadísticas',
+    profiles: 'Perfiles',
     decks: 'Mis mazos',
     meta: 'Meta',
     settings: 'Ajustes',
@@ -334,6 +335,35 @@ export const es = {
     active: 'Activo',
     unfinished: 'Sin terminar',
     finish: 'Terminar',
+  },
+  profiles: {
+    title: 'Perfiles',
+    intro: 'Tu ficha y una por cada persona contra la que has jugado más de una vez.',
+    hidden: (n: number) =>
+      n === 1
+        ? 'No sale 1 persona contra la que solo has jugado una vez.'
+        : `No salen ${n} personas contra las que solo has jugado una vez.`,
+    empty: 'Aún no hay perfiles. Se crean al guardar partidas con el nombre del rival.',
+    you: 'Tú',
+    username: 'Usuario',
+    games: 'Partidas',
+    lastDeck: 'Último mazo',
+    lastGame: 'Última partida',
+    notFound: 'Este perfil no existe.',
+    backToList: 'Ver todos los perfiles',
+    myIntro: 'Tus partidas, tu récord y tus rachas.',
+    theirIntro:
+      'Las partidas que jugaste contra esta persona; el récord y las rachas son los tuyos contra ella.',
+    since: (date: string) => `Perfil creado el ${date}.`,
+    myLastDeck: 'Último mazo que jugaste',
+    theirLastDeck: 'Último mazo que le viste',
+    noDeck: 'Sin datos todavía',
+    myRecord: 'Tu récord',
+    recordVs: 'Récord contra esta persona',
+    noFinished: 'Sin partidas terminadas',
+    gamesTitle: 'Partidas',
+    noGames: 'Todavía no hay partidas con este perfil.',
+    viewProfileOf: (name: string) => `Ver el perfil de ${name}`,
   },
   settings: {
     title: 'Ajustes',

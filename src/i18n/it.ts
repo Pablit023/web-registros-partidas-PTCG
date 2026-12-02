@@ -47,6 +47,7 @@ export const it: Messages = {
     newGame: 'Nuova partita',
     tournaments: 'Tornei',
     stats: 'Statistiche',
+    profiles: 'Profili',
     decks: 'I miei mazzi',
     meta: 'Meta',
     settings: 'Impostazioni',
@@ -335,6 +336,35 @@ export const it: Messages = {
     active: 'Attivo',
     unfinished: 'Non terminato',
     finish: 'Termina',
+  },
+  profiles: {
+    title: 'Profili',
+    intro: 'La tua scheda e una per ogni persona contro cui hai giocato più di una volta.',
+    hidden: (n: number) =>
+      n === 1
+        ? '1 persona affrontata una sola volta non compare.'
+        : `${n} persone affrontate una sola volta non compaiono.`,
+    empty: 'Ancora nessun profilo. Si creano quando salvi partite con il nome dell’avversario.',
+    you: 'Tu',
+    username: 'Nome utente',
+    games: 'Partite',
+    lastDeck: 'Ultimo mazzo',
+    lastGame: 'Ultima partita',
+    notFound: 'Questo profilo non esiste.',
+    backToList: 'Vedi tutti i profili',
+    myIntro: 'Le tue partite, il tuo record e le tue serie.',
+    theirIntro:
+      'Le partite giocate contro questa persona; record e serie sono i tuoi contro di lei.',
+    since: (date: string) => `Profilo creato il ${date}.`,
+    myLastDeck: 'Ultimo mazzo che hai giocato',
+    theirLastDeck: 'Ultimo mazzo che le hai visto',
+    noDeck: 'Ancora nessun dato',
+    myRecord: 'Il tuo record',
+    recordVs: 'Record contro questa persona',
+    noFinished: 'Nessuna partita finita',
+    gamesTitle: 'Partite',
+    noGames: 'Ancora nessuna partita con questo profilo.',
+    viewProfileOf: (name: string) => `Vedi il profilo di ${name}`,
   },
   settings: {
     title: 'Impostazioni',

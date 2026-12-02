@@ -5,12 +5,13 @@ import {
   formatDate,
   fromLocalInput,
   PageHeader,
+  profilePath,
   ResultPicker,
   ResultBadge,
   toLocalInput,
 } from '../components/ui';
 import { TournamentFields } from '../components/TournamentFields';
-import { db } from '../data/db';
+import { db, saveGame } from '../data/db';
 import { CardImage } from '../components/CardImage';
 import { PrizePicker } from '../components/PrizePicker';
 import { imageOf, useCardImages } from '../data/cardImages';
@@ -89,7 +90,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
 
   async function save() {
     const finished: Game = { ...draft, status: draft.result ? 'finished' : 'in_progress' };
-    await db.games.put(finished);
+    await saveGame(finished);
     setDraft(finished);
     setSaved(true);
     playSound(soundForSavedGame(finished.status === 'finished' ? finished.result : null));
@@ -230,6 +231,11 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
               value={draft.opponentName}
               onChange={(e) => update({ opponentName: e.target.value })}
             />
+            {game.opponentName.trim() && (
+              <Link to={profilePath(game.opponentName)} className="field-link">
+                {t.profiles.viewProfileOf(game.opponentName.trim())}
+              </Link>
+            )}
           </label>
           <label className="field">
             {t.common.whoStarted}

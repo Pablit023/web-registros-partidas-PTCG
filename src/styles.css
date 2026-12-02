@@ -1066,3 +1066,35 @@ details.collapsible[open] > summary {
 .size-xlarge {
   font-size: 1.45rem;
 }
+
+/* Perfiles */
+.profile-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 0.2em;
+}
+.profile-link:hover,
+.profile-link:focus-visible {
+  color: var(--accent-ink);
+  text-decoration-color: currentColor;
+}
+.table.profiles td {
+  white-space: nowrap;
+}
+.table.profiles .badge {
+  margin-left: 0.5rem;
+}
+.tile-deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.2rem;
+  font-size: 1.1rem;
+}
+.field-link {
+  font-size: 0.85rem;
+  color: var(--accent-ink);
+}

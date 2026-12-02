@@ -47,6 +47,7 @@ export const pt: Messages = {
     newGame: 'Nova partida',
     tournaments: 'Torneios',
     stats: 'Estatísticas',
+    profiles: 'Perfis',
     decks: 'Os meus baralhos',
     meta: 'Meta',
     settings: 'Definições',
@@ -329,6 +330,35 @@ export const pt: Messages = {
     active: 'Ativo',
     unfinished: 'Por terminar',
     finish: 'Terminar',
+  },
+  profiles: {
+    title: 'Perfis',
+    intro: 'A sua ficha e uma para cada pessoa contra quem jogou mais de uma vez.',
+    hidden: (n: number) =>
+      n === 1
+        ? '1 pessoa contra quem só jogou uma vez não aparece.'
+        : `${n} pessoas contra quem só jogou uma vez não aparecem.`,
+    empty: 'Ainda não há perfis. São criados ao guardar partidas com o nome do rival.',
+    you: 'Você',
+    username: 'Utilizador',
+    games: 'Partidas',
+    lastDeck: 'Último baralho',
+    lastGame: 'Última partida',
+    notFound: 'Este perfil não existe.',
+    backToList: 'Ver todos os perfis',
+    myIntro: 'As suas partidas, o seu registo e as suas sequências.',
+    theirIntro:
+      'As partidas que jogou contra esta pessoa; o registo e as sequências são os seus contra ela.',
+    since: (date: string) => `Perfil criado a ${date}.`,
+    myLastDeck: 'Último baralho que jogou',
+    theirLastDeck: 'Último baralho que lhe viu',
+    noDeck: 'Ainda sem dados',
+    myRecord: 'O seu registo',
+    recordVs: 'Registo contra esta pessoa',
+    noFinished: 'Sem partidas terminadas',
+    gamesTitle: 'Partidas',
+    noGames: 'Ainda não há partidas com este perfil.',
+    viewProfileOf: (name: string) => `Ver o perfil de ${name}`,
   },
   settings: {
     title: 'Definições',

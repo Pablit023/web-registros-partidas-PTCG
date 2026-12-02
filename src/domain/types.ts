@@ -77,6 +77,21 @@ export interface Tournament {
   notes: string;
 }
 
+/**
+ * Una persona de TCG Live: tú o alguien contra quien has jugado. Sus estadísticas no se guardan
+ * aquí; se calculan de las partidas (ver src/domain/profiles.ts).
+ */
+export interface Profile {
+  /** Nombre de usuario normalizado (sin espacios en los bordes y en minúsculas): clave única. */
+  id: string;
+  /** El nombre tal como se escribe en el juego. */
+  username: string;
+  createdAt: string;
+  /** Para el futuro: amigos. */
+  isFriend?: boolean;
+  notes?: string;
+}
+
 export interface KeyCard {
   name: string;
   /** Cuánto pesa la carta al detectar el mazo: 3 para la carta principal, 1 para las de apoyo. */

@@ -3,7 +3,8 @@
 
 import Dexie, { type EntityTable } from 'dexie';
 import { META_SEED } from '../domain/metaSeed';
-import type { Archetype, Deck, Game, Settings, Tournament } from '../domain/types';
+import { newProfile, profileId, profilesFromGames } from '../domain/profiles';
+import type { Archetype, Deck, Game, Profile, Settings, Tournament } from '../domain/types';
 import { getMessages } from '../i18n';
 
 /** La foto de una carta, descargada de TCGdex. No va en la copia de seguridad: se vuelve a bajar. */
@@ -22,6 +23,7 @@ export class PtcgDatabase extends Dexie {
   settings!: EntityTable<Settings, 'id'>;
   tournaments!: EntityTable<Tournament, 'id'>;
   cardImages!: EntityTable<StoredCardImage, 'key'>;
+  profiles!: EntityTable<Profile, 'id'>;
 
   constructor(name = 'registro-partidas-ptcg') {
     super(name);
@@ -49,9 +51,20 @@ export class PtcgDatabase extends Dexie {
     this.version(4).stores({
       cardImages: 'key',
     });
+    // v5: perfiles, uno por persona. Se crean el tuyo y los de los rivales de las partidas que ya hay.
+    this.version(5)
+      .stores({ profiles: 'id, username' })
+      .upgrade(async (tx) => {
+        const games = await tx.table<Game>('games').toArray();
+        const settings = await tx.table<Settings>('settings').get('settings');
+        const playerName = settings?.playerName ?? DEFAULT_PLAYER_NAME;
+        const now = new Date().toISOString();
+        await tx.table<Profile>('profiles').bulkPut(profilesFromGames(games, playerName, now));
+      });
     this.on('populate', (tx) => {
       void tx.table('archetypes').bulkAdd(META_SEED.map((a) => ({ ...a, id: newId() })));
       void tx.table('settings').add({ id: 'settings', playerName: DEFAULT_PLAYER_NAME });
+      void tx.table('profiles').add(newProfile(DEFAULT_PLAYER_NAME, new Date().toISOString()));
     });
   }
 }
@@ -86,6 +99,67 @@ export async function saveSettings(changes: Partial<Omit<Settings, 'id'>>): Prom
   });
 }
 
+// Perfiles
+
+/**
+ * Crea el perfil de cada nombre que aún no lo tiene. Si ya existe pero se escribe distinto (otras
+ * mayúsculas), se queda con la forma nueva, que es la del juego.
+ */
+export async function ensureProfiles(usernames: string[]): Promise<void> {
+  const now = new Date().toISOString();
+  await db.transaction('rw', db.profiles, async () => {
+    for (const username of usernames) {
+      const profile = newProfile(username, now);
+      if (profile.id === '') continue;
+      const known = await db.profiles.get(profile.id);
+      if (!known) await db.profiles.add(profile);
+      else if (known.username !== profile.username)
+        await db.profiles.update(profile.id, { username: profile.username });
+    }
+  });
+}
+
+/** Guarda una partida (nueva o editada) y crea el perfil del rival si es nuevo. */
+export async function saveGame(game: Game): Promise<void> {
+  await db.transaction('rw', db.games, db.profiles, async () => {
+    await db.games.put(game);
+    if (game.opponentName.trim()) await ensureProfiles([game.opponentName]);
+  });
+}
+
+/**
+ * Cambia tu nombre de TCG Live y tu perfil con él (conserva la fecha, las notas…). Si con el nombre
+ * viejo también hay partidas como rival, ese perfil se queda y se crea otro para el nombre nuevo.
+ */
+export async function savePlayerName(name: string): Promise<void> {
+  await db.transaction('rw', db.settings, db.profiles, db.games, async () => {
+    const oldName = (await db.settings.get('settings'))?.playerName ?? DEFAULT_PLAYER_NAME;
+    await saveSettings({ playerName: name.trim() });
+    const oldId = profileId(oldName);
+    const renamed = newProfile(name, new Date().toISOString());
+    const old = await db.profiles.get(oldId);
+    const takenId = renamed.id !== oldId && (await db.profiles.get(renamed.id)) !== undefined;
+    const oldIsOpponent = await db.games.filter((g) => profileId(g.opponentName) === oldId).count();
+    if (old && !takenId && oldIsOpponent === 0) {
+      await db.profiles.delete(oldId);
+      await db.profiles.put({ ...old, id: renamed.id, username: renamed.username });
+    } else {
+      await ensureProfiles([name]);
+    }
+  });
+}
+
+/** Añade los perfiles que falten según las partidas y tu nombre (para copias sin perfiles). */
+async function fillProfilesFromGames(): Promise<void> {
+  const games = await db.games.toArray();
+  const playerName = (await db.settings.get('settings'))?.playerName ?? DEFAULT_PLAYER_NAME;
+  const known = new Set(await db.profiles.toCollection().primaryKeys());
+  const missing = profilesFromGames(games, playerName, new Date().toISOString()).filter(
+    (profile) => !known.has(profile.id),
+  );
+  await db.profiles.bulkAdd(missing);
+}
+
 // Copia de seguridad: un JSON con todo, para guardarlo o pasarlo a otro ordenador.
 
 export interface Backup {
@@ -98,15 +172,18 @@ export interface Backup {
   settings: Settings[];
   /** Las copias anteriores a los torneos no lo traen. */
   tournaments?: Tournament[];
+  /** Las copias anteriores a los perfiles no lo traen: se rehacen desde las partidas. */
+  profiles?: Profile[];
 }
 
 export async function exportBackup(): Promise<Backup> {
-  const [decks, games, archetypes, settings, tournaments] = await Promise.all([
+  const [decks, games, archetypes, settings, tournaments, profiles] = await Promise.all([
     db.decks.toArray(),
     db.games.toArray(),
     db.archetypes.toArray(),
     db.settings.toArray(),
     db.tournaments.toArray(),
+    db.profiles.toArray(),
   ]);
   return {
     app: 'registro-partidas-ptcg',
@@ -117,6 +194,7 @@ export async function exportBackup(): Promise<Backup> {
     archetypes,
     settings,
     tournaments,
+    profiles,
   };
 }
 
@@ -131,13 +209,14 @@ export async function importBackup(data: unknown): Promise<void> {
   ) {
     throw new Error(getMessages().settings.notBackup);
   }
-  const tables = [db.decks, db.games, db.archetypes, db.settings, db.tournaments];
+  const tables = [db.decks, db.games, db.archetypes, db.settings, db.tournaments, db.profiles];
   await db.transaction('rw', tables, async () => {
     await Promise.all([
       db.decks.clear(),
       db.games.clear(),
       db.archetypes.clear(),
       db.tournaments.clear(),
+      db.profiles.clear(),
     ]);
     await db.tournaments.bulkAdd(backup.tournaments ?? []);
     await db.decks.bulkAdd(backup.decks ?? []);
@@ -148,6 +227,8 @@ export async function importBackup(data: unknown): Promise<void> {
       await db.settings.clear();
       await db.settings.bulkAdd(backup.settings);
     }
+    if (Array.isArray(backup.profiles)) await db.profiles.bulkPut(backup.profiles);
+    await fillProfilesFromGames();
   });
 }
 

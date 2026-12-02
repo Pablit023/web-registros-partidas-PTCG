@@ -120,6 +120,7 @@ export async function startDiskSync(): Promise<void> {
       db.archetypes.toArray(),
       db.settings.toArray(),
       db.tournaments.toArray(),
+      db.profiles.toArray(),
     ]),
   ).subscribe({
     next: () => {

@@ -47,6 +47,7 @@ export const en: Messages = {
     newGame: 'New game',
     tournaments: 'Tournaments',
     stats: 'Stats',
+    profiles: 'Profiles',
     decks: 'My decks',
     meta: 'Meta',
     settings: 'Settings',
@@ -319,6 +320,35 @@ export const en: Messages = {
     active: 'Active',
     unfinished: 'Not finished',
     finish: 'Finish',
+  },
+  profiles: {
+    title: 'Profiles',
+    intro: "Your page and one for every person you've played more than once.",
+    hidden: (n: number) =>
+      n === 1
+        ? "1 person you've only played once isn't shown."
+        : `${n} people you've only played once aren't shown.`,
+    empty: "No profiles yet. They're created when you save games with the opponent's name.",
+    you: 'You',
+    username: 'Username',
+    games: 'Games',
+    lastDeck: 'Last deck',
+    lastGame: 'Last game',
+    notFound: "This profile doesn't exist.",
+    backToList: 'See all profiles',
+    myIntro: 'Your games, your record and your streaks.',
+    theirIntro:
+      'The games you played against this person; the record and streaks are yours against them.',
+    since: (date: string) => `Profile created on ${date}.`,
+    myLastDeck: 'Last deck you played',
+    theirLastDeck: 'Last deck you saw them play',
+    noDeck: 'No data yet',
+    myRecord: 'Your record',
+    recordVs: 'Record against this person',
+    noFinished: 'No finished games',
+    gamesTitle: 'Games',
+    noGames: 'No games with this profile yet.',
+    viewProfileOf: (name: string) => `See ${name}'s profile`,
   },
   settings: {
     title: 'Settings',
