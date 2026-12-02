@@ -333,8 +333,11 @@ export const pt: Messages = {
   },
   profiles: {
     title: 'Perfis',
-    intro:
-      'Uma ficha para cada pessoa com quem jogou, e a sua. São criadas sozinhas ao guardar partidas com o nome do rival.',
+    intro: 'A sua ficha e uma para cada pessoa contra quem jogou mais de uma vez.',
+    hidden: (n: number) =>
+      n === 1
+        ? '1 pessoa contra quem só jogou uma vez não aparece.'
+        : `${n} pessoas contra quem só jogou uma vez não aparecem.`,
     empty: 'Ainda não há perfis. São criados ao guardar partidas com o nome do rival.',
     you: 'Você',
     username: 'Utilizador',

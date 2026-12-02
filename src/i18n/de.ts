@@ -331,8 +331,11 @@ export const de: Messages = {
   },
   profiles: {
     title: 'Profile',
-    intro:
-      'Eine Seite für jede Person, gegen die du gespielt hast, und deine eigene. Sie entstehen automatisch, wenn du Partien mit dem Namen des Gegners speicherst.',
+    intro: 'Deine Seite und eine für jede Person, gegen die du mehr als einmal gespielt hast.',
+    hidden: (n: number) =>
+      n === 1
+        ? '1 Person, gegen die du nur einmal gespielt hast, wird nicht angezeigt.'
+        : `${n} Personen, gegen die du nur einmal gespielt hast, werden nicht angezeigt.`,
     empty:
       'Noch keine Profile. Sie entstehen, wenn du Partien mit dem Namen des Gegners speicherst.',
     you: 'Du',

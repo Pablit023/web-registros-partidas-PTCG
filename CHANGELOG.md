@@ -11,7 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ### Added
 
-- Nueva pantalla _Perfiles_ con una ficha por cada persona con la que has jugado y otra para ti, identificadas por su nombre de TCG Live (sin duplicados por mayúsculas o espacios). Al actualizar se crean los perfiles de las partidas que ya tenías, y al guardar una partida con un rival nuevo se crea el suyo.
+- Nueva pantalla _Perfiles_ con una ficha por cada persona con la que has jugado y otra para ti, identificadas por su nombre de TCG Live (sin duplicados por mayúsculas o espacios). Al actualizar se crean los perfiles de las partidas que ya tenías, y al guardar una partida con un rival nuevo se crea el suyo. La lista enseña tu perfil y los de las personas contra las que has jugado más de una vez.
 - Tu perfil enseña tu último mazo jugado, tu récord, tu racha actual y tu mejor racha. El de otra persona, el último mazo que le viste, tu récord y tus rachas contra ella y vuestras partidas.
 - El nombre del rival en el _Historial_ y en la ficha de la partida lleva a su perfil.
 - La copia de seguridad guarda los perfiles; las copias antiguas los rehacen desde las partidas. Si cambias tu nombre en _Ajustes_, tu perfil cambia con él.

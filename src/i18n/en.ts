@@ -323,8 +323,11 @@ export const en: Messages = {
   },
   profiles: {
     title: 'Profiles',
-    intro:
-      "One page for every person you've played, plus yours. They're created automatically when you save games with the opponent's name.",
+    intro: "Your page and one for every person you've played more than once.",
+    hidden: (n: number) =>
+      n === 1
+        ? "1 person you've only played once isn't shown."
+        : `${n} people you've only played once aren't shown.`,
     empty: "No profiles yet. They're created when you save games with the opponent's name.",
     you: 'You',
     username: 'Username',

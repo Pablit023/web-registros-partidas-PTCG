@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { DeckIcons } from '../components/DeckIcons';
 import { Empty, formatDay, PageHeader, profilePath } from '../components/ui';
 import { useArchetypes, useGames, usePlayerName, useProfiles } from '../data/hooks';
-import { profileId, profileSummary } from '../domain/profiles';
+import { isListed, profileId, profileSummary } from '../domain/profiles';
 import { formatPercent } from '../domain/stats';
 import { useT } from '../i18n';
 
@@ -16,7 +16,8 @@ export function ProfilesPage() {
   const playerName = usePlayerName();
   const myId = profileId(playerName);
 
-  const rows = useMemo(() => {
+  // Solo salen las personas contra las que has jugado más de una vez; su ficha sigue existiendo.
+  const all = useMemo(() => {
     if (!profiles || !games) return [];
     return profiles
       .map((profile) => {
@@ -30,6 +31,8 @@ export function ProfilesPage() {
           a.profile.username.localeCompare(b.profile.username),
       );
   }, [profiles, games, myId]);
+  const rows = all.filter(({ summary, isMe }) => isListed(summary, isMe));
+  const hidden = all.length - rows.length;
 
   if (!profiles || !games || !archetypes) return null;
   const archetypeById = new Map(archetypes.map((a) => [a.id, a]));
@@ -92,6 +95,7 @@ export function ProfilesPage() {
           </div>
         </section>
       )}
+      {hidden > 0 && <p className="muted">{t.profiles.hidden(hidden)}</p>}
     </>
   );
 }

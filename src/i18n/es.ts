@@ -338,8 +338,11 @@ export const es = {
   },
   profiles: {
     title: 'Perfiles',
-    intro:
-      'Una ficha por cada persona con la que has jugado, y la tuya. Se crean solas al guardar partidas con el nombre del rival.',
+    intro: 'Tu ficha y una por cada persona contra la que has jugado más de una vez.',
+    hidden: (n: number) =>
+      n === 1
+        ? 'No sale 1 persona contra la que solo has jugado una vez.'
+        : `No salen ${n} personas contra las que solo has jugado una vez.`,
     empty: 'Aún no hay perfiles. Se crean al guardar partidas con el nombre del rival.',
     you: 'Tú',
     username: 'Usuario',

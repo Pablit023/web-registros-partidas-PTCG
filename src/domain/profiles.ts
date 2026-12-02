@@ -80,3 +80,10 @@ export function profileSummary(allGames: Game[], id: string, isMe: boolean): Pro
     lastPlayedAt: games[0]?.playedAt ?? null,
   };
 }
+
+/** En la lista de perfiles salen las personas con al menos estas partidas (tú, siempre). */
+export const MIN_GAMES_TO_LIST = 2;
+
+export function isListed(summary: ProfileSummary, isMe: boolean): boolean {
+  return isMe || summary.games.length >= MIN_GAMES_TO_LIST;
+}

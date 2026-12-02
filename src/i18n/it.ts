@@ -339,8 +339,11 @@ export const it: Messages = {
   },
   profiles: {
     title: 'Profili',
-    intro:
-      'Una scheda per ogni persona con cui hai giocato, più la tua. Si creano da sole quando salvi partite con il nome dell’avversario.',
+    intro: 'La tua scheda e una per ogni persona contro cui hai giocato più di una volta.',
+    hidden: (n: number) =>
+      n === 1
+        ? '1 persona affrontata una sola volta non compare.'
+        : `${n} persone affrontate una sola volta non compaiono.`,
     empty: 'Ancora nessun profilo. Si creano quando salvi partite con il nome dell’avversario.',
     you: 'Tu',
     username: 'Nome utente',

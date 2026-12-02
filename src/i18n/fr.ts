@@ -339,8 +339,11 @@ export const fr: Messages = {
   },
   profiles: {
     title: 'Profils',
-    intro:
-      'Une fiche pour chaque personne contre qui vous avez joué, plus la vôtre. Elles se créent toutes seules quand vous enregistrez des parties avec le nom de l’adversaire.',
+    intro: 'Votre fiche et une pour chaque personne contre qui vous avez joué plus d’une fois.',
+    hidden: (n: number) =>
+      n === 1
+        ? '1 personne affrontée une seule fois n’apparaît pas.'
+        : `${n} personnes affrontées une seule fois n’apparaissent pas.`,
     empty:
       'Pas encore de profils. Ils se créent quand vous enregistrez des parties avec le nom de l’adversaire.',
     you: 'Vous',

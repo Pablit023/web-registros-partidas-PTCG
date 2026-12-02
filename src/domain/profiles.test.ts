@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { gamesOfProfile, lastDeck, profileId, profileSummary, profilesFromGames } from './profiles';
+import {
+  gamesOfProfile,
+  isListed,
+  lastDeck,
+  profileId,
+  profileSummary,
+  profilesFromGames,
+} from './profiles';
 import type { Game } from './types';
 
 function game(overrides: Partial<Game>): Game {
@@ -110,5 +117,19 @@ describe('profileSummary', () => {
     const summary = profileSummary(games, 'pablolo23', true);
     expect(summary.games).toHaveLength(4);
     expect(summary.streaks.current).toMatchObject({ result: 'loss', length: 1 });
+  });
+});
+
+describe('isListed', () => {
+  const games = [
+    game({ opponentName: 'Misty' }),
+    game({ opponentName: 'misty' }),
+    game({ opponentName: 'Brock' }),
+  ];
+
+  it('salen las personas con más de una partida, y tú siempre', () => {
+    expect(isListed(profileSummary(games, 'misty', false), false)).toBe(true);
+    expect(isListed(profileSummary(games, 'brock', false), false)).toBe(false);
+    expect(isListed(profileSummary([], 'pablolo23', true), true)).toBe(true);
   });
 });
