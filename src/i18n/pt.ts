@@ -264,6 +264,18 @@ export const pt: Messages = {
     noDeck: 'Sem baralho',
     first: 'A começar primeiro',
     second: 'A começar segundo',
+    firstRate: 'Começo primeiro',
+    firstRateDetail: (first: number, known: number) => `${first} de ${known} partidas`,
+    turnOrderMissing: (n: number) =>
+      n === 1
+        ? '1 partida não indica quem começou e não conta nestas tabelas.'
+        : `${n} partidas não indicam quem começou e não contam nestas tabelas.`,
+    turnOrderByDeck: 'Primeiro ou segundo com cada baralho',
+    turnOrderByArchetype: 'Primeiro ou segundo contra cada baralho rival',
+    turnOrderHint:
+      'A % de vitórias a começar primeiro e segundo, e quantos pontos a mais ganha a começar primeiro.',
+    difference: 'Diferença',
+    points: (n: string) => `${n} p.p.`,
     matchups: 'Matriz de confrontos',
     matchupsHint:
       'Os meus baralhos nas linhas e os baralhos rivais nas colunas. Toque numa célula para ver essas partidas no histórico.',

@@ -256,6 +256,18 @@ export const en: Messages = {
     noDeck: 'No deck',
     first: 'Going first',
     second: 'Going second',
+    firstRate: 'I go first',
+    firstRateDetail: (first: number, known: number) => `${first} of ${known} games`,
+    turnOrderMissing: (n: number) =>
+      n === 1
+        ? "1 game doesn't say who went first and isn't counted in these tables."
+        : `${n} games don't say who went first and aren't counted in these tables.`,
+    turnOrderByDeck: 'First or second with each deck',
+    turnOrderByArchetype: 'First or second against each opponent deck',
+    turnOrderHint:
+      'Win % going first and going second, and how many more points you win going first.',
+    difference: 'Difference',
+    points: (n: string) => `${n} pts`,
     matchups: 'Matchup matrix',
     matchupsHint:
       'My decks in rows and opponent decks in columns. Tap a cell to see those games in the history.',

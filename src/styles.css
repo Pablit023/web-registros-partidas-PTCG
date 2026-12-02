@@ -665,6 +665,21 @@ textarea {
   font-weight: 400;
   font-style: italic;
 }
+/* Primero o segundo por mazo: % y récord en la misma celda. */
+.turn-order-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.turn-order-cell.low-sample {
+  opacity: 0.6;
+}
+.turn-order-cell.low-sample .matchup-percent {
+  font-weight: 400;
+  font-style: italic;
+}
+.worse {
+  color: var(--loss);
+}
 .matchup-note {
   font-size: 0.8rem;
   margin: 0.6rem 0 0;
