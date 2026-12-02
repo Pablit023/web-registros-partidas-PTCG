@@ -70,6 +70,11 @@ export function formatDate(iso: string | Date): string {
   return format.format(new Date(iso));
 }
 
+/** Solo la fecha, sin la hora, en el formato del idioma elegido. */
+export function formatDay(iso: string | Date): string {
+  return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(new Date(iso));
+}
+
 /** Solo la hora, en el formato del idioma elegido. */
 export function formatTime(date: Date): string {
   return new Intl.DateTimeFormat(getLocale(), { timeStyle: 'short' }).format(date);

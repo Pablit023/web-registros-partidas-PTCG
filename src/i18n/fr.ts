@@ -260,6 +260,12 @@ export const fr: Messages = {
     games: 'Parties',
     last10: '10 dernières',
     resultLetters: { win: 'V', loss: 'D', tie: 'N' },
+    currentStreak: 'Série en cours',
+    bestStreak: 'Meilleure série',
+    streakSince: (date: string) => `depuis le ${date}`,
+    streakTie: 'La dernière partie était un match nul',
+    noWinStreak: 'Pas encore de victoire',
+    streakDates: (from: string, to: string) => (from === to ? from : `du ${from} au ${to}`),
     detection: 'Détection correcte',
     detectionDetail: (correct: number, checked: number) =>
       `${correct} sur ${checked} non corrigées`,

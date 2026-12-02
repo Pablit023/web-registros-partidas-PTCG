@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ScopeSelect } from '../components/ScopeSelect';
-import { Empty, PageHeader, WinRateBar } from '../components/ui';
+import { Empty, formatDay, PageHeader, WinRateBar } from '../components/ui';
 import { useArchetypes, useGames } from '../data/hooks';
 import type { Archetype, Game } from '../domain/types';
 import {
@@ -19,11 +19,15 @@ import {
   matchupCell,
   matchupMatrix,
   overall,
+  streaks,
   type TurnOrderSplit,
   type WinRate,
 } from '../domain/stats';
 import { type GameScope, gamesInScope, scopeToValue } from '../domain/tournaments';
 import { useT } from '../i18n';
+
+/** Fueguito para las rachas de victorias y cubito de hielo para las de derrotas. */
+const STREAK_ICONS = { win: '🔥', loss: '🧊' } as const;
 
 export function StatsPage() {
   const t = useT();
@@ -56,6 +60,7 @@ export function StatsPage() {
   const accuracy = detectionAccuracy(games);
   const starts = firstRate(games);
   const last10 = finished.slice(0, 10);
+  const { current, longestWin } = streaks(games);
 
   return (
     <>
@@ -71,6 +76,20 @@ export function StatsPage() {
           label={t.stats.last10}
           value={`${last10.filter((g) => g.result === 'win').length}-${last10.filter((g) => g.result === 'loss').length}`}
           detail={last10.map((g) => t.stats.resultLetters[g.result ?? 'tie']).join(' ')}
+        />
+        <Tile
+          label={t.stats.currentStreak}
+          value={current ? `${current.length} ${STREAK_ICONS[current.result]}` : '—'}
+          detail={current ? t.stats.streakSince(formatDay(current.from)) : t.stats.streakTie}
+        />
+        <Tile
+          label={t.stats.bestStreak}
+          value={longestWin ? `${longestWin.length} ${STREAK_ICONS.win}` : '—'}
+          detail={
+            longestWin
+              ? t.stats.streakDates(formatDay(longestWin.from), formatDay(longestWin.to))
+              : t.stats.noWinStreak
+          }
         />
         {starts.known > 0 && (
           <Tile

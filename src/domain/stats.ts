@@ -1,4 +1,4 @@
-// Estadísticas de las partidas terminadas: victorias por mazo rival, por mazo propio y por turno.
+// Estadísticas de las partidas terminadas: victorias por mazo rival, por mazo propio y por turno, y rachas.
 
 import type { Archetype, Game } from './types';
 
@@ -206,6 +206,50 @@ export function byDeckAndTurnOrder(games: Game[]): TurnOrderSplit[] {
 /** % de victorias yendo primero y yendo segundo contra cada mazo rival. */
 export function byArchetypeAndTurnOrder(games: Game[], archetypes: Archetype[]): TurnOrderSplit[] {
   return splitByTurnOrder(games, archetypeKeyOf(new Map(archetypes.map((a) => [a.id, a.name]))));
+}
+
+/** Una racha de victorias o de derrotas seguidas, con la fecha de su primera y su última partida. */
+export interface Streak {
+  length: number;
+  /** playedAt de la primera partida de la racha. */
+  from: string;
+  /** playedAt de la última partida de la racha. */
+  to: string;
+}
+
+export interface Streaks {
+  /** La racha en la que estoy ahora: null si no hay partidas o la última fue un empate. */
+  current: (Streak & { result: 'win' | 'loss' }) | null;
+  /** La racha de victorias más larga; si hay varias igual de largas, la más reciente. */
+  longestWin: Streak | null;
+  /** La racha de derrotas más larga; si hay varias igual de largas, la más reciente. */
+  longestLoss: Streak | null;
+}
+
+/**
+ * Rachas de victorias y derrotas seguidas. Solo cuenta las partidas terminadas, las ordena por
+ * fecha (no depende del orden en que lleguen) y un empate corta la racha.
+ */
+export function streaks(games: Game[]): Streaks {
+  const ordered = finishedGames(games).sort((a, b) => a.playedAt.localeCompare(b.playedAt));
+  let current = null as Streaks['current'];
+  let longestWin: Streak | null = null;
+  let longestLoss: Streak | null = null;
+  for (const game of ordered) {
+    if (game.result !== 'win' && game.result !== 'loss') {
+      current = null;
+      continue;
+    }
+    if (current?.result === game.result) {
+      current = { ...current, length: current.length + 1, to: game.playedAt };
+    } else {
+      current = { result: game.result, length: 1, from: game.playedAt, to: game.playedAt };
+    }
+    const { result, ...streak } = current;
+    if (result === 'win' && streak.length >= (longestWin?.length ?? 0)) longestWin = streak;
+    if (result === 'loss' && streak.length >= (longestLoss?.length ?? 0)) longestLoss = streak;
+  }
+  return { current, longestWin, longestLoss };
 }
 
 /** Detección acertada: partidas en las que no se corrigió a mano el mazo propuesto. */
