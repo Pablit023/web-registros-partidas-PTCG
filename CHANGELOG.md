@@ -7,6 +7,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.18] - 2026-12-02
+
+### Added
+
+- Nueva pantalla _Perfiles_ con una ficha por cada persona con la que has jugado y otra para ti, identificadas por su nombre de TCG Live (sin duplicados por mayúsculas o espacios). Al actualizar se crean los perfiles de las partidas que ya tenías, y al guardar una partida con un rival nuevo se crea el suyo.
+- Tu perfil enseña tu último mazo jugado, tu récord, tu racha actual y tu mejor racha. El de otra persona, el último mazo que le viste, tu récord y tus rachas contra ella y vuestras partidas.
+- El nombre del rival en el _Historial_ y en la ficha de la partida lleva a su perfil.
+- La copia de seguridad guarda los perfiles; las copias antiguas los rehacen desde las partidas. Si cambias tu nombre en _Ajustes_, tu perfil cambia con él.
+
 ## [0.0.17] - 2026-12-02
 
 ### Added
@@ -135,7 +144,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Historial con filtros y búsqueda, y estadísticas de victorias por mazo rival, por mazo propio y según quién empieza.
 - Copia de seguridad: descargar y restaurar todos los datos en un JSON.
 
-[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.16...HEAD
+[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.18...HEAD
+[0.0.18]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.17...v0.0.18
+[0.0.17]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.16...v0.0.17
 [0.0.16]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.15...v0.0.16
 [0.0.15]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.14...v0.0.15
 [0.0.14]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.13...v0.0.14
