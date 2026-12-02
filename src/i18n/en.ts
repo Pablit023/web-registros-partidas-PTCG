@@ -74,6 +74,8 @@ export const en: Messages = {
     inProgress: 'In progress',
     filterArchetype: 'Filter by opponent deck',
     allArchetypes: 'All opponent decks',
+    filterDeck: 'Filter by my deck',
+    allDecks: 'All my decks',
     search: 'Search opponent, deck or notes',
     winsSuffix: (percent: string) => ` · ${percent} wins`,
     noMatches: 'No games match the filters.',
@@ -254,6 +256,14 @@ export const en: Messages = {
     noDeck: 'No deck',
     first: 'Going first',
     second: 'Going second',
+    matchups: 'Matchup matrix',
+    matchupsHint:
+      'My decks in rows and opponent decks in columns. Tap a cell to see those games in the history.',
+    matchupsLowSample: (n: number) =>
+      `Faded cells marked with * have fewer than ${n} games: not reliable yet.`,
+    total: 'Total',
+    matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
+      `${deck} vs ${rival}: ${percent} wins (${record}), ${games}`,
   },
   tournament: {
     title: 'Tournament',

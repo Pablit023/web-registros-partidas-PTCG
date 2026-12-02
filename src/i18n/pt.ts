@@ -75,6 +75,8 @@ export const pt: Messages = {
     inProgress: 'Em curso',
     filterArchetype: 'Filtrar por baralho rival',
     allArchetypes: 'Todos os baralhos rivais',
+    filterDeck: 'Filtrar pelo meu baralho',
+    allDecks: 'Todos os meus baralhos',
     search: 'Procurar rival, baralho ou notas',
     winsSuffix: (percent: string) => ` · ${percent} vitórias`,
     noMatches: 'Nenhuma partida corresponde aos filtros.',
@@ -262,6 +264,14 @@ export const pt: Messages = {
     noDeck: 'Sem baralho',
     first: 'A começar primeiro',
     second: 'A começar segundo',
+    matchups: 'Matriz de confrontos',
+    matchupsHint:
+      'Os meus baralhos nas linhas e os baralhos rivais nas colunas. Toque numa célula para ver essas partidas no histórico.',
+    matchupsLowSample: (n: number) =>
+      `As células esbatidas e com * têm menos de ${n} partidas: ainda pouco fiáveis.`,
+    total: 'Total',
+    matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
+      `${deck} contra ${rival}: ${percent} vitórias (${record}), ${games}`,
   },
   tournament: {
     title: 'Torneio',
