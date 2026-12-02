@@ -7,6 +7,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.15] - 2026-12-02
+
+### Added
+
+- Matriz de enfrentamientos en _Estadísticas_: tus mazos en filas y los mazos rivales en columnas, ordenados por partidas, con el % de victorias y el récord V-D-E de cada cruce. El color de la celda va de rojo (malo) a verde (bueno), con el % siempre escrito, y las celdas con menos de 3 partidas salen atenuadas y con \* porque aún son poco fiables. Tiene fila y columna de totales, respeta el selector de partidas (normales, torneos, todas o un torneo) y en el móvil se desplaza de lado con la columna de tus mazos fija.
+- Al pulsar una celda de la matriz se abre el _Historial_ con esas partidas.
+- Filtro por mi mazo en el _Historial_.
+
+### Fixed
+
+- El filtro «Desconocido» del _Historial_ incluye también las partidas cuyo mazo rival se borró de la lista del meta, igual que en _Estadísticas_.
+
 ## [0.0.14] - 2026-12-02
 
 ### Added
@@ -108,7 +120,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Historial con filtros y búsqueda, y estadísticas de victorias por mazo rival, por mazo propio y según quién empieza.
 - Copia de seguridad: descargar y restaurar todos los datos en un JSON.
 
-[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.12...HEAD
+[Unreleased]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.15...HEAD
+[0.0.15]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.14...v0.0.15
+[0.0.14]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.13...v0.0.14
+[0.0.13]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.12...v0.0.13
 [0.0.12]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.11...v0.0.12
 [0.0.11]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.10...v0.0.11
 [0.0.10]: https://github.com/Pablit023/web-registros-partidas-PTCG/compare/v0.0.9...v0.0.10
