@@ -129,6 +129,85 @@ export function byTurnOrder(games: Game[]): WinRate[] {
   );
 }
 
+/** Cuántas veces empecé: las partidas sin el dato de quién empezó van aparte y no cuentan. */
+export interface FirstRate {
+  /** Partidas terminadas en las que se sabe quién empezó. */
+  known: number;
+  first: number;
+  second: number;
+  /** Partidas terminadas sin el dato de quién empezó (wentFirst === null). */
+  unknown: number;
+  /** De 0 a 1, sobre las partidas con el dato. */
+  rate: number;
+}
+
+export function firstRate(games: Game[]): FirstRate {
+  const finished = finishedGames(games);
+  const first = finished.filter((game) => game.wentFirst === true).length;
+  const second = finished.filter((game) => game.wentFirst === false).length;
+  const known = first + second;
+  return {
+    known,
+    first,
+    second,
+    unknown: finished.length - known,
+    rate: known ? first / known : 0,
+  };
+}
+
+/** Un mazo (mío o rival) partido en las partidas en que empecé y en las que no. */
+export interface TurnOrderSplit {
+  key: string;
+  label: string;
+  /** Partidas con el dato de quién empezó. */
+  games: number;
+  first: WinRate;
+  second: WinRate;
+  /** % yendo primero menos % yendo segundo, de -1 a 1; null si falta alguno de los dos. */
+  difference: number | null;
+}
+
+function splitByTurnOrder(
+  games: Game[],
+  keyOf: (game: Game) => [string, string],
+): TurnOrderSplit[] {
+  const known = games.filter((game) => game.wentFirst !== null);
+  const first = new Map(
+    groupBy(
+      known.filter((g) => g.wentFirst),
+      keyOf,
+    ).map((r) => [r.key, r]),
+  );
+  const second = new Map(
+    groupBy(
+      known.filter((g) => !g.wentFirst),
+      keyOf,
+    ).map((r) => [r.key, r]),
+  );
+  return groupBy(known, keyOf).map((total) => {
+    const onFirst = first.get(total.key) ?? emptyRate(total.key, total.label);
+    const onSecond = second.get(total.key) ?? emptyRate(total.key, total.label);
+    return {
+      key: total.key,
+      label: total.label,
+      games: total.games,
+      first: onFirst,
+      second: onSecond,
+      difference: onFirst.games && onSecond.games ? onFirst.winRate - onSecond.winRate : null,
+    };
+  });
+}
+
+/** % de victorias yendo primero y yendo segundo con cada uno de mis mazos. */
+export function byDeckAndTurnOrder(games: Game[]): TurnOrderSplit[] {
+  return splitByTurnOrder(games, deckKeyOf);
+}
+
+/** % de victorias yendo primero y yendo segundo contra cada mazo rival. */
+export function byArchetypeAndTurnOrder(games: Game[], archetypes: Archetype[]): TurnOrderSplit[] {
+  return splitByTurnOrder(games, archetypeKeyOf(new Map(archetypes.map((a) => [a.id, a.name]))));
+}
+
 /** Detección acertada: partidas en las que no se corrigió a mano el mazo propuesto. */
 export function detectionAccuracy(games: Game[]): { checked: number; correct: number } {
   const checked = finishedGames(games).filter((game) => game.detectedArchetypeId !== null);

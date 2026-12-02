@@ -269,6 +269,18 @@ export const fr: Messages = {
     noDeck: 'Sans deck',
     first: 'En commençant',
     second: 'En second',
+    firstRate: 'Je commence',
+    firstRateDetail: (first: number, known: number) => `${first} sur ${known} parties`,
+    turnOrderMissing: (n: number) =>
+      n <= 1
+        ? `${n} partie n'indique pas qui a commencé et ne compte pas dans ces tableaux.`
+        : `${n} parties n'indiquent pas qui a commencé et ne comptent pas dans ces tableaux.`,
+    turnOrderByDeck: 'En premier ou en second avec chaque deck',
+    turnOrderByArchetype: 'En premier ou en second contre chaque deck adverse',
+    turnOrderHint:
+      'Le % de victoires en commençant et en second, et combien de points de plus vous gagnez en commençant.',
+    difference: 'Écart',
+    points: (n: string) => `${n} pts`,
     matchups: 'Matrice des matchups',
     matchupsHint:
       "Mes decks en lignes et les decks adverses en colonnes. Touchez une case pour voir ces parties dans l'historique.",

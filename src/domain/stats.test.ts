@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   byArchetype,
+  byArchetypeAndTurnOrder,
   byDeck,
+  byDeckAndTurnOrder,
   byTurnOrder,
   detectionAccuracy,
+  firstRate,
   matchupCell,
   matchupMatrix,
   overall,
@@ -133,5 +136,72 @@ describe('matchupMatrix', () => {
     expect(empty.decks).toEqual([]);
     expect(empty.archetypes).toEqual([]);
     expect(empty.cells.size).toBe(0);
+  });
+});
+
+describe('primero o segundo', () => {
+  const games = [
+    game({ result: 'win', wentFirst: true }),
+    game({ result: 'loss', wentFirst: true }),
+    game({ result: 'win', wentFirst: false }),
+    game({ result: 'win', wentFirst: false, archetypeId: 'a2' }),
+    game({
+      result: 'tie',
+      wentFirst: true,
+      deckId: 'd2',
+      deckName: 'Raging Bolt',
+      archetypeId: null,
+    }),
+    // Sin el dato de quién empezó: no cuenta en ninguna de estas tablas.
+    game({ result: 'loss', wentFirst: null }),
+    game({ result: 'win', wentFirst: null, deckId: 'd3', deckName: 'Lugia' }),
+    // En curso: no cuenta para nada.
+    game({ status: 'in_progress', result: null, wentFirst: true }),
+  ];
+
+  it('mide cuántas veces empecé y cuántas partidas no tienen el dato', () => {
+    expect(firstRate(games)).toEqual({ known: 5, first: 3, second: 2, unknown: 2, rate: 3 / 5 });
+  });
+
+  it('no divide entre cero sin partidas', () => {
+    expect(firstRate([])).toEqual({ known: 0, first: 0, second: 0, unknown: 0, rate: 0 });
+  });
+
+  it('parte cada mazo mío en primero y segundo, con la diferencia', () => {
+    const rows = byDeckAndTurnOrder(games);
+    expect(rows.map((r) => [r.key, r.games])).toEqual([
+      ['d1', 4],
+      ['d2', 1],
+    ]);
+    const [dragapult, bolt] = rows;
+    expect(dragapult?.first).toMatchObject({ games: 2, wins: 1, winRate: 0.5 });
+    expect(dragapult?.second).toMatchObject({ games: 2, wins: 2, winRate: 1 });
+    expect(dragapult?.difference).toBe(-0.5);
+    // Solo ha jugado yendo primero: sin diferencia.
+    expect(bolt?.first).toMatchObject({ games: 1, ties: 1, winRate: 0 });
+    expect(bolt?.second.games).toBe(0);
+    expect(bolt?.difference).toBeNull();
+  });
+
+  it('deja fuera los mazos que solo tienen partidas sin el dato', () => {
+    expect(byDeckAndTurnOrder(games).some((r) => r.key === 'd3')).toBe(false);
+  });
+
+  it('parte cada mazo rival en primero y segundo', () => {
+    const rows = byArchetypeAndTurnOrder(games, archetypes);
+    expect(rows.map((r) => [r.label, r.first.games, r.second.games])).toEqual([
+      ['Gardevoir ex', 2, 1],
+      ['Charizard ex', 0, 1],
+      [UNKNOWN_ARCHETYPE, 1, 0],
+    ]);
+    expect(rows[0]?.difference).toBe(-0.5);
+  });
+
+  it('sus totales cuadran con «Según quién empieza»', () => {
+    const [first, second] = byTurnOrder(games);
+    const sum = (pick: (r: ReturnType<typeof byDeckAndTurnOrder>[number]) => number) =>
+      byDeckAndTurnOrder(games).reduce((n, r) => n + pick(r), 0);
+    expect(sum((r) => r.first.games)).toBe(first?.games);
+    expect(sum((r) => r.second.games)).toBe(second?.games);
   });
 });

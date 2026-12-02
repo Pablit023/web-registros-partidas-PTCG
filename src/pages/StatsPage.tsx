@@ -7,15 +7,19 @@ import { useArchetypes, useGames } from '../data/hooks';
 import type { Archetype, Game } from '../domain/types';
 import {
   byArchetype,
+  byArchetypeAndTurnOrder,
   byDeck,
+  byDeckAndTurnOrder,
   byTurnOrder,
   detectionAccuracy,
   finishedGames,
+  firstRate,
   formatPercent,
   LOW_SAMPLE,
   matchupCell,
   matchupMatrix,
   overall,
+  type TurnOrderSplit,
   type WinRate,
 } from '../domain/stats';
 import { type GameScope, gamesInScope, scopeToValue } from '../domain/tournaments';
@@ -50,6 +54,7 @@ export function StatsPage() {
 
   const total = overall(games);
   const accuracy = detectionAccuracy(games);
+  const starts = firstRate(games);
   const last10 = finished.slice(0, 10);
 
   return (
@@ -67,6 +72,13 @@ export function StatsPage() {
           value={`${last10.filter((g) => g.result === 'win').length}-${last10.filter((g) => g.result === 'loss').length}`}
           detail={last10.map((g) => t.stats.resultLetters[g.result ?? 'tie']).join(' ')}
         />
+        {starts.known > 0 && (
+          <Tile
+            label={t.stats.firstRate}
+            value={formatPercent(starts.rate)}
+            detail={t.stats.firstRateDetail(starts.first, starts.known)}
+          />
+        )}
         {accuracy.checked > 0 && (
           <Tile
             label={t.stats.detection}
@@ -93,6 +105,19 @@ export function StatsPage() {
         first={t.gamesTable.turnOrder}
         rates={byTurnOrder(games)}
         labelOf={(rate) => (rate.key === 'first' ? t.stats.first : t.stats.second)}
+        note={starts.unknown > 0 ? t.stats.turnOrderMissing(starts.unknown) : undefined}
+      />
+      <TurnOrderTable
+        title={t.stats.turnOrderByDeck}
+        first={t.common.myDeck}
+        rows={byDeckAndTurnOrder(games)}
+        labelOf={(row) => (row.key === '' ? t.stats.noDeck : row.label)}
+      />
+      <TurnOrderTable
+        title={t.stats.turnOrderByArchetype}
+        first={t.common.opponentDeck}
+        rows={byArchetypeAndTurnOrder(games, archetypes)}
+        labelOf={(row) => (row.key === '' ? t.common.unknown : row.label)}
       />
     </>
   );
@@ -113,45 +138,122 @@ function RateTable({
   first,
   rates,
   labelOf,
+  note,
 }: {
   title: string;
   first: string;
   rates: WinRate[];
   labelOf: (rate: WinRate) => string;
+  /** Aviso bajo el título; si lo hay, la tarjeta sale aunque no haya filas. */
+  note?: string;
 }) {
   const t = useT();
-  if (rates.length === 0) return null;
+  if (rates.length === 0 && !note) return null;
   return (
     <section className="card">
       <h2>{title}</h2>
+      {note && <p className="muted">{note}</p>}
+      {rates.length > 0 && (
+        <div className="table-scroll">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{first}</th>
+                <th className="num">{t.stats.games}</th>
+                <th className="num">{t.common.winsShort}</th>
+                <th className="num">{t.common.winRate}</th>
+                <th className="bar-col" aria-hidden="true" />
+              </tr>
+            </thead>
+            <tbody>
+              {rates.map((rate) => (
+                <tr key={rate.key}>
+                  <td>{labelOf(rate)}</td>
+                  <td className="num">{rate.games}</td>
+                  <td className="num">
+                    {rate.wins}-{rate.losses}-{rate.ties}
+                  </td>
+                  <td className="num">{formatPercent(rate.winRate)}</td>
+                  <td className="bar-col">
+                    <WinRateBar value={rate.winRate} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** «+12 pts», «−5 pts» o «0 pts»: la diferencia entre dos % en puntos. */
+function formatPoints(difference: number, points: (n: string) => string): string {
+  const n = Math.round(difference * 100);
+  return points(n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+}
+
+/** % de victorias yendo primero y yendo segundo con cada mazo (mío o rival). */
+function TurnOrderTable({
+  title,
+  first,
+  rows,
+  labelOf,
+}: {
+  title: string;
+  first: string;
+  rows: TurnOrderSplit[];
+  labelOf: (row: TurnOrderSplit) => string;
+}) {
+  const t = useT();
+  if (rows.length === 0) return null;
+  const rateCell = (rate: WinRate) => {
+    if (rate.games === 0) return <td className="num turn-order-cell muted">—</td>;
+    const lowSample = rate.games < LOW_SAMPLE;
+    return (
+      <td
+        className={`num turn-order-cell${lowSample ? ' low-sample' : ''}`}
+        title={t.common.games(rate.games)}
+      >
+        <span className="matchup-percent">
+          {formatPercent(rate.winRate)}
+          {lowSample && <span aria-hidden="true">*</span>}
+        </span>{' '}
+        <span className="matchup-record">{record(rate)}</span>
+      </td>
+    );
+  };
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      <p className="muted">{t.stats.turnOrderHint}</p>
       <div className="table-scroll">
         <table className="table">
           <thead>
             <tr>
               <th>{first}</th>
-              <th className="num">{t.stats.games}</th>
-              <th className="num">{t.common.winsShort}</th>
-              <th className="num">{t.common.winRate}</th>
-              <th className="bar-col" aria-hidden="true" />
+              <th className="num">{t.stats.first}</th>
+              <th className="num">{t.stats.second}</th>
+              <th className="num">{t.stats.difference}</th>
             </tr>
           </thead>
           <tbody>
-            {rates.map((rate) => (
-              <tr key={rate.key}>
-                <td>{labelOf(rate)}</td>
-                <td className="num">{rate.games}</td>
-                <td className="num">
-                  {rate.wins}-{rate.losses}-{rate.ties}
-                </td>
-                <td className="num">{formatPercent(rate.winRate)}</td>
-                <td className="bar-col">
-                  <WinRateBar value={rate.winRate} />
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <td>{labelOf(row)}</td>
+                {rateCell(row.first)}
+                {rateCell(row.second)}
+                <td
+                  className={`num${row.difference === null ? ' muted' : row.difference > 0 ? ' ok' : row.difference < 0 ? ' worse' : ''}`}
+                >
+                  {row.difference === null ? '—' : formatPoints(row.difference, t.stats.points)}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="muted matchup-note">{t.stats.matchupsLowSample(LOW_SAMPLE)}</p>
     </section>
   );
 }

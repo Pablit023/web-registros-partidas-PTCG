@@ -267,6 +267,18 @@ export const it: Messages = {
     noDeck: 'Senza mazzo',
     first: 'Iniziando per primo',
     second: 'Iniziando per secondo',
+    firstRate: 'Inizio per primo',
+    firstRateDetail: (first: number, known: number) => `${first} su ${known} partite`,
+    turnOrderMissing: (n: number) =>
+      n === 1
+        ? '1 partita non indica chi ha iniziato e non conta in queste tabelle.'
+        : `${n} partite non indicano chi ha iniziato e non contano in queste tabelle.`,
+    turnOrderByDeck: 'Primo o secondo con ogni mazzo',
+    turnOrderByArchetype: 'Primo o secondo contro ogni mazzo avversario',
+    turnOrderHint:
+      'La % di vittorie iniziando per primo e per secondo, e quanti punti in più vinci iniziando per primo.',
+    difference: 'Differenza',
+    points: (n: string) => `${n} pt`,
     matchups: 'Matrice dei matchup',
     matchupsHint:
       'I miei mazzi nelle righe e i mazzi avversari nelle colonne. Tocca una cella per vedere quelle partite nella cronologia.',

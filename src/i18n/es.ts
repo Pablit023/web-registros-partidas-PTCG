@@ -269,6 +269,18 @@ export const es = {
     noDeck: 'Sin mazo',
     first: 'Empezando primero',
     second: 'Empezando segundo',
+    firstRate: 'Empiezo primero',
+    firstRateDetail: (first: number, known: number) => `${first} de ${known} partidas`,
+    turnOrderMissing: (n: number) =>
+      n === 1
+        ? '1 partida no tiene el dato de quién empezó y no cuenta en estas tablas.'
+        : `${n} partidas no tienen el dato de quién empezó y no cuentan en estas tablas.`,
+    turnOrderByDeck: 'Primero o segundo con cada mazo',
+    turnOrderByArchetype: 'Primero o segundo contra cada mazo rival',
+    turnOrderHint:
+      'El % de victorias yendo primero y yendo segundo, y cuántos puntos más ganas yendo primero.',
+    difference: 'Diferencia',
+    points: (n: string) => `${n} pts`,
     matchups: 'Matriz de enfrentamientos',
     matchupsHint:
       'Mis mazos en filas y los mazos rivales en columnas. Pulsa una celda para ver esas partidas en el historial.',

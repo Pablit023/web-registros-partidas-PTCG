@@ -264,6 +264,18 @@ export const de: Messages = {
     noDeck: 'Ohne Deck',
     first: 'Als Erster',
     second: 'Als Zweiter',
+    firstRate: 'Ich fange an',
+    firstRateDetail: (first: number, known: number) => `${first} von ${known} Partien`,
+    turnOrderMissing: (n: number) =>
+      n === 1
+        ? 'Bei 1 Partie fehlt, wer angefangen hat; sie zählt in diesen Tabellen nicht.'
+        : `Bei ${n} Partien fehlt, wer angefangen hat; sie zählen in diesen Tabellen nicht.`,
+    turnOrderByDeck: 'Als Erster oder Zweiter mit jedem Deck',
+    turnOrderByArchetype: 'Als Erster oder Zweiter gegen jedes gegnerische Deck',
+    turnOrderHint:
+      'Siegquote als Erster und als Zweiter und wie viele Punkte mehr du als Erster gewinnst.',
+    difference: 'Unterschied',
+    points: (n: string) => `${n} Pkt.`,
     matchups: 'Matchup-Matrix',
     matchupsHint:
       'Meine Decks in den Zeilen, gegnerische Decks in den Spalten. Tippe auf eine Zelle, um diese Partien im Verlauf zu sehen.',
