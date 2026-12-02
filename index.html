@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
-      // Pone el tema antes de pintar, para que no se vea un instante el otro (ver src/theme.ts).
+      // Pone el tema y la letra antes de pintar, para que no se vea un instante el otro (ver src/theme.ts).
       (function () {
         var theme = null;
         try {
@@ -15,6 +15,17 @@
           theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         }
         document.documentElement.dataset.theme = theme;
+        // Igual con la letra (ver src/typography.ts).
+        var font = null;
+        var size = null;
+        try {
+          font = localStorage.getItem('fuente');
+          size = localStorage.getItem('tamano-letra');
+        } catch (e) {}
+        if (font !== 'atkinson' && font !== 'opendyslexic') font = 'system';
+        if (size !== 'small' && size !== 'large' && size !== 'xlarge') size = 'normal';
+        document.documentElement.dataset.font = font;
+        document.documentElement.dataset.fontSize = size;
       })();
     </script>
     <title>Registro de partidas PTCG</title>

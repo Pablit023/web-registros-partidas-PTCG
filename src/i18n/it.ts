@@ -319,6 +319,26 @@ export const it: Messages = {
     themeAuto: 'Automatico',
     themeLight: 'Chiaro',
     themeDark: 'Scuro',
+    sectionsLabel: 'Sezioni delle impostazioni',
+    tabs: {
+      general: 'Generale',
+      appearance: 'Aspetto',
+      sound: 'Suono',
+      data: 'Dati',
+    },
+    font: 'Carattere',
+    fontHelp:
+      'Atkinson Hyperlegible distingue bene i caratteri simili, come I, l e 1. OpenDyslexic ha la parte bassa di ogni lettera più spessa perché non «ballino» durante la lettura, e può aiutare in caso di dislessia.',
+    fontSystem: 'Carattere di sistema',
+    fontSample: 'Il1 O0 bd pq: prendi 6 premi',
+    fontSize: 'Dimensione del testo',
+    fontSizeHelp: 'Ingrandisce o riduce tutti i testi dell’app.',
+    fontSizes: {
+      small: 'Piccola',
+      normal: 'Normale',
+      large: 'Grande',
+      xlarge: 'Molto grande',
+    },
     sound: 'Suoni',
     soundHelp:
       'Effetti brevi quando salvi una partita (diversi per vittoria, sconfitta o pareggio), quando scegli i premi e quando qualcosa va storto.',

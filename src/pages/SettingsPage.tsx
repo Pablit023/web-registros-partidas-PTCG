@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { formatDate, PageHeader } from '../components/ui';
 import { db, exportBackup, importBackup, saveSettings } from '../data/db';
 import { disableDiskSync, enableDiskSync, fetchDiskData, useDiskStatus } from '../data/diskSync';
@@ -15,19 +16,103 @@ import {
 } from '../i18n';
 import { DEFAULT_VOLUME, playSound } from '../sound';
 import { applyTheme, type Theme } from '../theme';
+import {
+  applyFont,
+  applyFontSize,
+  type Font,
+  FONT_NAMES,
+  FONT_SIZES,
+  FONTS,
+  type FontSize,
+} from '../typography';
+
+/** Las secciones de Ajustes, cada una en su pestaña. La elegida va en la URL (?seccion=…). */
+const TABS = ['general', 'appearance', 'sound', 'data'] as const;
+type Tab = (typeof TABS)[number];
+
+function isTab(value: unknown): value is Tab {
+  return TABS.includes(value as Tab);
+}
 
 export function SettingsPage() {
   const t = useT();
   const playerName = usePlayerName();
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('seccion');
+  const tab: Tab = isTab(requested) ? requested : 'general';
+
+  function select(next: Tab) {
+    setParams(next === 'general' ? {} : { seccion: next }, { replace: true });
+  }
+
+  // Flechas, Inicio y Fin para moverse entre pestañas, como en cualquier lista de pestañas.
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const index = TABS.indexOf(tab);
+    const moves: Partial<Record<string, number>> = {
+      ArrowRight: index + 1,
+      ArrowLeft: index - 1,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const move = moves[e.key];
+    if (move === undefined) return;
+    e.preventDefault();
+    const next = TABS[(move + TABS.length) % TABS.length] ?? 'general';
+    select(next);
+    document.getElementById(`settings-tab-${next}`)?.focus();
+  }
+
+  const panels: Record<Tab, ReactNode> = {
+    general: (
+      <>
+        <LanguageSection />
+        <PlayerNameForm key={playerName} initial={playerName} />
+      </>
+    ),
+    appearance: (
+      <>
+        <ThemeSection />
+        <FontSection />
+        <FontSizeSection />
+      </>
+    ),
+    sound: <SoundSection />,
+    data: (
+      <>
+        <DiskSection />
+        <BackupSection />
+      </>
+    ),
+  };
+
   return (
     <>
       <PageHeader title={t.settings.title} />
-      <LanguageSection />
-      <ThemeSection />
-      <SoundSection />
-      <PlayerNameForm key={playerName} initial={playerName} />
-      <DiskSection />
-      <BackupSection />
+      <div
+        className="tabs"
+        role="tablist"
+        aria-label={t.settings.sectionsLabel}
+        onKeyDown={onKeyDown}
+      >
+        {TABS.map((id) => (
+          <button
+            key={id}
+            id={`settings-tab-${id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            aria-controls={`settings-panel-${id}`}
+            tabIndex={tab === id ? 0 : -1}
+            className={tab === id ? 'active' : undefined}
+            onClick={() => select(id)}
+          >
+            {t.settings.tabs[id]}
+          </button>
+        ))}
+      </div>
+      <div id={`settings-panel-${tab}`} role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
+        {panels[tab]}
+      </div>
     </>
   );
 }
@@ -97,6 +182,82 @@ function ThemeSection() {
             onClick={() => void change(option.value)}
           >
             {option.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Tipo de letra: la del sistema o una pensada para leer mejor. Se guarda en la base local. */
+function FontSection() {
+  const t = useT();
+  const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.font ?? null);
+  const current: Font | undefined = choice === undefined ? undefined : (choice ?? 'system');
+
+  async function change(value: Font) {
+    const font = value === 'system' ? null : value;
+    applyFont(font);
+    await saveSettings({ font });
+  }
+
+  return (
+    <section className="card">
+      <h2 id="font">{t.settings.font}</h2>
+      <p className="muted">{t.settings.fontHelp}</p>
+      <div className="font-options" role="radiogroup" aria-labelledby="font">
+        {FONTS.map((font) => (
+          <button
+            key={font}
+            type="button"
+            role="radio"
+            aria-checked={current === font}
+            className={`font-option font-${font}${current === font ? ' sel-accent' : ''}`}
+            disabled={current === undefined}
+            onClick={() => void change(font)}
+          >
+            <span className="font-option-name">
+              {font === 'system' ? t.settings.fontSystem : FONT_NAMES[font]}
+            </span>
+            <span className="font-option-sample">{t.settings.fontSample}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Tamaño de toda la letra de la app. Se guarda en la base local. */
+function FontSizeSection() {
+  const t = useT();
+  const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.fontSize ?? null);
+  const current: FontSize | undefined = choice === undefined ? undefined : (choice ?? 'normal');
+
+  async function change(value: FontSize) {
+    const fontSize = value === 'normal' ? null : value;
+    applyFontSize(fontSize);
+    await saveSettings({ fontSize });
+  }
+
+  return (
+    <section className="card">
+      <h2 id="font-size">{t.settings.fontSize}</h2>
+      <p className="muted">{t.settings.fontSizeHelp}</p>
+      <div className="segmented wrap" role="radiogroup" aria-labelledby="font-size">
+        {FONT_SIZES.map((size) => (
+          <button
+            key={size}
+            type="button"
+            role="radio"
+            aria-checked={current === size}
+            className={current === size ? 'sel-accent' : undefined}
+            disabled={current === undefined}
+            onClick={() => void change(size)}
+          >
+            <span className={`size-sample size-${size}`} aria-hidden="true">
+              A
+            </span>
+            {t.settings.fontSizes[size]}
           </button>
         ))}
       </div>

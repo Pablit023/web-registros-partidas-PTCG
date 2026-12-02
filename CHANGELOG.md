@@ -7,6 +7,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.14] - 2026-12-02
+
+### Added
+
+- Tipo de letra. En _Ajustes > Apariencia_ se elige entre la del sistema, Atkinson Hyperlegible, que distingue bien letras parecidas como I, l y 1, y OpenDyslexic, pensada para leer mejor con dislexia. Cada opción se ve ya con su letra. Las dos letras van dentro de la app, así que funcionan sin conexión.
+- Tamaño de letra: _Pequeña_, _Normal_, _Grande_ o _Muy grande_, para todos los textos de la app.
+- Las dos elecciones se guardan con tus datos y la app arranca ya con ellas.
+
+### Changed
+
+- _Ajustes_ está dividido en pestañas para que no sea tan largo: _General_ (idioma y nombre en TCG Live), _Apariencia_ (tema, tipo y tamaño de letra), _Sonido_ y _Datos_ (guardar en el ordenador y copia de seguridad). La pestaña abierta queda en la dirección, así que se puede enlazar o recargar sin perderla.
+
 ## [0.0.13] - 2026-12-01
 
 ### Added

@@ -7,6 +7,7 @@ import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, type Messages, useT } from '../i18n';
 import { applySound } from '../sound';
 import { applyTheme } from '../theme';
+import { applyFont, applyFontSize } from '../typography';
 import { formatTime } from './ui';
 
 const LINKS: { to: string; label: keyof Messages['nav']; end?: boolean }[] = [
@@ -36,6 +37,16 @@ export function Layout() {
   useEffect(() => {
     if (loaded) applyTheme(theme ?? null);
   }, [loaded, theme]);
+
+  // Y con la letra.
+  const font = settings?.font;
+  const fontSize = settings?.fontSize;
+  useEffect(() => {
+    if (loaded) applyFont(font ?? null);
+  }, [loaded, font]);
+  useEffect(() => {
+    if (loaded) applyFontSize(fontSize ?? null);
+  }, [loaded, fontSize]);
 
   // Y con los sonidos.
   const sound = settings?.sound;
