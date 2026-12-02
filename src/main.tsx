@@ -7,6 +7,8 @@ import { GamePage } from './pages/GamePage';
 import { HistoryPage } from './pages/HistoryPage';
 import { MetaPage } from './pages/MetaPage';
 import { NewGamePage } from './pages/NewGamePage';
+import { ProfilePage } from './pages/ProfilePage';
+import { ProfilesPage } from './pages/ProfilesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { StatsPage } from './pages/StatsPage';
 import { TournamentPage } from './pages/TournamentPage';
@@ -30,6 +32,8 @@ const router = createBrowserRouter([
       { path: '/estadisticas', element: <StatsPage /> },
       { path: '/torneos', element: <TournamentsPage /> },
       { path: '/torneos/:id', element: <TournamentPage /> },
+      { path: '/perfiles', element: <ProfilesPage /> },
+      { path: '/perfiles/:usuario', element: <ProfilePage /> },
       { path: '/ajustes', element: <SettingsPage /> },
     ],
   },

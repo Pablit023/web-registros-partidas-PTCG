@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { type KeyboardEvent, type ReactNode, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { formatDate, PageHeader } from '../components/ui';
-import { db, exportBackup, importBackup, saveSettings } from '../data/db';
+import { db, exportBackup, importBackup, savePlayerName, saveSettings } from '../data/db';
 import { disableDiskSync, enableDiskSync, fetchDiskData, useDiskStatus } from '../data/diskSync';
 import { usePlayerName } from '../data/hooks';
 import {
@@ -347,7 +347,7 @@ function PlayerNameForm({ initial }: { initial: string }) {
         <button
           className="primary"
           disabled={name.trim() === '' || name.trim() === initial}
-          onClick={() => void saveSettings({ playerName: name.trim() }).then(() => setSaved(true))}
+          onClick={() => void savePlayerName(name).then(() => setSaved(true))}
         >
           {t.common.save}
         </button>

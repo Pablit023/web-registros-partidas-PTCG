@@ -1,6 +1,8 @@
 // Piezas pequeñas que se repiten en varias pantallas.
 
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { profileId } from '../domain/profiles';
 import type { GameResult } from '../domain/types';
 import { getLocale, useT } from '../i18n';
 
@@ -42,6 +44,43 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
       <h1>{title}</h1>
       {children && <div className="page-actions">{children}</div>}
     </header>
+  );
+}
+
+/** Fueguito para las rachas de victorias y cubito de hielo para las de derrotas. */
+export const STREAK_ICONS = { win: '🔥', loss: '🧊' } as const;
+
+/** Un recuadro con un dato grande, como los de Estadísticas. */
+export function Tile({
+  label,
+  value,
+  detail,
+}: {
+  label: string;
+  value: ReactNode;
+  detail?: string;
+}) {
+  return (
+    <div className="tile">
+      <span className="tile-label">{label}</span>
+      <span className="tile-value">{value}</span>
+      {detail && <span className="muted">{detail}</span>}
+    </div>
+  );
+}
+
+/** La dirección del perfil de un nombre de TCG Live. */
+export function profilePath(username: string): string {
+  return `/perfiles/${encodeURIComponent(profileId(username))}`;
+}
+
+/** El nombre de una persona, enlazado a su perfil. Sin nombre, una raya. */
+export function ProfileLink({ username }: { username: string }) {
+  if (!username.trim()) return <>—</>;
+  return (
+    <Link to={profilePath(username)} className="profile-link" onClick={(e) => e.stopPropagation()}>
+      {username}
+    </Link>
   );
 }
 

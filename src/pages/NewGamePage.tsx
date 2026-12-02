@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { PRIZE_COUNT, PrizePicker } from '../components/PrizePicker';
 import { TournamentFields } from '../components/TournamentFields';
 import { Empty, PageHeader, ResultPicker } from '../components/ui';
-import { db, newId } from '../data/db';
+import { newId, saveGame } from '../data/db';
 import {
   useActiveTournament,
   useArchetypes,
@@ -84,7 +84,7 @@ export function NewGamePage() {
   async function save() {
     if (!deck) return;
     const id = newId();
-    await db.games.add({
+    await saveGame({
       id,
       playedAt: new Date().toISOString(),
       status: finished ? 'finished' : 'in_progress',

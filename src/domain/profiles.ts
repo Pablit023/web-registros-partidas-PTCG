@@ -1,0 +1,82 @@
+// Perfiles: uno por cada persona con la que se juega (y otro para ti), por su nombre de TCG Live.
+// Solo se guarda quién es; el récord, las rachas y el último mazo se sacan siempre de las partidas.
+
+import { finishedGames, overall, streaks, type Streaks, type WinRate } from './stats';
+import type { Game, Profile } from './types';
+
+/** La clave de un perfil: el nombre sin espacios en los bordes ni repetidos, y en minúsculas. */
+export function profileId(username: string): string {
+  return username.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export function newProfile(username: string, createdAt: string): Profile {
+  return { id: profileId(username), username: username.trim().replace(/\s+/g, ' '), createdAt };
+}
+
+/**
+ * Los perfiles que salen de las partidas: el tuyo y uno por cada rival distinto. Si un nombre sale
+ * escrito de varias formas, se queda la de la partida más reciente.
+ */
+export function profilesFromGames(games: Game[], playerName: string, now: string): Profile[] {
+  const profiles = new Map<string, Profile>();
+  const add = (username: string, createdAt: string) => {
+    const profile = newProfile(username, createdAt);
+    if (profile.id === '') return;
+    const known = profiles.get(profile.id);
+    if (!known) profiles.set(profile.id, profile);
+    else if (createdAt < known.createdAt) known.createdAt = createdAt;
+  };
+  const byDate = [...games].sort((a, b) => b.playedAt.localeCompare(a.playedAt));
+  for (const game of byDate) add(game.opponentName, game.playedAt);
+  add(playerName, byDate.at(-1)?.playedAt ?? now);
+  return [...profiles.values()];
+}
+
+/** Las partidas de un perfil: todas si es el tuyo, y las jugadas contra él si es de otra persona. */
+export function gamesOfProfile(games: Game[], id: string, isMe: boolean): Game[] {
+  return isMe ? games : games.filter((game) => profileId(game.opponentName) === id);
+}
+
+export type LastDeck =
+  | { kind: 'mine'; deckId: string | null; deckName: string; playedAt: string }
+  | { kind: 'opponent'; archetypeId: string; playedAt: string };
+
+/**
+ * El último mazo del perfil. El tuyo es el de tu última partida; el de otra persona, el último que
+ * le viste (se saltan las partidas en las que no se sabe su mazo).
+ */
+export function lastDeck(games: Game[], isMe: boolean): LastDeck | null {
+  const byDate = [...games].sort((a, b) => b.playedAt.localeCompare(a.playedAt));
+  if (isMe) {
+    const game = byDate.find((g) => g.deckId !== null || g.deckName !== '');
+    return game
+      ? { kind: 'mine', deckId: game.deckId, deckName: game.deckName, playedAt: game.playedAt }
+      : null;
+  }
+  const game = byDate.find((g) => g.archetypeId !== null);
+  return game?.archetypeId
+    ? { kind: 'opponent', archetypeId: game.archetypeId, playedAt: game.playedAt }
+    : null;
+}
+
+export interface ProfileSummary {
+  games: Game[];
+  record: WinRate;
+  streaks: Streaks;
+  lastDeck: LastDeck | null;
+  /** Fecha de la última partida, o null si no hay ninguna. */
+  lastPlayedAt: string | null;
+}
+
+export function profileSummary(allGames: Game[], id: string, isMe: boolean): ProfileSummary {
+  const games = gamesOfProfile(allGames, id, isMe).sort((a, b) =>
+    b.playedAt.localeCompare(a.playedAt),
+  );
+  return {
+    games,
+    record: overall(games),
+    streaks: streaks(finishedGames(games)),
+    lastDeck: lastDeck(games, isMe),
+    lastPlayedAt: games[0]?.playedAt ?? null,
+  };
+}
