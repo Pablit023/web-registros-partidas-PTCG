@@ -10,6 +10,7 @@ import {
   matchupCell,
   matchupMatrix,
   overall,
+  streaks,
   UNKNOWN_ARCHETYPE,
 } from './stats';
 import type { Game } from './types';
@@ -203,5 +204,81 @@ describe('primero o segundo', () => {
       byDeckAndTurnOrder(games).reduce((n, r) => n + pick(r), 0);
     expect(sum((r) => r.first.games)).toBe(first?.games);
     expect(sum((r) => r.second.games)).toBe(second?.games);
+  });
+});
+
+describe('streaks', () => {
+  const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}T20:00:00.000Z`;
+
+  it('sin partidas no hay rachas', () => {
+    expect(streaks([])).toEqual({ current: null, longestWin: null, longestLoss: null });
+  });
+
+  it('todo victorias es una sola racha', () => {
+    const games = [1, 2, 3, 4].map((n) => game({ playedAt: day(n), result: 'win' }));
+    expect(streaks(games)).toEqual({
+      current: { result: 'win', length: 4, from: day(1), to: day(4) },
+      longestWin: { length: 4, from: day(1), to: day(4) },
+      longestLoss: null,
+    });
+  });
+
+  it('un empate corta la racha', () => {
+    const games = [
+      game({ playedAt: day(1), result: 'win' }),
+      game({ playedAt: day(2), result: 'win' }),
+      game({ playedAt: day(3), result: 'tie' }),
+      game({ playedAt: day(4), result: 'win' }),
+    ];
+    const result = streaks(games);
+    expect(result.current).toEqual({ result: 'win', length: 1, from: day(4), to: day(4) });
+    expect(result.longestWin).toEqual({ length: 2, from: day(1), to: day(2) });
+  });
+
+  it('si la última partida es un empate no hay racha actual', () => {
+    const games = [
+      game({ playedAt: day(1), result: 'loss' }),
+      game({ playedAt: day(2), result: 'tie' }),
+    ];
+    expect(streaks(games)).toEqual({
+      current: null,
+      longestWin: null,
+      longestLoss: { length: 1, from: day(1), to: day(1) },
+    });
+  });
+
+  it('ordena por fecha aunque las partidas lleguen desordenadas', () => {
+    const games = [
+      game({ playedAt: day(5), result: 'loss' }),
+      game({ playedAt: day(1), result: 'win' }),
+      game({ playedAt: day(4), result: 'loss' }),
+      game({ playedAt: day(2), result: 'win' }),
+      game({ playedAt: day(3), result: 'win' }),
+    ];
+    expect(streaks(games)).toEqual({
+      current: { result: 'loss', length: 2, from: day(4), to: day(5) },
+      longestWin: { length: 3, from: day(1), to: day(3) },
+      longestLoss: { length: 2, from: day(4), to: day(5) },
+    });
+  });
+
+  it('no cuenta las partidas en curso', () => {
+    const games = [
+      game({ playedAt: day(1), result: 'win' }),
+      game({ playedAt: day(2), status: 'in_progress', result: null }),
+      game({ playedAt: day(3), result: 'win' }),
+    ];
+    expect(streaks(games).current).toMatchObject({ result: 'win', length: 2 });
+  });
+
+  it('entre rachas igual de largas se queda con la más reciente', () => {
+    const games = [
+      game({ playedAt: day(1), result: 'win' }),
+      game({ playedAt: day(2), result: 'win' }),
+      game({ playedAt: day(3), result: 'loss' }),
+      game({ playedAt: day(4), result: 'win' }),
+      game({ playedAt: day(5), result: 'win' }),
+    ];
+    expect(streaks(games).longestWin).toEqual({ length: 2, from: day(4), to: day(5) });
   });
 });

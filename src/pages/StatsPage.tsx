@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ScopeSelect } from '../components/ScopeSelect';
-import { Empty, PageHeader, WinRateBar } from '../components/ui';
+import { Empty, formatDay, PageHeader, WinRateBar } from '../components/ui';
 import { useArchetypes, useGames } from '../data/hooks';
 import type { Archetype, Game } from '../domain/types';
 import {
@@ -19,6 +19,7 @@ import {
   matchupCell,
   matchupMatrix,
   overall,
+  streaks,
   type TurnOrderSplit,
   type WinRate,
 } from '../domain/stats';
@@ -56,6 +57,8 @@ export function StatsPage() {
   const accuracy = detectionAccuracy(games);
   const starts = firstRate(games);
   const last10 = finished.slice(0, 10);
+  const { current, longestWin } = streaks(games);
+  const letters = t.stats.resultLetters;
 
   return (
     <>
@@ -71,6 +74,20 @@ export function StatsPage() {
           label={t.stats.last10}
           value={`${last10.filter((g) => g.result === 'win').length}-${last10.filter((g) => g.result === 'loss').length}`}
           detail={last10.map((g) => t.stats.resultLetters[g.result ?? 'tie']).join(' ')}
+        />
+        <Tile
+          label={t.stats.currentStreak}
+          value={current ? `${current.length} ${letters[current.result]}` : '—'}
+          detail={current ? t.stats.streakSince(formatDay(current.from)) : t.stats.streakTie}
+        />
+        <Tile
+          label={t.stats.bestStreak}
+          value={longestWin ? `${longestWin.length} ${letters.win}` : '—'}
+          detail={
+            longestWin
+              ? t.stats.streakDates(formatDay(longestWin.from), formatDay(longestWin.to))
+              : t.stats.noWinStreak
+          }
         />
         {starts.known > 0 && (
           <Tile
