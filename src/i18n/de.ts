@@ -310,6 +310,26 @@ export const de: Messages = {
     themeAuto: 'Automatisch',
     themeLight: 'Hell',
     themeDark: 'Dunkel',
+    sectionsLabel: 'Bereiche der Einstellungen',
+    tabs: {
+      general: 'Allgemein',
+      appearance: 'Darstellung',
+      sound: 'Ton',
+      data: 'Daten',
+    },
+    font: 'Schriftart',
+    fontHelp:
+      'Atkinson Hyperlegible unterscheidet ähnliche Zeichen gut, etwa I, l und 1. OpenDyslexic hat unten dickere Buchstaben, damit sie beim Lesen nicht „springen“, und kann bei Legasthenie helfen.',
+    fontSystem: 'Systemschrift',
+    fontSample: 'Il1 O0 bd pq: nimm 6 Preiskarten',
+    fontSize: 'Schriftgröße',
+    fontSizeHelp: 'Macht alle Texte der App größer oder kleiner.',
+    fontSizes: {
+      small: 'Klein',
+      normal: 'Normal',
+      large: 'Groß',
+      xlarge: 'Sehr groß',
+    },
     sound: 'Töne',
     soundHelp:
       'Kurze Effekte beim Speichern einer Partie (je nach Sieg, Niederlage oder Unentschieden), beim Wählen der Preiskarten und bei Fehlern.',

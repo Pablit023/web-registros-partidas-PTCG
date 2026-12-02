@@ -2,6 +2,7 @@
 
 import type { Language } from '../i18n';
 import type { Theme } from '../theme';
+import type { Font, FontSize } from '../typography';
 
 export type CardCategory = 'pokemon' | 'trainer' | 'energy';
 
@@ -105,4 +106,8 @@ export interface Settings {
   sound?: boolean | null;
   /** Volumen de los efectos, de 0 a 1. Sin él, o null, a medias. */
   soundVolume?: number | null;
+  /** Tipo de letra. Sin él, o null, la del sistema. */
+  font?: Font | null;
+  /** Tamaño de la letra. Sin él, o null, el normal. */
+  fontSize?: FontSize | null;
 }
