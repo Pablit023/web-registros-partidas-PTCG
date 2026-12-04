@@ -1,6 +1,7 @@
 // Perfiles: uno por cada persona con la que se juega (y otro para ti), por su nombre de TCG Live.
 // Solo se guarda quién es; el récord, las rachas y el último mazo se sacan siempre de las partidas.
 
+import { normalizeName } from './normalize';
 import { finishedGames, overall, streaks, type Streaks, type WinRate } from './stats';
 import type { Game, Profile } from './types';
 
@@ -109,4 +110,84 @@ export function visibleProfiles<
     const friend = isFriendProfile(profile, isMe);
     return filter === 'friends' ? friend : isListed(summary, isMe, friend);
   });
+}
+
+/** Una fila de la lista de perfiles. */
+export interface ProfileRow {
+  profile: Profile;
+  isMe: boolean;
+  summary: ProfileSummary;
+}
+
+/** Si el nombre de usuario contiene lo buscado, sin distinguir mayúsculas, tildes ni símbolos. */
+export function matchesQuery(username: string, query: string): boolean {
+  const wanted = normalizeName(query);
+  return wanted === '' || normalizeName(username).includes(wanted);
+}
+
+/** Cómo ordenar la lista de perfiles. */
+export type ProfileSort = 'recent' | 'games' | 'winRate' | 'name';
+
+export const PROFILE_SORTS: readonly ProfileSort[] = ['recent', 'games', 'winRate', 'name'];
+
+export function isProfileSort(value: unknown): value is ProfileSort {
+  return PROFILE_SORTS.includes(value as ProfileSort);
+}
+
+export interface ProfileSearch {
+  /** Texto escrito en el buscador; vacío, sin buscar. */
+  query?: string;
+  filter?: ProfileFilter;
+  /** Solo las personas a las que les has visto este mazo rival (su id). */
+  archetypeId?: string | null;
+  sort?: ProfileSort;
+}
+
+/** Los mazos rivales que le has visto a un perfil, sin repetir. */
+export function archetypesSeen(summary: ProfileSummary): Set<string> {
+  return new Set(summary.games.flatMap((game) => (game.archetypeId ? [game.archetypeId] : [])));
+}
+
+function compareRows(sort: ProfileSort) {
+  const byName = (a: ProfileRow, b: ProfileRow) =>
+    a.profile.username.localeCompare(b.profile.username);
+  return (a: ProfileRow, b: ProfileRow): number => {
+    const mine = Number(b.isMe) - Number(a.isMe);
+    if (mine !== 0) return mine;
+    if (sort === 'games') return b.summary.games.length - a.summary.games.length || byName(a, b);
+    if (sort === 'winRate') {
+      // Sin partidas terminadas, al final.
+      const rate = (row: ProfileRow) =>
+        row.summary.record.games ? row.summary.record.winRate : -1;
+      return rate(b) - rate(a) || b.summary.record.games - a.summary.record.games || byName(a, b);
+    }
+    if (sort === 'name') return byName(a, b);
+    return (
+      (b.summary.lastPlayedAt ?? '').localeCompare(a.summary.lastPlayedAt ?? '') || byName(a, b)
+    );
+  };
+}
+
+/**
+ * Busca, filtra y ordena la lista de perfiles. Sin buscar, salen los de visibleProfiles; al buscar o
+ * filtrar por mazo rival, también los ocultos (los de una sola partida), para encontrar a cualquiera. Tu perfil sale
+ * siempre el primero si cumple la búsqueda.
+ */
+export function searchProfiles<T extends ProfileRow>(rows: T[], search: ProfileSearch = {}): T[] {
+  const { query = '', filter = 'all', archetypeId = null, sort = 'recent' } = search;
+  // Al buscar o filtrar por mazo rival se busca entre todos, también los ocultos.
+  const searching = normalizeName(query) !== '' || archetypeId !== null;
+  const base = searching
+    ? rows.filter((row) => filter === 'all' || isFriendProfile(row.profile, row.isMe))
+    : visibleProfiles(rows, filter);
+  return (
+    base
+      .filter((row) => matchesQuery(row.profile.username, query))
+      // El filtro de mazo rival es sobre las otras personas: tu perfil no sale.
+      .filter(
+        (row) =>
+          archetypeId === null || (!row.isMe && archetypesSeen(row.summary).has(archetypeId)),
+      )
+      .sort(compareRows(sort))
+  );
 }

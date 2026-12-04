@@ -415,6 +415,18 @@ export const es = {
     addFriendError: 'Escribe el nombre de otra persona (no el tuyo).',
     addToFriends: 'Añadir a amigos',
     removeFriend: 'Quitar de amigos',
+    searchLabel: 'Buscar un perfil por nombre de usuario',
+    searchPlaceholder: 'Buscar por nombre',
+    filterArchetype: 'Filtrar por mazo rival que les has visto',
+    allArchetypes: 'Cualquier mazo rival',
+    sortLabel: 'Ordenar perfiles',
+    sorts: {
+      recent: 'Última partida',
+      games: 'Más partidas',
+      winRate: 'Mejor % de victorias',
+      name: 'Nombre (A-Z)',
+    },
+    noResults: 'Ningún perfil coincide con la búsqueda.',
   },
   settings: {
     title: 'Ajustes',

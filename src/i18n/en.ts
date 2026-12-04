@@ -406,6 +406,18 @@ export const en: Messages = {
     addFriendError: "Type someone else's name (not yours).",
     addToFriends: 'Add to friends',
     removeFriend: 'Remove from friends',
+    searchLabel: 'Search a profile by username',
+    searchPlaceholder: 'Search by name',
+    filterArchetype: 'Filter by opponent deck you have seen them play',
+    allArchetypes: 'Any opponent deck',
+    sortLabel: 'Sort profiles',
+    sorts: {
+      recent: 'Last game',
+      games: 'Most games',
+      winRate: 'Best win rate',
+      name: 'Name (A-Z)',
+    },
+    noResults: 'No profile matches your search.',
   },
   settings: {
     title: 'Settings',
