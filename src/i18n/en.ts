@@ -323,6 +323,28 @@ export const en: Messages = {
     noGamesActive: 'The ones you create now will be saved here.',
     noGamesInactive: 'Activate the tournament to play them.',
     notesPlaceholder: 'Format, number of players, final standing...',
+    summary: 'Summary',
+    roundRecord: 'in rounds',
+    gameRecord: (record: string) => `${record} in games`,
+    placement: 'Final placement',
+    placementPlaceholder: 'For example, 3',
+    placementValue: (n: number) => {
+      const suffix =
+        n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+      return `${n}${suffix}`;
+    },
+    placementLong: (n: number) => {
+      const suffix =
+        n % 100 >= 11 && n % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+      return `${n}${suffix} place`;
+    },
+    hideNames: 'Hide opponent names in the image',
+    hiddenName: (n: number) => `Opponent ${n}`,
+    share: 'Share summary',
+    sharing: 'Creating the image…',
+    shared: 'Summary shared.',
+    downloaded: 'Image downloaded.',
+    shareError: 'The image could not be created.',
   },
   tournaments: {
     title: 'Tournaments',
