@@ -4,6 +4,9 @@ import {
   isFriendProfile,
   isListed,
   isProfileFilter,
+  isProfileSort,
+  matchesQuery,
+  searchProfiles,
   lastDeck,
   profileId,
   profileSummary,
@@ -178,5 +181,74 @@ describe('amigos en la lista', () => {
     expect(isProfileFilter('all')).toBe(true);
     expect(isProfileFilter('amigos')).toBe(false);
     expect(isProfileFilter(null)).toBe(false);
+  });
+});
+
+describe('searchProfiles', () => {
+  const at = '2026-11-01T00:00:00.000Z';
+  const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}T20:00:00.000Z`;
+  const row = (
+    username: string,
+    results: Game['result'][],
+    extra: { isMe?: boolean; isFriend?: boolean; archetypeId?: string | null; from?: number } = {},
+  ) => {
+    const all = results.map((result, i) =>
+      game({
+        opponentName: username,
+        result,
+        archetypeId: extra.archetypeId === undefined ? 'a1' : extra.archetypeId,
+        playedAt: day((extra.from ?? 1) + i),
+      }),
+    );
+    const isMe = extra.isMe ?? false;
+    return {
+      profile: { id: profileId(username), username, createdAt: at, isFriend: extra.isFriend },
+      isMe,
+      summary: profileSummary(all, profileId(username), isMe),
+    };
+  };
+  const rows = [
+    row('Brock', ['win', 'win', 'win'], { from: 1 }),
+    row('Pablolo23', ['win'], { isMe: true, from: 1 }),
+    row('Ángela', ['loss'], { archetypeId: 'a2', from: 20 }),
+    row('Misty', ['win', 'loss'], { isFriend: true, from: 10 }),
+    row('Ash Ketchum', ['loss', 'loss', 'win', 'tie'], { archetypeId: 'a2', from: 5 }),
+  ];
+  const names = (search: Parameters<typeof searchProfiles>[1]) =>
+    searchProfiles(rows, search).map((r) => r.profile.username);
+
+  it('sin buscar enseña la lista de siempre, de la última partida a la más antigua', () => {
+    expect(names({})).toEqual(['Pablolo23', 'Misty', 'Ash Ketchum', 'Brock']);
+  });
+
+  it('busca sin distinguir mayúsculas ni tildes, y encuentra los perfiles ocultos', () => {
+    expect(names({ query: 'angel' })).toEqual(['Ángela']);
+    expect(names({ query: 'ÁSH' })).toEqual(['Ash Ketchum']);
+    expect(names({ query: 'ash ket' })).toEqual(['Ash Ketchum']);
+    expect(names({ query: 'zz' })).toEqual([]);
+    expect(names({ query: '   ' })).toEqual(names({}));
+  });
+
+  it('combina la búsqueda con el filtro de amigos', () => {
+    expect(names({ query: 'i', filter: 'friends' })).toEqual(['Misty']);
+    expect(names({ query: 'brock', filter: 'friends' })).toEqual([]);
+  });
+
+  it('filtra por mazo rival visto, sin contar tu perfil e incluyendo los ocultos', () => {
+    expect(names({ archetypeId: 'a2' })).toEqual(['Ángela', 'Ash Ketchum']);
+    expect(names({ archetypeId: 'nadie' })).toEqual([]);
+  });
+
+  it('ordena por partidas, por % de victorias o por nombre, siempre contigo primero', () => {
+    expect(names({ sort: 'games' })).toEqual(['Pablolo23', 'Ash Ketchum', 'Brock', 'Misty']);
+    expect(names({ sort: 'winRate' })).toEqual(['Pablolo23', 'Brock', 'Misty', 'Ash Ketchum']);
+    expect(names({ sort: 'name' })).toEqual(['Pablolo23', 'Ash Ketchum', 'Brock', 'Misty']);
+  });
+
+  it('reconoce los valores', () => {
+    expect(matchesQuery('Ash_Ketchum', 'ash ketchum')).toBe(true);
+    expect(matchesQuery('Misty', 'brock')).toBe(false);
+    expect(isProfileSort('winRate')).toBe(true);
+    expect(isProfileSort('otro')).toBe(false);
   });
 });

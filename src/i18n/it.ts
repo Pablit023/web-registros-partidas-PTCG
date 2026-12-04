@@ -416,6 +416,18 @@ export const it: Messages = {
     addFriendError: 'Scrivi il nome di un’altra persona (non il tuo).',
     addToFriends: 'Aggiungi agli amici',
     removeFriend: 'Rimuovi dagli amici',
+    searchLabel: 'Cerca un profilo per nome utente',
+    searchPlaceholder: 'Cerca per nome',
+    filterArchetype: 'Filtra per mazzo avversario che gli hai visto',
+    allArchetypes: 'Qualsiasi mazzo avversario',
+    sortLabel: 'Ordina profili',
+    sorts: {
+      recent: 'Ultima partita',
+      games: 'Più partite',
+      winRate: 'Miglior % di vittorie',
+      name: 'Nome (A-Z)',
+    },
+    noResults: 'Nessun profilo corrisponde alla ricerca.',
   },
   settings: {
     title: 'Impostazioni',
