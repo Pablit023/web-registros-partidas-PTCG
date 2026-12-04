@@ -372,6 +372,18 @@ export const pt: Messages = {
     addFriendError: 'Escreva o nome de outra pessoa (não o seu).',
     addToFriends: 'Adicionar aos amigos',
     removeFriend: 'Remover dos amigos',
+    searchLabel: 'Procurar um perfil pelo nome de utilizador',
+    searchPlaceholder: 'Procurar pelo nome',
+    filterArchetype: 'Filtrar pelo baralho adversário que lhes viu',
+    allArchetypes: 'Qualquer baralho adversário',
+    sortLabel: 'Ordenar perfis',
+    sorts: {
+      recent: 'Última partida',
+      games: 'Mais partidas',
+      winRate: 'Melhor % de vitórias',
+      name: 'Nome (A-Z)',
+    },
+    noResults: 'Nenhum perfil corresponde à pesquisa.',
   },
   settings: {
     title: 'Definições',

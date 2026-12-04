@@ -379,6 +379,18 @@ export const fr: Messages = {
     addFriendError: 'Saisissez le nom d’une autre personne (pas le vôtre).',
     addToFriends: 'Ajouter aux amis',
     removeFriend: 'Retirer des amis',
+    searchLabel: 'Rechercher un profil par nom d’utilisateur',
+    searchPlaceholder: 'Rechercher par nom',
+    filterArchetype: 'Filtrer par deck adverse que vous leur avez vu',
+    allArchetypes: 'N’importe quel deck adverse',
+    sortLabel: 'Trier les profils',
+    sorts: {
+      recent: 'Dernière partie',
+      games: 'Plus de parties',
+      winRate: 'Meilleur % de victoires',
+      name: 'Nom (A-Z)',
+    },
+    noResults: 'Aucun profil ne correspond à la recherche.',
   },
   settings: {
     title: 'Réglages',

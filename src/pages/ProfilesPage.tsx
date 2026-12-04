@@ -6,17 +6,21 @@ import { Empty, formatDay, FriendStar, PageHeader, profilePath } from '../compon
 import { addFriend } from '../data/db';
 import { useArchetypes, useGames, usePlayerName, useProfiles } from '../data/hooks';
 import {
+  archetypesSeen,
   isFriendProfile,
   isProfileFilter,
+  isProfileSort,
+  PROFILE_SORTS,
   profileId,
   profileSummary,
-  visibleProfiles,
+  searchProfiles,
   type ProfileFilter,
+  type ProfileSort,
 } from '../domain/profiles';
 import { formatPercent } from '../domain/stats';
 import { useT } from '../i18n';
 
-/** La lista de perfiles: el tuyo primero y luego los demás, de la última partida a la más antigua. */
+/** La lista de perfiles, con buscador: el tuyo primero y luego los demás, por defecto de la última partida a la más antigua. */
 export function ProfilesPage() {
   const t = useT();
   const profiles = useProfiles();
@@ -24,39 +28,46 @@ export function ProfilesPage() {
   const archetypes = useArchetypes();
   const playerName = usePlayerName();
   const myId = profileId(playerName);
+  // La búsqueda, el filtro y el orden van en la dirección, para no perderlos al volver atrás.
   const [params, setParams] = useSearchParams();
+  // El texto vive en el estado para escribir sin saltos, y se copia en la dirección.
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const filterParam = params.get('filtro');
   const filter: ProfileFilter = isProfileFilter(filterParam) ? filterParam : 'all';
-  const setFilter = (next: ProfileFilter) =>
+  const sortParam = params.get('orden');
+  const sort: ProfileSort = isProfileSort(sortParam) ? sortParam : 'recent';
+  const archetypeId = params.get('rival') || null;
+  const setParam = (key: string, value: string, fallback = '') =>
     setParams(
       (current) => {
         const updated = new URLSearchParams(current);
-        if (next === 'all') updated.delete('filtro');
-        else updated.set('filtro', next);
+        if (value === fallback) updated.delete(key);
+        else updated.set(key, value);
         return updated;
       },
       { replace: true },
     );
 
-  // Solo salen las personas contra las que has jugado más de una vez; su ficha sigue existiendo.
   const all = useMemo(() => {
     if (!profiles || !games) return [];
-    return profiles
-      .map((profile) => {
-        const isMe = profile.id === myId;
-        return { profile, isMe, summary: profileSummary(games, profile.id, isMe) };
-      })
-      .sort(
-        (a, b) =>
-          Number(b.isMe) - Number(a.isMe) ||
-          (b.summary.lastPlayedAt ?? '').localeCompare(a.summary.lastPlayedAt ?? '') ||
-          a.profile.username.localeCompare(b.profile.username),
-      );
+    return profiles.map((profile) => {
+      const isMe = profile.id === myId;
+      return { profile, isMe, summary: profileSummary(games, profile.id, isMe) };
+    });
   }, [profiles, games, myId]);
-  const rows = visibleProfiles(all, filter);
-  const hidden = filter === 'all' ? all.length - rows.length : 0;
+  // Los mazos rivales que les has visto a las otras personas, para el filtro.
+  const seenArchetypes = useMemo(() => {
+    const ids = new Set(
+      all.filter((row) => !row.isMe).flatMap((row) => [...archetypesSeen(row.summary)]),
+    );
+    return (archetypes ?? []).filter((a) => ids.has(a.id));
+  }, [all, archetypes]);
 
   if (!profiles || !games || !archetypes) return null;
+  const rows = searchProfiles(all, { query, filter, archetypeId, sort });
+  const searching = query.trim() !== '' || archetypeId !== null;
+  // Sin buscar, solo salen las personas contra las que has jugado más de una vez (y los amigos).
+  const hidden = filter === 'all' && !searching ? all.length - rows.length : 0;
   const archetypeById = new Map(archetypes.map((a) => [a.id, a]));
 
   return (
@@ -72,7 +83,7 @@ export function ProfilesPage() {
               aria-checked={filter === value}
               type="button"
               className={filter === value ? 'sel-accent' : undefined}
-              onClick={() => setFilter(value)}
+              onClick={() => setParam('filtro', value, 'all')}
             >
               {value === 'all' ? t.profiles.filterAll : t.profiles.filterFriends}
             </button>
@@ -80,8 +91,49 @@ export function ProfilesPage() {
         </div>
         <AddFriend />
       </div>
+      <div className="filters profiles-search">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setParam('q', e.target.value);
+          }}
+          placeholder={t.profiles.searchPlaceholder}
+          aria-label={t.profiles.searchLabel}
+        />
+        <select
+          value={archetypeId ?? ''}
+          onChange={(e) => setParam('rival', e.target.value)}
+          aria-label={t.profiles.filterArchetype}
+        >
+          <option value="">{t.profiles.allArchetypes}</option>
+          {seenArchetypes.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        <select
+          value={sort}
+          onChange={(e) => setParam('orden', e.target.value, 'recent')}
+          aria-label={t.profiles.sortLabel}
+        >
+          {PROFILE_SORTS.map((value) => (
+            <option key={value} value={value}>
+              {t.profiles.sorts[value]}
+            </option>
+          ))}
+        </select>
+      </div>
       {rows.length === 0 ? (
-        <Empty>{filter === 'friends' ? t.profiles.noFriends : t.profiles.empty}</Empty>
+        <Empty>
+          {searching
+            ? t.profiles.noResults
+            : filter === 'friends'
+              ? t.profiles.noFriends
+              : t.profiles.empty}
+        </Empty>
       ) : (
         <section className="card">
           <div className="table-scroll">
