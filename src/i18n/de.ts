@@ -292,6 +292,30 @@ export const de: Messages = {
     matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
       `${deck} gegen ${rival}: ${percent} Siege (${record}), ${games}`,
   },
+  winRateChart: {
+    title: 'Siegquote im Zeitverlauf',
+    hint: (n: number) =>
+      `Die durchgezogene Linie ist die kumulierte Siegquote aller Partien bis dahin; die gestrichelte gilt für die letzten ${n} und reagiert schneller auf Veränderungen.`,
+    show: 'Welches Deck im Diagramm zeigen',
+    general: 'Gesamt (alle meine Decks)',
+    cumulative: 'Kumuliert',
+    rolling: (n: number) => `Letzte ${n}`,
+    game: 'Partie',
+    lowSample: (games: number, min: number) =>
+      `Für das Diagramm braucht es mindestens ${min} beendete Partien (bisher ${games}).`,
+    summary: (games: string, cumulative: string, rolling: string, n: number) =>
+      `Siegquote in ${games}: ${cumulative} kumuliert und ${rolling} in den letzten ${n}.`,
+    point: (
+      index: number,
+      date: string,
+      result: string,
+      cumulative: string,
+      rolling: string,
+      n: number,
+    ) =>
+      `Partie ${index} · ${date} · ${result} · kumuliert ${cumulative} · letzte ${n}: ${rolling}`,
+    hintTap: 'Fahre mit der Maus über das Diagramm oder tippe darauf, um jede Partie zu sehen.',
+  },
   tournament: {
     title: 'Turnier',
     notFound: 'Dieses Turnier gibt es nicht.',

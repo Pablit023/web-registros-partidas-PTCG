@@ -292,6 +292,30 @@ export const pt: Messages = {
     matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
       `${deck} contra ${rival}: ${percent} vitórias (${record}), ${games}`,
   },
+  winRateChart: {
+    title: '% de vitórias ao longo do tempo',
+    hint: (n: number) =>
+      `A linha contínua é a % acumulada de todas as partidas até esse momento; a tracejada abrange as últimas ${n} e reage mais depressa às mudanças.`,
+    show: 'Que baralho mostrar no gráfico',
+    general: 'Geral (todos os meus baralhos)',
+    cumulative: 'Acumulada',
+    rolling: (n: number) => `Últimas ${n}`,
+    game: 'Partida',
+    lowSample: (games: number, min: number) =>
+      `São precisos pelo menos ${min} partidas terminadas para desenhar o gráfico (para já, ${games}).`,
+    summary: (games: string, cumulative: string, rolling: string, n: number) =>
+      `% de vitórias em ${games}: ${cumulative} acumulada e ${rolling} nas últimas ${n}.`,
+    point: (
+      index: number,
+      date: string,
+      result: string,
+      cumulative: string,
+      rolling: string,
+      n: number,
+    ) =>
+      `Partida ${index} · ${date} · ${result} · acumulada ${cumulative} · últimas ${n}: ${rolling}`,
+    hintTap: 'Passe o rato ou toque no gráfico para ver cada partida.',
+  },
   tournament: {
     title: 'Torneio',
     notFound: 'Este torneio não existe.',

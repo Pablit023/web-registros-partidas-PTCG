@@ -1,6 +1,6 @@
 // Estadísticas de las partidas terminadas: victorias por mazo rival, por mazo propio y por turno, y rachas.
 
-import type { Archetype, Game } from './types';
+import type { Archetype, Game, GameResult } from './types';
 
 export interface WinRate {
   key: string;
@@ -250,6 +250,52 @@ export function streaks(games: Game[]): Streaks {
     if (result === 'loss' && streak.length >= (longestLoss?.length ?? 0)) longestLoss = streak;
   }
   return { current, longestWin, longestLoss };
+}
+
+/** Partidas que entran en la ventana móvil de la gráfica del % de victorias. */
+export const WIN_RATE_WINDOW = 10;
+
+/** Un punto de la gráfica del % de victorias: cómo iba todo después de una partida. */
+export interface WinRatePoint {
+  /** Número de la partida, desde 1, por orden de fecha. */
+  index: number;
+  playedAt: string;
+  result: GameResult;
+  /** % de victorias de todas las partidas hasta esta (incluida), de 0 a 1. */
+  cumulative: number;
+  /** % de victorias de las últimas `window` partidas hasta esta, de 0 a 1. */
+  rolling: number;
+  /** Cuántas partidas cuenta la ventana móvil: menos que `window` al principio. */
+  rollingGames: number;
+}
+
+/**
+ * Evolución del % de victorias, partida a partida y por orden de fecha (no depende del orden en
+ * que lleguen): el acumulado y el de una ventana móvil, que reacciona antes a los cambios. Con
+ * `deckKey` (la clave de deckKeyOf) solo cuenta las partidas con ese mazo mío.
+ */
+export function winRateOverTime(
+  games: Game[],
+  { deckKey, window = WIN_RATE_WINDOW }: { deckKey?: string; window?: number } = {},
+): WinRatePoint[] {
+  const ordered = finishedGames(games)
+    .filter((game) => deckKey === undefined || deckKeyOf(game)[0] === deckKey)
+    .sort((a, b) => a.playedAt.localeCompare(b.playedAt));
+  const size = Math.max(1, Math.floor(window));
+  let wins = 0;
+  return ordered.map((game, i) => {
+    if (game.result === 'win') wins += 1;
+    const recent = ordered.slice(Math.max(0, i + 1 - size), i + 1);
+    const recentWins = recent.filter((g) => g.result === 'win').length;
+    return {
+      index: i + 1,
+      playedAt: game.playedAt,
+      result: game.result ?? 'tie',
+      cumulative: wins / (i + 1),
+      rolling: recentWins / recent.length,
+      rollingGames: recent.length,
+    };
+  });
 }
 
 /** Detección acertada: partidas en las que no se corrigió a mano el mazo propuesto. */
