@@ -57,7 +57,7 @@ Cada mazo del meta tiene unas **cartas clave con peso**: 3 para la carta princip
 
 Los nombres se comparan sin acentos, mayúsculas, guiones ni dueño, así que `Zoroark ex` encuentra _Zoroark ex de N_ y _N's Zoroark ex_, y `Kangaskhan ex` encuentra _Mega-Kangaskhan ex_. Por eso conviene usar como cartas clave nombres de Pokémon, que casi siempre se escriben igual en español y en inglés.
 
-Cuando salga un mazo nuevo, añádelo en _Meta_ con sus iconos: hasta 2 Pokémon en inglés, como los nombra Limitless (`dragapult`, `kangaskhan-mega`). Los iconos de tus mazos se eligen solos (los del mazo del meta que encaja o, si no, tu Pokémon ex con más copias) y se cambian en _Editar_. Las imágenes se cargan de Limitless: sin conexión se ve el nombre. Si borras un mazo del meta, sus partidas pasan a _Desconocido_.
+Cuando salga un mazo nuevo, añádelo en _Meta_ con sus iconos: hasta 2 Pokémon en inglés, como los nombra Limitless (`dragapult`, `kangaskhan-mega`). Los iconos de tus mazos se eligen solos (los del mazo del meta que encaja o, si no, tu Pokémon ex con más copias) y se cambian en _Editar_. Las imágenes se cargan de Limitless: sin conexión se ve el nombre. Para la imagen del resumen de un torneo, si Limitless no deja usarlas en ella, la app las pide a través de su propio servidor (`/api/icono/<nombre>`, solo con `pnpm dev` o `pnpm preview`). Si borras un mazo del meta, sus partidas pasan a _Desconocido_.
 
 ## 💾 Guardar en el ordenador
 

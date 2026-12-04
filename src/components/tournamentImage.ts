@@ -55,14 +55,11 @@ function themeColors() {
   };
 }
 
-/**
- * Carga un icono con CORS para no «manchar» el canvas. Si el servidor no lo permite o no hay
- * conexión, devuelve null y la tarjeta escribe el nombre del mazo en su lugar.
- */
-function loadIcon(slug: string): Promise<HTMLImageElement | null> {
+/** Carga una imagen; null si falla o tarda demasiado. */
+function loadImage(src: string, crossOrigin: boolean): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image();
-    image.crossOrigin = 'anonymous';
+    if (crossOrigin) image.crossOrigin = 'anonymous';
     const timer = setTimeout(() => resolve(null), 4000);
     image.onload = () => {
       clearTimeout(timer);
@@ -72,8 +69,20 @@ function loadIcon(slug: string): Promise<HTMLImageElement | null> {
       clearTimeout(timer);
       resolve(null);
     };
-    image.src = pokemonIconUrl(slug);
+    image.src = src;
   });
+}
+
+/**
+ * Un icono que se pueda dibujar sin «manchar» el canvas (si no, no se podría exportar el PNG):
+ * primero de Limitless con CORS y, si no lo permite, de la copia que sirve la app en /api/icono.
+ * Si las dos fallan (por ejemplo, sin conexión), null: la tarjeta escribe el nombre del mazo.
+ */
+async function loadIcon(slug: string): Promise<HTMLImageElement | null> {
+  return (
+    (await loadImage(pokemonIconUrl(slug), true)) ??
+    (await loadImage(`/api/icono/${encodeURIComponent(slug)}`, false))
+  );
 }
 
 async function loadIcons(slugs: string[]): Promise<HTMLImageElement[]> {
