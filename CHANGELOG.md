@@ -7,6 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.22] - 2026-12-04
+
+### Added
+
+- Buscador en _Perfiles_: filtra por nombre de usuario mientras escribes, sin distinguir mayúsculas ni tildes, y encuentra también a las personas contra las que solo has jugado una vez.
+- Filtro por mazo rival que les has visto y orden por última partida, por número de partidas, por % de victorias o por nombre. Se combina con el filtro _Todos / Amigos_.
+- La búsqueda, los filtros y el orden quedan en la dirección (`/perfiles?q=nombre`), así que no se pierden al volver atrás. Si nada coincide, un mensaje lo dice.
+
 ## [0.0.21] - 2026-12-04
 
 ### Added
