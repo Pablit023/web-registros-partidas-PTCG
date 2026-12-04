@@ -7,6 +7,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.21] - 2026-12-04
+
+### Added
+
+- Amigos: el botón _Añadir a amigos_ / _Quitar de amigos_ en la ficha de cada persona (no en la tuya) la marca como amiga, y se guarda en tu navegador y en la copia de seguridad.
+- _Perfiles_ tiene un filtro _Todos / Amigos_ (se queda en la dirección, `?filtro=friends`). Tus amigos salen siempre en la lista, aunque solo hayas jugado una vez contra ellos.
+- Puedes añadir un amigo escribiendo su nombre de TCG Live aunque aún no hayas jugado contra él.
+- Una estrella ★ junto al nombre de tus amigos en la lista de perfiles, el _Historial_ y la ficha de la partida.
+
 ## [0.0.18] - 2026-12-02
 
 ### Added
