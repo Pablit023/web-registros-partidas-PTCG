@@ -331,7 +331,8 @@ export const de: Messages = {
   },
   profiles: {
     title: 'Profile',
-    intro: 'Deine Seite und eine für jede Person, gegen die du mehr als einmal gespielt hast.',
+    intro:
+      'Deine Seite, die deiner Freunde und eine für jede Person, gegen die du mehr als einmal gespielt hast.',
     hidden: (n: number) =>
       n === 1
         ? '1 Person, gegen die du nur einmal gespielt hast, wird nicht angezeigt.'
@@ -357,6 +358,18 @@ export const de: Messages = {
     gamesTitle: 'Partien',
     noGames: 'Noch keine Partien mit diesem Profil.',
     viewProfileOf: (name: string) => `Profil von ${name} ansehen`,
+    friend: 'Freund',
+    filterLabel: 'Welche Profile zeigen',
+    filterAll: 'Alle',
+    filterFriends: 'Freunde',
+    noFriends:
+      'Du hast noch keine Freunde. Öffne ihr Profil und tippe auf „Zu Freunden hinzufügen“ oder gib oben ihren Namen ein.',
+    addFriend: 'Freund hinzufügen',
+    addFriendLabel: 'TCG-Live-Name des Freundes',
+    addFriendPlaceholder: 'TCG-Live-Name',
+    addFriendError: 'Gib den Namen einer anderen Person ein (nicht deinen).',
+    addToFriends: 'Zu Freunden hinzufügen',
+    removeFriend: 'Aus Freunden entfernen',
   },
   settings: {
     title: 'Einstellungen',

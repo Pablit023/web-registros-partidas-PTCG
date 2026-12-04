@@ -333,7 +333,8 @@ export const pt: Messages = {
   },
   profiles: {
     title: 'Perfis',
-    intro: 'A sua ficha e uma para cada pessoa contra quem jogou mais de uma vez.',
+    intro:
+      'A sua ficha, as dos seus amigos e uma para cada pessoa contra quem jogou mais de uma vez.',
     hidden: (n: number) =>
       n === 1
         ? '1 pessoa contra quem só jogou uma vez não aparece.'
@@ -359,6 +360,18 @@ export const pt: Messages = {
     gamesTitle: 'Partidas',
     noGames: 'Ainda não há partidas com este perfil.',
     viewProfileOf: (name: string) => `Ver o perfil de ${name}`,
+    friend: 'Amigo',
+    filterLabel: 'Que perfis mostrar',
+    filterAll: 'Todos',
+    filterFriends: 'Amigos',
+    noFriends:
+      'Ainda não tem amigos. Abra o perfil deles e carregue em «Adicionar aos amigos», ou escreva o nome aqui em cima.',
+    addFriend: 'Adicionar amigo',
+    addFriendLabel: 'Nome do amigo no TCG Live',
+    addFriendPlaceholder: 'Nome no TCG Live',
+    addFriendError: 'Escreva o nome de outra pessoa (não o seu).',
+    addToFriends: 'Adicionar aos amigos',
+    removeFriend: 'Remover dos amigos',
   },
   settings: {
     title: 'Definições',

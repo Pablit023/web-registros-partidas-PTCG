@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   gamesOfProfile,
+  isFriendProfile,
   isListed,
+  isProfileFilter,
   lastDeck,
   profileId,
   profileSummary,
   profilesFromGames,
+  visibleProfiles,
 } from './profiles';
 import type { Game } from './types';
 
@@ -131,5 +134,49 @@ describe('isListed', () => {
     expect(isListed(profileSummary(games, 'misty', false), false)).toBe(true);
     expect(isListed(profileSummary(games, 'brock', false), false)).toBe(false);
     expect(isListed(profileSummary([], 'pablolo23', true), true)).toBe(true);
+  });
+});
+
+describe('amigos en la lista', () => {
+  const at = '2026-11-01T00:00:00.000Z';
+  const row = (
+    username: string,
+    games: number,
+    extra: { isMe?: boolean; isFriend?: boolean } = {},
+  ) => {
+    const all = Array.from({ length: games }, () => game({ opponentName: username }));
+    const isMe = extra.isMe ?? false;
+    return {
+      profile: { id: profileId(username), username, createdAt: at, isFriend: extra.isFriend },
+      isMe,
+      summary: profileSummary(all, profileId(username), isMe),
+    };
+  };
+  const rows = [
+    row('Pablolo23', 0, { isMe: true, isFriend: true }),
+    row('Misty', 1, { isFriend: true }),
+    row('Brock', 1),
+    row('Ash', 3),
+    row('Gary', 0, { isFriend: true }),
+  ];
+  const names = (filter: 'all' | 'friends') =>
+    visibleProfiles(rows, filter).map((r) => r.profile.username);
+
+  it('los amigos salen en la lista aunque hayas jugado solo una vez (o ninguna)', () => {
+    expect(isListed(rows[1]!.summary, false, true)).toBe(true);
+    expect(isListed(rows[2]!.summary, false)).toBe(false);
+    expect(names('all')).toEqual(['Pablolo23', 'Misty', 'Ash', 'Gary']);
+  });
+
+  it('el filtro de amigos enseña solo a tus amigos, nunca a ti', () => {
+    expect(names('friends')).toEqual(['Misty', 'Gary']);
+    expect(isFriendProfile(rows[0]!.profile, true)).toBe(false);
+  });
+
+  it('reconoce los valores del filtro', () => {
+    expect(isProfileFilter('friends')).toBe(true);
+    expect(isProfileFilter('all')).toBe(true);
+    expect(isProfileFilter('amigos')).toBe(false);
+    expect(isProfileFilter(null)).toBe(false);
   });
 });

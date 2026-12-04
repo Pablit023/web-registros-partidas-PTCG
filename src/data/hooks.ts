@@ -1,6 +1,7 @@
 // Lecturas en vivo de la base de datos: las pantallas se actualizan solas cuando algo cambia.
 
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
 import type { Archetype, Deck, Game, Profile, Tournament } from '../domain/types';
 import { db, DEFAULT_PLAYER_NAME } from './db';
 
@@ -36,6 +37,15 @@ export function usePlayerName(): string {
 
 export function useProfiles(): Profile[] | undefined {
   return useLiveQuery(() => db.profiles.toArray(), []);
+}
+
+/** Las claves de los perfiles marcados como amigos. */
+export function useFriendIds(): Set<string> {
+  const ids = useLiveQuery(
+    () => db.profiles.filter((profile) => Boolean(profile.isFriend)).primaryKeys(),
+    [],
+  );
+  return useMemo(() => new Set(ids as string[] | undefined), [ids]);
 }
 
 export function useProfile(id: string | undefined): Profile | null | undefined {

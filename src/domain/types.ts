@@ -87,7 +87,7 @@ export interface Profile {
   /** El nombre tal como se escribe en el juego. */
   username: string;
   createdAt: string;
-  /** Para el futuro: amigos. */
+  /** Si lo marcaste como amigo. Tu propio perfil nunca lo es. */
   isFriend?: boolean;
   notes?: string;
 }

@@ -119,6 +119,31 @@ export async function ensureProfiles(usernames: string[]): Promise<void> {
   });
 }
 
+/** Marca o desmarca un perfil como amigo. Tu propio perfil no se puede marcar. */
+export async function setFriend(id: string, isFriend: boolean): Promise<void> {
+  await db.transaction('rw', db.settings, db.profiles, async () => {
+    const playerName = (await db.settings.get('settings'))?.playerName ?? DEFAULT_PLAYER_NAME;
+    if (isFriend && id === profileId(playerName)) return;
+    await db.profiles.update(id, { isFriend });
+  });
+}
+
+/**
+ * Añade un amigo por su nombre de TCG Live, aunque aún no hayas jugado contra él (crea su perfil).
+ * Devuelve la clave de su perfil, o null si el nombre está vacío o es el tuyo.
+ */
+export async function addFriend(username: string): Promise<string | null> {
+  const id = profileId(username);
+  if (id === '') return null;
+  return db.transaction('rw', db.settings, db.profiles, async () => {
+    const playerName = (await db.settings.get('settings'))?.playerName ?? DEFAULT_PLAYER_NAME;
+    if (id === profileId(playerName)) return null;
+    await ensureProfiles([username]);
+    await db.profiles.update(id, { isFriend: true });
+    return id;
+  });
+}
+
 /** Guarda una partida (nueva o editada) y crea el perfil del rival si es nuevo. */
 export async function saveGame(game: Game): Promise<void> {
   await db.transaction('rw', db.games, db.profiles, async () => {

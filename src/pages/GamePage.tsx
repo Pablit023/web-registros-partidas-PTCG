@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router';
 import {
   Empty,
   formatDate,
+  FriendStar,
   fromLocalInput,
   PageHeader,
   profilePath,
@@ -15,7 +16,8 @@ import { db, saveGame } from '../data/db';
 import { CardImage } from '../components/CardImage';
 import { PrizePicker } from '../components/PrizePicker';
 import { imageOf, useCardImages } from '../data/cardImages';
-import { useArchetypes, useDecks, useGame, usePlayerName } from '../data/hooks';
+import { useArchetypes, useDecks, useFriendIds, useGame, usePlayerName } from '../data/hooks';
+import { profileId } from '../domain/profiles';
 import { logNameOf } from '../domain/cardNames';
 import { detectArchetype, scoreArchetypes } from '../domain/detection';
 import { parseGameLog, type ParsedLog } from '../domain/logParser';
@@ -46,6 +48,7 @@ export function GamePage() {
 }
 
 function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] }) {
+  const friendIds = useFriendIds();
   const t = useT();
   const navigate = useNavigate();
   const playerName = usePlayerName();
@@ -232,9 +235,12 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
               onChange={(e) => update({ opponentName: e.target.value })}
             />
             {game.opponentName.trim() && (
-              <Link to={profilePath(game.opponentName)} className="field-link">
-                {t.profiles.viewProfileOf(game.opponentName.trim())}
-              </Link>
+              <span className="field-link">
+                <Link to={profilePath(game.opponentName)}>
+                  {t.profiles.viewProfileOf(game.opponentName.trim())}
+                </Link>
+                {friendIds.has(profileId(game.opponentName)) && <FriendStar />}
+              </span>
             )}
           </label>
           <label className="field">

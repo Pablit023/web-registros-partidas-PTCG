@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 import { DeckIcons } from '../components/DeckIcons';
 import { GamesTable } from '../components/GamesTable';
-import { Empty, formatDay, PageHeader, STREAK_ICONS, Tile } from '../components/ui';
+import { Empty, formatDay, FriendStar, PageHeader, STREAK_ICONS, Tile } from '../components/ui';
+import { setFriend } from '../data/db';
 import { useArchetypes, useDecks, useGames, usePlayerName, useProfile } from '../data/hooks';
 import { guessDeckIcons } from '../domain/pokemonIcons';
-import { profileId, profileSummary } from '../domain/profiles';
+import { isFriendProfile, profileId, profileSummary } from '../domain/profiles';
 import { formatPercent } from '../domain/stats';
 import { useT } from '../i18n';
 
@@ -42,6 +43,7 @@ export function ProfilePage() {
   }
 
   const { record, streaks, lastDeck } = summary;
+  const friend = isFriendProfile(profile, isMe);
   const { current, longestWin } = streaks;
 
   let lastDeckIcons: string[] = [];
@@ -61,6 +63,12 @@ export function ProfilePage() {
     <>
       <PageHeader title={profile.username}>
         {isMe && <span className="badge badge-current">{t.profiles.you}</span>}
+        {friend && <FriendStar />}
+        {!isMe && (
+          <button aria-pressed={friend} onClick={() => void setFriend(profile.id, !friend)}>
+            {friend ? t.profiles.removeFriend : t.profiles.addToFriends}
+          </button>
+        )}
         <Link to="/perfiles" className="button">
           {t.profiles.backToList}
         </Link>
