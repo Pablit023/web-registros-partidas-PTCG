@@ -1,9 +1,18 @@
-import { useMemo } from 'react';
-import { Link } from 'react-router';
+import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { DeckIcons } from '../components/DeckIcons';
-import { Empty, formatDay, PageHeader, profilePath } from '../components/ui';
+import { Empty, formatDay, FriendStar, PageHeader, profilePath } from '../components/ui';
+import { addFriend } from '../data/db';
 import { useArchetypes, useGames, usePlayerName, useProfiles } from '../data/hooks';
-import { isListed, profileId, profileSummary } from '../domain/profiles';
+import {
+  isFriendProfile,
+  isProfileFilter,
+  profileId,
+  profileSummary,
+  visibleProfiles,
+  type ProfileFilter,
+} from '../domain/profiles';
 import { formatPercent } from '../domain/stats';
 import { useT } from '../i18n';
 
@@ -15,6 +24,19 @@ export function ProfilesPage() {
   const archetypes = useArchetypes();
   const playerName = usePlayerName();
   const myId = profileId(playerName);
+  const [params, setParams] = useSearchParams();
+  const filterParam = params.get('filtro');
+  const filter: ProfileFilter = isProfileFilter(filterParam) ? filterParam : 'all';
+  const setFilter = (next: ProfileFilter) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        if (next === 'all') updated.delete('filtro');
+        else updated.set('filtro', next);
+        return updated;
+      },
+      { replace: true },
+    );
 
   // Solo salen las personas contra las que has jugado más de una vez; su ficha sigue existiendo.
   const all = useMemo(() => {
@@ -31,8 +53,8 @@ export function ProfilesPage() {
           a.profile.username.localeCompare(b.profile.username),
       );
   }, [profiles, games, myId]);
-  const rows = all.filter(({ summary, isMe }) => isListed(summary, isMe));
-  const hidden = all.length - rows.length;
+  const rows = visibleProfiles(all, filter);
+  const hidden = filter === 'all' ? all.length - rows.length : 0;
 
   if (!profiles || !games || !archetypes) return null;
   const archetypeById = new Map(archetypes.map((a) => [a.id, a]));
@@ -41,8 +63,25 @@ export function ProfilesPage() {
     <>
       <PageHeader title={t.profiles.title} />
       <p className="muted">{t.profiles.intro}</p>
+      <div className="profiles-toolbar">
+        <div className="segmented" role="radiogroup" aria-label={t.profiles.filterLabel}>
+          {(['all', 'friends'] as const).map((value) => (
+            <button
+              key={value}
+              role="radio"
+              aria-checked={filter === value}
+              type="button"
+              className={filter === value ? 'sel-accent' : undefined}
+              onClick={() => setFilter(value)}
+            >
+              {value === 'all' ? t.profiles.filterAll : t.profiles.filterFriends}
+            </button>
+          ))}
+        </div>
+        <AddFriend />
+      </div>
       {rows.length === 0 ? (
-        <Empty>{t.profiles.empty}</Empty>
+        <Empty>{filter === 'friends' ? t.profiles.noFriends : t.profiles.empty}</Empty>
       ) : (
         <section className="card">
           <div className="table-scroll">
@@ -69,6 +108,7 @@ export function ProfilesPage() {
                           {profile.username}
                         </Link>
                         {isMe && <span className="badge badge-current">{t.profiles.you}</span>}
+                        {isFriendProfile(profile, isMe) && <FriendStar />}
                       </td>
                       <td className="num">{summary.games.length}</td>
                       <td className="num">
@@ -97,5 +137,46 @@ export function ProfilesPage() {
       )}
       {hidden > 0 && <p className="muted">{t.profiles.hidden(hidden)}</p>}
     </>
+  );
+}
+
+/** Añade un amigo escribiendo su nombre de TCG Live, aunque aún no hayas jugado contra él. */
+function AddFriend() {
+  const t = useT();
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  const [error, setError] = useState(false);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const id = await addFriend(name);
+    if (id === null) {
+      setError(true);
+      return;
+    }
+    navigate(`/perfiles/${encodeURIComponent(id)}`);
+  }
+
+  return (
+    <form className="add-friend" onSubmit={(e) => void submit(e)}>
+      <input
+        value={name}
+        onChange={(e) => {
+          setName(e.target.value);
+          setError(false);
+        }}
+        placeholder={t.profiles.addFriendPlaceholder}
+        aria-label={t.profiles.addFriendLabel}
+        aria-invalid={error}
+      />
+      <button type="submit" disabled={name.trim() === ''}>
+        {t.profiles.addFriend}
+      </button>
+      {error && (
+        <span className="warning" role="alert">
+          {t.profiles.addFriendError}
+        </span>
+      )}
+    </form>
   );
 }

@@ -376,7 +376,8 @@ export const es = {
   },
   profiles: {
     title: 'Perfiles',
-    intro: 'Tu ficha y una por cada persona contra la que has jugado más de una vez.',
+    intro:
+      'Tu ficha, la de tus amigos y una por cada persona contra la que has jugado más de una vez.',
     hidden: (n: number) =>
       n === 1
         ? 'No sale 1 persona contra la que solo has jugado una vez.'
@@ -402,6 +403,18 @@ export const es = {
     gamesTitle: 'Partidas',
     noGames: 'Todavía no hay partidas con este perfil.',
     viewProfileOf: (name: string) => `Ver el perfil de ${name}`,
+    friend: 'Amigo',
+    filterLabel: 'Qué perfiles mostrar',
+    filterAll: 'Todos',
+    filterFriends: 'Amigos',
+    noFriends:
+      'Todavía no tienes amigos. Ábrelos desde su perfil y pulsa «Añadir a amigos», o escribe su nombre aquí arriba.',
+    addFriend: 'Añadir amigo',
+    addFriendLabel: 'Nombre de TCG Live del amigo',
+    addFriendPlaceholder: 'Nombre de TCG Live',
+    addFriendError: 'Escribe el nombre de otra persona (no el tuyo).',
+    addToFriends: 'Añadir a amigos',
+    removeFriend: 'Quitar de amigos',
   },
   settings: {
     title: 'Ajustes',

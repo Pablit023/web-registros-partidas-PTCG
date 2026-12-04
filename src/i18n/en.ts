@@ -368,7 +368,7 @@ export const en: Messages = {
   },
   profiles: {
     title: 'Profiles',
-    intro: "Your page and one for every person you've played more than once.",
+    intro: "Your page, your friends' pages and one for every person you've played more than once.",
     hidden: (n: number) =>
       n === 1
         ? "1 person you've only played once isn't shown."
@@ -394,6 +394,18 @@ export const en: Messages = {
     gamesTitle: 'Games',
     noGames: 'No games with this profile yet.',
     viewProfileOf: (name: string) => `See ${name}'s profile`,
+    friend: 'Friend',
+    filterLabel: 'Which profiles to show',
+    filterAll: 'All',
+    filterFriends: 'Friends',
+    noFriends:
+      'You have no friends yet. Open their profile and press “Add to friends”, or type their name above.',
+    addFriend: 'Add friend',
+    addFriendLabel: "Friend's TCG Live name",
+    addFriendPlaceholder: 'TCG Live name',
+    addFriendError: "Type someone else's name (not yours).",
+    addToFriends: 'Add to friends',
+    removeFriend: 'Remove from friends',
   },
   settings: {
     title: 'Settings',

@@ -3,6 +3,7 @@ import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Game } from '../domain/types';
 import {
+  addFriend,
   db,
   exportBackup,
   importBackup,
@@ -10,6 +11,7 @@ import {
   saveGame,
   savePlayerName,
   saveSettings,
+  setFriend,
 } from './db';
 
 function game(overrides: Partial<Game>): Game {
@@ -96,6 +98,41 @@ describe('perfiles', () => {
     await saveGame(game({ opponentName: 'Pablolo23' }));
     await savePlayerName('Pablo99');
     expect(await profileIds()).toEqual(['pablo99', 'pablolo23']);
+  });
+});
+
+describe('amigos', () => {
+  beforeEach(async () => {
+    await db.delete();
+    await db.open();
+  });
+
+  it('marca y desmarca un perfil como amigo', async () => {
+    await saveGame(game({ opponentName: 'Misty' }));
+    await setFriend('misty', true);
+    expect((await db.profiles.get('misty'))?.isFriend).toBe(true);
+    await setFriend('misty', false);
+    expect((await db.profiles.get('misty'))?.isFriend).toBe(false);
+  });
+
+  it('no deja marcar tu propio perfil', async () => {
+    await setFriend('pablolo23', true);
+    expect((await db.profiles.get('pablolo23'))?.isFriend).toBeUndefined();
+    expect(await addFriend(' PABLOLO23 ')).toBeNull();
+    expect(await addFriend('   ')).toBeNull();
+  });
+
+  it('añade un amigo por su nombre aunque no hayas jugado contra él', async () => {
+    expect(await addFriend('  Brock ')).toBe('brock');
+    expect(await db.profiles.get('brock')).toMatchObject({ username: 'Brock', isFriend: true });
+    await saveGame(game({ opponentName: 'brock' }));
+    expect((await db.profiles.get('brock'))?.isFriend).toBe(true);
+  });
+
+  it('cambiar tu nombre no quita tus amigos', async () => {
+    await addFriend('Misty');
+    await savePlayerName('Pablo99');
+    expect((await db.profiles.get('misty'))?.isFriend).toBe(true);
   });
 });
 

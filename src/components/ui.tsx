@@ -74,13 +74,37 @@ export function profilePath(username: string): string {
   return `/perfiles/${encodeURIComponent(profileId(username))}`;
 }
 
-/** El nombre de una persona, enlazado a su perfil. Sin nombre, una raya. */
-export function ProfileLink({ username }: { username: string }) {
+/** Estrella junto al nombre de un amigo. */
+export function FriendStar() {
+  const t = useT();
+  return (
+    <span className="friend-star" title={t.profiles.friend}>
+      <span aria-hidden="true">★</span>
+      <span className="sr-only">{t.profiles.friend}</span>
+    </span>
+  );
+}
+
+/** El nombre de una persona, enlazado a su perfil, con una estrella si es amigo. Sin nombre, una raya. */
+export function ProfileLink({
+  username,
+  isFriend = false,
+}: {
+  username: string;
+  isFriend?: boolean;
+}) {
   if (!username.trim()) return <>—</>;
   return (
-    <Link to={profilePath(username)} className="profile-link" onClick={(e) => e.stopPropagation()}>
-      {username}
-    </Link>
+    <>
+      <Link
+        to={profilePath(username)}
+        className="profile-link"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {username}
+      </Link>
+      {isFriend && <FriendStar />}
+    </>
   );
 }
 

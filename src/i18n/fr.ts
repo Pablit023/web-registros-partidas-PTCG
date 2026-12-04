@@ -377,7 +377,8 @@ export const fr: Messages = {
   },
   profiles: {
     title: 'Profils',
-    intro: 'Votre fiche et une pour chaque personne contre qui vous avez joué plus d’une fois.',
+    intro:
+      'Votre fiche, celles de vos amis et une pour chaque personne contre qui vous avez joué plus d’une fois.',
     hidden: (n: number) =>
       n === 1
         ? '1 personne affrontée une seule fois n’apparaît pas.'
@@ -404,6 +405,18 @@ export const fr: Messages = {
     gamesTitle: 'Parties',
     noGames: 'Pas encore de parties avec ce profil.',
     viewProfileOf: (name: string) => `Voir le profil de ${name}`,
+    friend: 'Ami',
+    filterLabel: 'Quels profils afficher',
+    filterAll: 'Tous',
+    filterFriends: 'Amis',
+    noFriends:
+      'Vous n’avez pas encore d’amis. Ouvrez leur profil et appuyez sur « Ajouter aux amis », ou saisissez leur nom ci-dessus.',
+    addFriend: 'Ajouter un ami',
+    addFriendLabel: 'Nom TCG Live de l’ami',
+    addFriendPlaceholder: 'Nom TCG Live',
+    addFriendError: 'Saisissez le nom d’une autre personne (pas le vôtre).',
+    addToFriends: 'Ajouter aux amis',
+    removeFriend: 'Retirer des amis',
   },
   settings: {
     title: 'Réglages',

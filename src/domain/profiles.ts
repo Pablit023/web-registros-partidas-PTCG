@@ -84,6 +84,29 @@ export function profileSummary(allGames: Game[], id: string, isMe: boolean): Pro
 /** En la lista de perfiles salen las personas con al menos estas partidas (tú, siempre). */
 export const MIN_GAMES_TO_LIST = 2;
 
-export function isListed(summary: ProfileSummary, isMe: boolean): boolean {
-  return isMe || summary.games.length >= MIN_GAMES_TO_LIST;
+/** Si un perfil sale en la lista: tú y tus amigos siempre; los demás, con MIN_GAMES_TO_LIST partidas. */
+export function isListed(summary: ProfileSummary, isMe: boolean, isFriend = false): boolean {
+  return isMe || isFriend || summary.games.length >= MIN_GAMES_TO_LIST;
+}
+
+/** Qué perfiles enseñar en la lista: todos los que salen, o solo los amigos. */
+export type ProfileFilter = 'all' | 'friends';
+
+export function isProfileFilter(value: unknown): value is ProfileFilter {
+  return value === 'all' || value === 'friends';
+}
+
+/** Si un perfil cuenta como amigo: el tuyo no, aunque esté marcado. */
+export function isFriendProfile(profile: Profile, isMe: boolean): boolean {
+  return !isMe && Boolean(profile.isFriend);
+}
+
+/** Los perfiles de la lista según el filtro. Con «amigos» salen aunque solo hayas jugado una vez. */
+export function visibleProfiles<
+  T extends { profile: Profile; isMe: boolean; summary: ProfileSummary },
+>(rows: T[], filter: ProfileFilter): T[] {
+  return rows.filter(({ profile, isMe, summary }) => {
+    const friend = isFriendProfile(profile, isMe);
+    return filter === 'friends' ? friend : isListed(summary, isMe, friend);
+  });
 }

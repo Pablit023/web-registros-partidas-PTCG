@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router';
-import { useArchetypes, useDecks, useTournaments } from '../data/hooks';
+import { useArchetypes, useDecks, useFriendIds, useTournaments } from '../data/hooks';
+import { profileId } from '../domain/profiles';
 import { guessDeckIcons } from '../domain/pokemonIcons';
 import { PRIZE_COUNT } from '../domain/prizes';
 import type { Game } from '../domain/types';
@@ -26,6 +27,7 @@ export function GamesTable({
   const archetypes = useArchetypes();
   const decks = useDecks();
   const tournaments = useTournaments();
+  const friendIds = useFriendIds();
   const tournamentNames = useMemo(
     () => new Map(tournaments?.map((t) => [t.id, t.name])),
     [tournaments],
@@ -87,7 +89,10 @@ export function GamesTable({
                 />
               </td>
               <td>
-                <ProfileLink username={game.opponentName} />
+                <ProfileLink
+                  username={game.opponentName}
+                  isFriend={friendIds.has(profileId(game.opponentName))}
+                />
               </td>
               <td>
                 {game.wentFirst === null
