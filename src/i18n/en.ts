@@ -284,6 +284,29 @@ export const en: Messages = {
     matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
       `${deck} vs ${rival}: ${percent} wins (${record}), ${games}`,
   },
+  winRateChart: {
+    title: 'Win rate over time',
+    hint: (n: number) =>
+      `The solid line is the cumulative win rate of every game up to that point; the dashed one covers the last ${n}, so it reacts faster to changes.`,
+    show: 'Which deck to show in the chart',
+    general: 'Overall (all my decks)',
+    cumulative: 'Cumulative',
+    rolling: (n: number) => `Last ${n}`,
+    game: 'Game',
+    lowSample: (games: number, min: number) =>
+      `At least ${min} finished games are needed to draw the chart (${games} so far).`,
+    summary: (games: string, cumulative: string, rolling: string, n: number) =>
+      `Win rate over ${games}: ${cumulative} cumulative and ${rolling} over the last ${n}.`,
+    point: (
+      index: number,
+      date: string,
+      result: string,
+      cumulative: string,
+      rolling: string,
+      n: number,
+    ) => `Game ${index} · ${date} · ${result} · cumulative ${cumulative} · last ${n}: ${rolling}`,
+    hintTap: 'Hover over or tap the chart to see each game.',
+  },
   tournament: {
     title: 'Tournament',
     notFound: "This tournament doesn't exist.",

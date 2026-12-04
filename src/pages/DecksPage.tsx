@@ -1,13 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { DeckIcons } from '../components/DeckIcons';
+import { ScopeSelect } from '../components/ScopeSelect';
+import { WinRateChart } from '../components/WinRateChart';
 import { Empty, PageHeader } from '../components/ui';
 import { cardImageKeys, saveCardImages } from '../data/cardImages';
 import { translateDeckCards, type TranslationResult } from '../data/cardTranslation';
 import { db, newId, setCurrentDeck } from '../data/db';
-import { useArchetypes, useDecks } from '../data/hooks';
+import { useArchetypes, useDecks, useGames } from '../data/hooks';
 import { cardKey, logNameOf } from '../domain/cardNames';
 import { parseDeckList } from '../domain/deckParser';
+import { WIN_RATE_WINDOW } from '../domain/stats';
+import { type GameScope, gamesInScope } from '../domain/tournaments';
 import { guessDeckIcons, parseIcons } from '../domain/pokemonIcons';
 import type { Deck, DeckCard } from '../domain/types';
 import { getMessages, useT } from '../i18n';
@@ -71,7 +75,12 @@ export function DecksPage() {
                   {t.common.delete}
                 </button>
               </div>
-              {openId === deck.id && <DeckCards deck={deck} />}
+              {openId === deck.id && (
+                <>
+                  <DeckWinRate deck={deck} />
+                  <DeckCards deck={deck} />
+                </>
+              )}
               {editingId === deck.id && (
                 <DeckEditor deck={deck} onClose={() => setEditingId(null)} />
               )}
@@ -163,6 +172,24 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
       </div>
       {lastImport && <TranslationSummary result={lastImport} />}
     </section>
+  );
+}
+
+/** La gráfica del % de victorias de un mazo, con su propio selector de partidas. */
+function DeckWinRate({ deck }: { deck: Deck }) {
+  const t = useT();
+  const games = useGames();
+  const [scope, setScope] = useState<GameScope>('all');
+  if (games === undefined) return null;
+  return (
+    <div className="deck-win-rate">
+      <div className="card-title-row">
+        <h3>{t.winRateChart.title}</h3>
+        <ScopeSelect value={scope} onChange={setScope} />
+      </div>
+      <p className="muted">{t.winRateChart.hint(WIN_RATE_WINDOW)}</p>
+      <WinRateChart games={gamesInScope(games, scope)} deckKey={deck.id} />
+    </div>
   );
 }
 
