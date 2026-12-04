@@ -1130,6 +1130,21 @@ details.collapsible[open] > summary {
   flex: 1 1 12rem;
 }
 
+/* Resumen del torneo (TournamentPage). */
+.tournament-record strong {
+  font-size: 1.6rem;
+  color: var(--accent-ink);
+  margin-right: 0.25rem;
+}
+.round-result {
+  white-space: nowrap;
+}
+.share-summary {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
 /* Gráfica del % de victorias en el tiempo (WinRateChart). */
 .card-title-row {
   display: flex;

@@ -24,6 +24,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 - Puedes añadir un amigo escribiendo su nombre de TCG Live aunque aún no hayas jugado contra él.
 - Una estrella ★ junto al nombre de tus amigos en la lista de perfiles, el _Historial_ y la ficha de la partida.
 
+## [0.0.20] - 2026-12-04
+
+### Added
+
+- Resumen en la página de cada torneo: el récord por rondas (en un Bo3, un 2-1 cuenta como una ronda ganada) junto al de partidas, tu mazo y una fila por ronda con el rival (enlazado a su perfil), su mazo y el resultado de la ronda.
+- Botón _Compartir resumen_ que crea una imagen PNG con el nombre del torneo, la fecha, el puesto, el récord y las rondas, con los colores del tema elegido. Si el navegador puede compartir archivos se abre el menú de compartir; si no, se descarga. Puedes ocultar los nombres de los rivales en la imagen. La imagen lleva los iconos de los Pokémon de tu mazo y de cada mazo rival; si no se pueden cargar (por ejemplo, sin conexión), pone el nombre del mazo.
+- Campo _Puesto final_ al editar un torneo, que se ve en su página y en la imagen.
+
+### Fixed
+
+- La tabla de partidas de un torneo ya no ensancha la página en el móvil: se desplaza de lado dentro de su tarjeta.
+
 ## [0.0.19] - 2026-12-04
 
 ### Added
