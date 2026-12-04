@@ -75,6 +75,8 @@ export interface Tournament {
   /** Cuándo se terminó, o null mientras sigue en curso. */
   finishedAt: string | null;
   notes: string;
+  /** Puesto final en el torneo, si se apunta (1 = ganador). Los torneos antiguos no lo tienen. */
+  placement?: number | null;
 }
 
 /**
