@@ -297,6 +297,30 @@ export const fr: Messages = {
     matchupCell: (deck: string, rival: string, percent: string, record: string, games: string) =>
       `${deck} contre ${rival} : ${percent} de victoires (${record}), ${games}`,
   },
+  winRateChart: {
+    title: '% de victoires dans le temps',
+    hint: (n: number) =>
+      `La ligne continue est le % cumulé de toutes les parties jusque-là ; la ligne pointillée porte sur les ${n} dernières et réagit plus vite aux changements.`,
+    show: 'Quel deck afficher dans le graphique',
+    general: 'Global (tous mes decks)',
+    cumulative: 'Cumulé',
+    rolling: (n: number) => `${n} dernières`,
+    game: 'Partie',
+    lowSample: (games: number, min: number) =>
+      `Il faut au moins ${min} parties terminées pour tracer le graphique (${games} pour l’instant).`,
+    summary: (games: string, cumulative: string, rolling: string, n: number) =>
+      `% de victoires sur ${games} : ${cumulative} cumulé et ${rolling} sur les ${n} dernières.`,
+    point: (
+      index: number,
+      date: string,
+      result: string,
+      cumulative: string,
+      rolling: string,
+      n: number,
+    ) =>
+      `Partie ${index} · ${date} · ${result} · cumulé ${cumulative} · ${n} dernières : ${rolling}`,
+    hintTap: 'Survolez ou touchez le graphique pour voir chaque partie.',
+  },
   tournament: {
     title: 'Tournoi',
     notFound: "Ce tournoi n'existe pas.",

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { ScopeSelect } from '../components/ScopeSelect';
+import { WinRateChart } from '../components/WinRateChart';
 import { Empty, formatDay, PageHeader, STREAK_ICONS, Tile, WinRateBar } from '../components/ui';
 import { useArchetypes, useGames } from '../data/hooks';
 import type { Archetype, Game } from '../domain/types';
@@ -21,6 +22,7 @@ import {
   overall,
   streaks,
   type TurnOrderSplit,
+  WIN_RATE_WINDOW,
   type WinRate,
 } from '../domain/stats';
 import { type GameScope, gamesInScope, scopeToValue } from '../domain/tournaments';
@@ -103,6 +105,7 @@ export function StatsPage() {
           />
         )}
       </div>
+      <WinRateSection games={games} />
       <MatchupTable games={games} archetypes={archetypes} scope={scope} />
       <RateTable
         title={t.stats.byArchetype}
@@ -136,6 +139,38 @@ export function StatsPage() {
         labelOf={(row) => (row.key === '' ? t.common.unknown : row.label)}
       />
     </>
+  );
+}
+
+/** La gráfica del % de victorias en el tiempo, general o de uno de mis mazos. */
+function WinRateSection({ games }: { games: Game[] }) {
+  const t = useT();
+  const decks = byDeck(games);
+  const [deckKey, setDeckKey] = useState<string | null>(null);
+  // Si el mazo elegido no tiene partidas en este ámbito, se vuelve a la general.
+  const chosen = deckKey !== null && decks.some((d) => d.key === deckKey) ? deckKey : null;
+  return (
+    <section className="card">
+      <div className="card-title-row">
+        <h2>{t.winRateChart.title}</h2>
+        {decks.length > 1 && (
+          <select
+            value={chosen ?? ''}
+            onChange={(e) => setDeckKey(e.target.value === '' ? null : e.target.value)}
+            aria-label={t.winRateChart.show}
+          >
+            <option value="">{t.winRateChart.general}</option>
+            {decks.map((deck) => (
+              <option key={deck.key} value={deck.key}>
+                {deck.key === '' ? t.stats.noDeck : deck.label}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      <p className="muted">{t.winRateChart.hint(WIN_RATE_WINDOW)}</p>
+      <WinRateChart games={games} deckKey={chosen ?? undefined} />
+    </section>
   );
 }
 

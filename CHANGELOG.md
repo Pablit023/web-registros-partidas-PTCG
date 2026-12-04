@@ -7,6 +7,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.19] - 2026-12-04
+
+### Added
+
+- Gráfica del % de victorias en el tiempo en _Estadísticas_: una línea con el % acumulado partida a partida y otra, discontinua, con el de las últimas 10, que deja ver antes si vas a mejor o a peor. Un selector cambia entre la general y la de cada uno de tus mazos, y respeta el selector de partidas (normales, torneos, todas o un torneo).
+- Al pasar el ratón, tocar la gráfica o moverse con las flechas del teclado se ve cada partida: su fecha, el resultado y los dos porcentajes en ese momento. Los puntos van en verde, rojo o gris según ganaste, perdiste o empataste.
+- Cada mazo de _Mis mazos_ enseña su propia gráfica al abrirlo, con su selector de partidas.
+- Con menos de 3 partidas terminadas sale un aviso en lugar de una línea engañosa. Para lectores de pantalla, la gráfica lleva un resumen y una tabla con todos los puntos.
+
 ## [0.0.18] - 2026-12-02
 
 ### Added

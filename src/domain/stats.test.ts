@@ -12,6 +12,7 @@ import {
   overall,
   streaks,
   UNKNOWN_ARCHETYPE,
+  winRateOverTime,
 } from './stats';
 import type { Game } from './types';
 
@@ -280,5 +281,67 @@ describe('streaks', () => {
       game({ playedAt: day(5), result: 'win' }),
     ];
     expect(streaks(games).longestWin).toEqual({ length: 2, from: day(4), to: day(5) });
+  });
+});
+
+describe('winRateOverTime', () => {
+  const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}T20:00:00.000Z`;
+
+  it('da el % acumulado partida a partida, por orden de fecha', () => {
+    // Llegan desordenadas: lo que cuenta es la fecha.
+    const points = winRateOverTime([
+      game({ playedAt: day(3), result: 'win' }),
+      game({ playedAt: day(1), result: 'win' }),
+      game({ playedAt: day(2), result: 'loss' }),
+      game({ playedAt: day(4), result: 'tie' }),
+    ]);
+    expect(points.map((p) => p.index)).toEqual([1, 2, 3, 4]);
+    expect(points.map((p) => p.playedAt)).toEqual([day(1), day(2), day(3), day(4)]);
+    expect(points.map((p) => p.result)).toEqual(['win', 'loss', 'win', 'tie']);
+    expect(points.map((p) => p.cumulative)).toEqual([1, 0.5, 2 / 3, 0.5]);
+  });
+
+  it('calcula la ventana móvil con las últimas partidas', () => {
+    const results = ['win', 'win', 'loss', 'loss', 'loss'] as const;
+    const points = winRateOverTime(
+      results.map((result, i) => game({ playedAt: day(i + 1), result })),
+      { window: 3 },
+    );
+    expect(points.map((p) => p.rollingGames)).toEqual([1, 2, 3, 3, 3]);
+    expect(points.map((p) => p.rolling)).toEqual([1, 1, 2 / 3, 1 / 3, 0]);
+    expect(points.at(-1)?.cumulative).toBe(0.4);
+  });
+
+  it('usa una ventana de 10 partidas si no se dice otra', () => {
+    const points = winRateOverTime(
+      Array.from({ length: 12 }, (_, i) =>
+        game({ playedAt: day(i + 1), result: i < 2 ? 'loss' : 'win' }),
+      ),
+    );
+    expect(points.at(-1)?.rollingGames).toBe(10);
+    expect(points.at(-1)?.rolling).toBe(1);
+    expect(points.at(-1)?.cumulative).toBe(10 / 12);
+  });
+
+  it('filtra por mi mazo', () => {
+    const games = [
+      game({ playedAt: day(1), deckId: 'd1', result: 'win' }),
+      game({ playedAt: day(2), deckId: 'd2', deckName: 'Gardevoir', result: 'loss' }),
+      game({ playedAt: day(3), deckId: 'd1', result: 'loss' }),
+      game({ playedAt: day(4), deckId: null, deckName: 'Sin guardar', result: 'win' }),
+    ];
+    expect(winRateOverTime(games, { deckKey: 'd1' }).map((p) => p.cumulative)).toEqual([1, 0.5]);
+    expect(winRateOverTime(games, { deckKey: 'd2' }).map((p) => p.cumulative)).toEqual([0]);
+    expect(winRateOverTime(games, { deckKey: 'Sin guardar' })).toHaveLength(1);
+    expect(winRateOverTime(games)).toHaveLength(4);
+  });
+
+  it('no cuenta las partidas en curso', () => {
+    const points = winRateOverTime([
+      game({ playedAt: day(1), result: 'win' }),
+      game({ playedAt: day(2), status: 'in_progress', result: null }),
+    ]);
+    expect(points).toHaveLength(1);
+    expect(winRateOverTime([])).toEqual([]);
   });
 });
