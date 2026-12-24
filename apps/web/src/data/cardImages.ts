@@ -42,6 +42,12 @@ function basicEnergyImage(type: string): string | undefined {
   return number && `https://assets.tcgdex.net/es/swsh/swsh12.5/${number}/low.webp`;
 }
 
+/** El id en el catálogo de la foto de una Energía básica, o null si la carta no lo es. */
+export function basicEnergyCardId(card: CardRef): string | null {
+  const lookup = imageLookup(card);
+  return lookup?.set === BASIC_ENERGY ? `swsh12.5-${BASIC_ENERGY_IMAGE[lookup.number]}` : null;
+}
+
 /** Dónde buscar la foto de una carta: código de expansión y número. Null si no se puede saber. */
 export function imageLookup(card: CardRef): { set: string; number: string } | null {
   const energy = basicEnergyLogName(card.name)?.match(/^Energía (\S+) Básica$/)?.[1];

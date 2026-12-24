@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { DeckIcons } from '../../components/DeckIcons';
 import { GamesTable } from '../../components/GamesTable';
-import { imageFileName, renderTournamentImage, shareOrDownload } from './tournamentImage';
+import { imageFileName, shareOrDownload } from '../../canvas';
+import { renderTournamentImage } from './tournamentImage';
 import {
   Empty,
   formatDate,
@@ -274,7 +275,11 @@ function SummaryCard({ tournament, games }: { tournament: Tournament; games: Gam
           hiddenName: t.tournament.hiddenName,
         },
       });
-      const done = await shareOrDownload(blob, imageFileName(tournament.name), tournament.name);
+      const done = await shareOrDownload(
+        blob,
+        imageFileName(tournament.name, 'torneo'),
+        tournament.name,
+      );
       setStatus(done === 'cancelled' ? null : done);
     } catch {
       setStatus('error');

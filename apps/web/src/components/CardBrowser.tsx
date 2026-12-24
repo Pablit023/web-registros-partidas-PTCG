@@ -33,10 +33,13 @@ const rarityIds = (language: string, rarity: string) =>
 export function CardBrowser({
   query,
   onQuery,
+  only = null,
   renderCard,
 }: {
   query: CardQuery;
   onQuery: (query: CardQuery) => void;
+  /** Buscar solo entre estas cartas (sus ids). */
+  only?: ReadonlySet<string> | null;
   renderCard: (card: CatalogCard, catalog: Catalog) => ReactNode;
 }) {
   const t = useT();
@@ -49,7 +52,15 @@ export function CardBrowser({
       </p>
     );
   }
-  return <Results catalog={catalog.data} query={query} onQuery={onQuery} renderCard={renderCard} />;
+  return (
+    <Results
+      catalog={catalog.data}
+      query={query}
+      onQuery={onQuery}
+      only={only}
+      renderCard={renderCard}
+    />
+  );
 }
 
 export function TcgdexFailed({ onRetry }: { onRetry: () => void }) {
@@ -66,11 +77,13 @@ function Results({
   catalog,
   query,
   onQuery,
+  only,
   renderCard,
 }: {
   catalog: Catalog;
   query: CardQuery;
   onQuery: (query: CardQuery) => void;
+  only: ReadonlySet<string> | null;
   renderCard: (card: CatalogCard, catalog: Catalog) => ReactNode;
 }) {
   const t = useT();
@@ -84,9 +97,9 @@ function Results({
 
   const found = useMemo(() => {
     if (ofKind.data === undefined || ofRarity.data === undefined) return [];
-    const only = [ofKind.data, ofRarity.data].filter((ids) => ids !== null);
-    return catalog.search({ text, setId: query.setId, only });
-  }, [catalog, text, query.setId, ofKind.data, ofRarity.data]);
+    const all = [only, ofKind.data, ofRarity.data].filter((ids) => ids !== null);
+    return catalog.search({ text, setId: query.setId, only: all });
+  }, [catalog, text, query.setId, only, ofKind.data, ofRarity.data]);
 
   const pages = Math.max(1, Math.ceil(found.length / PAGE_SIZE));
   const page = Math.min(Math.max(1, query.page), pages);

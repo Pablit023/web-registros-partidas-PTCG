@@ -15,6 +15,7 @@ import { SignUpPage } from './modules/account/SignUpPage';
 import { CardPage } from './modules/cards/CardPage';
 import { CollectionPage } from './modules/cards/CollectionPage';
 import { WantsPage } from './modules/cards/WantsPage';
+import { ImagesPage } from './modules/create/ImagesPage';
 import { SearchPage } from './modules/cards/SearchPage';
 import { HomePage } from './modules/home/HomePage';
 import { DecksPage } from './modules/decks/DecksPage';
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
           { path: '/cartas/:id', element: <CardPage /> },
           { path: '/coleccion', element: <CollectionPage /> },
           { path: '/wants', element: <WantsPage /> },
+          { path: '/imagenes', element: <ImagesPage /> },
           { path: '/perfil', element: <PublicProfilePage /> },
           { path: '/amigos', element: <FriendsPage /> },
           { path: '/perfiles', element: <ProfilesPage /> },

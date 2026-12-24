@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { DeckIcons } from '../../components/DeckIcons';
 import { ScopeSelect } from '../../components/ScopeSelect';
 import { WinRateChart } from '../../components/WinRateChart';
@@ -82,6 +83,11 @@ export function DecksPage() {
                   <DeckWinRate deck={deck} />
                   <DeckCards deck={deck} />
                   <DeckNeeds deck={deck} />
+                  <p>
+                    <Link className="button" to={`/imagenes?mazo=${deck.id}`}>
+                      {t.create.image}
+                    </Link>
+                  </p>
                 </>
               )}
               {editingId === deck.id && (

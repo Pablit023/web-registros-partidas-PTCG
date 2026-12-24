@@ -1,5 +1,5 @@
 // Las secciones de la app. De aquí salen el menú de inicio y la barra: una sección nueva se añade
-// una sola vez. Las que aún no tienen pantallas salen en el inicio como «Próximamente».
+// una sola vez.
 
 import type { Messages } from './i18n';
 
@@ -15,7 +15,8 @@ export interface SectionLink {
 
 export interface Section {
   id: SectionId;
-  links: SectionLink[];
+  /** El primero es al que lleva su tarjeta del inicio. */
+  links: [SectionLink, ...SectionLink[]];
 }
 
 export const SECTIONS: Section[] = [
@@ -38,7 +39,7 @@ export const SECTIONS: Section[] = [
       { to: '/wants', label: 'wants' },
     ],
   },
-  { id: 'create', links: [] },
+  { id: 'create', links: [{ to: '/imagenes', label: 'images' }] },
   {
     id: 'people',
     links: [

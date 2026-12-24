@@ -37,32 +37,24 @@ function SectionCard({ section }: { section: Section }) {
   const [main] = section.links;
   const name = t.nav.groups[section.id];
   return (
-    <article className={`hub-card hub-${section.id}${main ? '' : ' soon'}`}>
+    <article className={`hub-card hub-${section.id}`}>
       <span className="hub-icon">
         <SectionIcon id={section.id} />
       </span>
       <h2>
-        {main ? (
-          <Link to={main.to} className="hub-main">
-            {name}
-          </Link>
-        ) : (
-          name
-        )}
+        <Link to={main.to} className="hub-main">
+          {name}
+        </Link>
       </h2>
       <p className="muted">{t.home.about[section.id]}</p>
-      {main ? (
-        section.links.length > 1 && (
-          <ul className="hub-links">
-            {section.links.map((link) => (
-              <li key={link.to}>
-                <Link to={link.to}>{t.nav[link.label]}</Link>
-              </li>
-            ))}
-          </ul>
-        )
-      ) : (
-        <span className="badge badge-pending">{t.home.soon}</span>
+      {section.links.length > 1 && (
+        <ul className="hub-links">
+          {section.links.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to}>{t.nav[link.label]}</Link>
+            </li>
+          ))}
+        </ul>
       )}
     </article>
   );

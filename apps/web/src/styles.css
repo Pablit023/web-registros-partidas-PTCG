@@ -1328,7 +1328,7 @@ details.collapsible[open] > summary {
 .hub-people {
   --section: var(--chart-people);
 }
-.hub-card:not(.soon):hover {
+.hub-card:hover {
   border-color: var(--section);
 }
 .hub-icon {
@@ -1374,12 +1374,6 @@ details.collapsible[open] > summary {
   padding: 0;
   margin: 0.35rem 0 0;
   font-size: 0.9rem;
-}
-.hub-card.soon {
-  border-style: dashed;
-}
-.hub-card.soon .badge {
-  margin-top: 0.35rem;
 }
 .home-all {
   margin: 0.75rem 0 0;
@@ -1740,4 +1734,73 @@ summary {
 }
 .market-link {
   font-size: 0.8rem;
+}
+
+/* Creación */
+.picker-results {
+  max-height: 34rem;
+  overflow-y: auto;
+  padding: 0.25rem;
+}
+.picker .segmented-field {
+  margin-bottom: 0.75rem;
+}
+.pick-tile {
+  position: relative;
+  padding: 0.25rem;
+  align-items: stretch;
+  justify-content: flex-start;
+  text-align: left;
+  background: none;
+  border-color: transparent;
+}
+.pick-count {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.pick-list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 0.4rem 1.25rem;
+}
+.pick-list li {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.pick-name .muted {
+  font-size: 0.8rem;
+}
+.pick-list .stepper {
+  gap: 0.3rem;
+}
+.image-options {
+  align-items: end;
+  gap: 1rem;
+}
+.image-options .field {
+  margin: 0;
+}
+.image-preview {
+  display: block;
+  max-width: min(100%, 44rem);
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+@media (max-width: 720px) {
+  .picker .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 }

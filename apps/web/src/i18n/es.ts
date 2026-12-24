@@ -495,7 +495,6 @@ export const es = {
   home: {
     greeting: (name: string) => `Hola, ${name}`,
     intro: 'Todo lo tuyo de Pokémon, en un sitio. ¿Por dónde empiezas?',
-    soon: 'Próximamente',
     sections: 'Secciones',
     about: {
       games: 'Registra partidas y torneos y mira tus estadísticas.',
@@ -750,6 +749,40 @@ export const es = {
     addMissing: 'Añadir las que faltan a wants',
     allWanted: 'Todas las que faltan están en tus',
     whoSees: 'Quién ve esta lista',
+  },
+  create: {
+    imagesHelp:
+      'Elige cartas y haz una imagen con ellas para guardarla o compartirla. Se hace en tu navegador, sin subir nada.',
+    choose: 'Elegir cartas',
+    from: 'De dónde',
+    sources: {
+      search: 'Buscar',
+      deck: 'Un mazo',
+      collection: 'Mi colección',
+      wants: 'Mis wants',
+    },
+    full: (max: number) => `Has llegado al máximo de ${max} cartas distintas.`,
+    add: (name: string, detail: string) => `Añadir ${name} (${detail})`,
+    addAll: 'Añadir todas',
+    addDeck: (n: number) => `Añadir el mazo (${n})`,
+    addMissing: (n: number) => `Solo las que me faltan (${n})`,
+    chosen: (cards: number, copies: number) => `Elegidas: ${cards} (${copies} copias)`,
+    clear: 'Vaciar',
+    empty: 'Aún no has elegido ninguna carta.',
+    noPhoto: 'sin foto',
+    moveUp: (name: string) => `Subir: ${name}`,
+    moveDown: (name: string) => `Bajar: ${name}`,
+    image: 'Imagen',
+    preview: 'Vista previa de la imagen',
+    title: 'Título (opcional)',
+    columns: (n: number) => `Columnas: ${n}`,
+    quantities: 'Enseñar cuántas copias',
+    save: 'Guardar o compartir',
+    drawing: 'Preparando la imagen…',
+    failed: 'No se ha podido hacer la imagen.',
+    shared: 'Imagen compartida.',
+    downloaded: 'Imagen descargada.',
+    missingPhotos: (names: string) => `Sin foto, sale su nombre: ${names}.`,
   },
 };
 

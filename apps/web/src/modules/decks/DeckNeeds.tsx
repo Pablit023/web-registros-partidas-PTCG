@@ -1,23 +1,17 @@
-import { basicEnergyLogName, logNameOf, normalizeCardNumber } from '@pokehub/domain/cardNames';
-import type { Catalog } from '@pokehub/domain/catalog';
-import { deckNeeds } from '@pokehub/domain/collection';
-import type { Deck, DeckCard } from '@pokehub/domain/types';
+import { logNameOf } from '@pokehub/domain/cardNames';
+import type { Deck } from '@pokehub/domain/types';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { loadSetIds, useCatalog } from '../../data/catalog';
+import { type DeckMatcher, missingCards, useDeckMatcher } from '../../data/deckCatalog';
 import { useOwned, useWants } from '../../data/hooks';
 import { wantCards } from '../../data/store';
-import { useAsync } from '../../data/useAsync';
 import { useT } from '../../i18n';
 
 /** Qué cartas de un mazo te faltan en papel, según tu colección. */
 export function DeckNeeds({ deck }: { deck: Deck }) {
-  const catalog = useCatalog();
-  const codes = [...new Set(deck.cards.map((card) => card.set).filter(Boolean))].sort().join(',');
-  const setIds = useAsync(loadSetIds, codes);
+  const matcher = useDeckMatcher(deck.cards);
   // Sin TCGdex no se puede emparejar el mazo con la colección, y el mazo se ve igual.
-  if (!catalog.data || !setIds.data) return null;
-  return <Needs deck={deck} catalog={catalog.data} setIds={setIds.data} />;
+  return matcher && <Needs deck={deck} matcher={matcher} />;
 }
 
 /** Apunta en los wants todas las que faltan. */
@@ -47,38 +41,10 @@ function WantMissing({
   );
 }
 
-function Needs({
-  deck,
-  catalog,
-  setIds,
-}: {
-  deck: Deck;
-  catalog: Catalog;
-  setIds: Map<string, string>;
-}) {
+function Needs({ deck, matcher }: { deck: Deck; matcher: DeckMatcher }) {
   const t = useT();
   const owned = useOwned();
-
-  const needs = useMemo(() => {
-    // La misma carta puede ser "7" en el mazo y "007" en el catálogo.
-    const idByNumber = new Map(
-      catalog.cards.map((card) => [`${card.setId}|${normalizeCardNumber(card.localId)}`, card.id]),
-    );
-    const cardIdOf = (card: DeckCard) =>
-      idByNumber.get(`${setIds.get(card.set)}|${normalizeCardNumber(card.number)}`) ?? null;
-    const ownedCards = [...owned].map(([cardId, quantity]) => {
-      const card = catalog.get(cardId);
-      return { cardId, quantity, names: card ? [card.name, card.englishName] : [] };
-    });
-    return deckNeeds(
-      deck.cards,
-      ownedCards,
-      cardIdOf,
-      (card) => basicEnergyLogName(card.name) !== null,
-    ).map((need) => ({ ...need, cardId: cardIdOf(need.card) }));
-  }, [deck, catalog, setIds, owned]);
-
-  const missing = needs.filter((need) => need.owned < need.needed);
+  const missing = useMemo(() => missingCards(deck, matcher, owned), [deck, matcher, owned]);
   const total = missing.reduce((sum, need) => sum + need.needed - need.owned, 0);
   return (
     <section className="deck-needs">

@@ -74,7 +74,7 @@ export function Layout() {
           <NavLink to="/" end className="nav-link">
             {t.nav.home}
           </NavLink>
-          {SECTIONS.filter((section) => section.links.length > 0).map((section) => (
+          {SECTIONS.map((section) => (
             <div
               key={section.id}
               className="nav-group"
