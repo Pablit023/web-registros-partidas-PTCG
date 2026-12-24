@@ -7,6 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.32] - 2026-12-24
+
+### Added
+
+- **Colección**: tus cartas en papel, con cuántas tienes de cada una y su variante, idioma y estado. Se añaden con + desde la búsqueda o desde la ficha de la carta.
+- Progreso de cada expansión y valor aproximado de la colección según Cardmarket.
+- En _Mis mazos_, las cartas de cada mazo que te faltan en papel.
+
 ## [0.0.31] - 2026-12-24
 
 ### Added
