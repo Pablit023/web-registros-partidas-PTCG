@@ -760,7 +760,7 @@ export const en: Messages = {
     addAll: 'Add all',
     addDeck: (n: number) => `Add the deck (${n})`,
     addMissing: (n: number) => `Only the ones I’m missing (${n})`,
-    chosen: (cards: number, copies: number) => `Chosen: ${cards} (${copies} copies)`,
+    chosen: (cards: number, copies: number) => `Chosen: ${cards} · Copies: ${copies}`,
     clear: 'Clear',
     empty: 'You haven’t chosen any cards yet.',
     noPhoto: 'no photo',
@@ -777,5 +777,15 @@ export const en: Messages = {
     shared: 'Image shared.',
     downloaded: 'Image downloaded.',
     missingPhotos: (names: string) => `No photo, so the name is shown: ${names}.`,
+  },
+  proxies: {
+    help: 'A4 sheets with real-size cards for testing decks with friends. Not allowed in official tournaments.',
+    sheets: (n: number) => `${n} A4 ${n === 1 ? 'sheet' : 'sheets'}`,
+    gap: 'Space between cards',
+    cutLines: 'Cut lines',
+    print: 'Print or save as PDF',
+    printHelp:
+      'In the print dialog choose A4 paper and 100% scale (not “fit to page”). Each card will measure 63 × 88 mm.',
+    loading: 'Loading the photos…',
   },
 };

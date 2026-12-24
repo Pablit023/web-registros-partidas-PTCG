@@ -16,6 +16,7 @@ import { CardPage } from './modules/cards/CardPage';
 import { CollectionPage } from './modules/cards/CollectionPage';
 import { WantsPage } from './modules/cards/WantsPage';
 import { ImagesPage } from './modules/create/ImagesPage';
+import { ProxiesPage } from './modules/create/ProxiesPage';
 import { SearchPage } from './modules/cards/SearchPage';
 import { HomePage } from './modules/home/HomePage';
 import { DecksPage } from './modules/decks/DecksPage';
@@ -73,6 +74,7 @@ const router = createBrowserRouter([
           { path: '/coleccion', element: <CollectionPage /> },
           { path: '/wants', element: <WantsPage /> },
           { path: '/imagenes', element: <ImagesPage /> },
+          { path: '/proxies', element: <ProxiesPage /> },
           { path: '/perfil', element: <PublicProfilePage /> },
           { path: '/amigos', element: <FriendsPage /> },
           { path: '/perfiles', element: <ProfilesPage /> },

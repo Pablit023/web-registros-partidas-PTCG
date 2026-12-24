@@ -766,7 +766,7 @@ export const es = {
     addAll: 'Añadir todas',
     addDeck: (n: number) => `Añadir el mazo (${n})`,
     addMissing: (n: number) => `Solo las que me faltan (${n})`,
-    chosen: (cards: number, copies: number) => `Elegidas: ${cards} (${copies} copias)`,
+    chosen: (cards: number, copies: number) => `Elegidas: ${cards} · Copias: ${copies}`,
     clear: 'Vaciar',
     empty: 'Aún no has elegido ninguna carta.',
     noPhoto: 'sin foto',
@@ -783,6 +783,16 @@ export const es = {
     shared: 'Imagen compartida.',
     downloaded: 'Imagen descargada.',
     missingPhotos: (names: string) => `Sin foto, sale su nombre: ${names}.`,
+  },
+  proxies: {
+    help: 'Hojas A4 con cartas a tamaño real para probar mazos entre amigos. No valen para torneos oficiales.',
+    sheets: (n: number) => `${n} ${n === 1 ? 'hoja' : 'hojas'} A4`,
+    gap: 'Separación entre cartas',
+    cutLines: 'Líneas de corte',
+    print: 'Imprimir o guardar como PDF',
+    printHelp:
+      'En la ventana de impresión elige papel A4 y escala 100 % (sin «ajustar a la página»). Así cada carta mide 63 × 88 mm.',
+    loading: 'Cargando las fotos…',
   },
 };
 

@@ -1804,3 +1804,138 @@ summary {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Proxies. Todo se mide en --mm: en la pantalla la hoja se adapta al hueco y al imprimir es real. */
+.proxy-warning {
+  color: var(--loss);
+}
+.proxy-sheets {
+  --mm: calc(100cqw / 210);
+  container-type: inline-size;
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-top: 1rem;
+}
+.proxy-sheet {
+  box-sizing: border-box;
+  position: relative;
+  width: calc(210 * var(--mm));
+  height: calc(297 * var(--mm));
+  padding: calc((297 - 88 * 3 - var(--gap) * 2) / 2 * var(--mm))
+    calc((210 - 63 * 3 - var(--gap) * 2) / 2 * var(--mm));
+  background: #fff;
+  color: #000;
+  overflow: hidden;
+}
+.proxy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, calc(63 * var(--mm)));
+  grid-auto-rows: calc(88 * var(--mm));
+  gap: calc(var(--gap) * var(--mm));
+}
+.proxy {
+  position: relative;
+}
+.proxy img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.proxy-name {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: calc(4 * var(--mm));
+  font-size: calc(6 * var(--mm));
+  font-weight: 600;
+  text-align: center;
+}
+.proxy-name small {
+  font-size: calc(3.5 * var(--mm));
+  font-weight: 400;
+}
+.proxy-mark {
+  position: absolute;
+  left: 50%;
+  bottom: calc(5 * var(--mm));
+  transform: translateX(-50%);
+  padding: calc(0.6 * var(--mm)) calc(2.5 * var(--mm));
+  border-radius: calc(1 * var(--mm));
+  background: #fff;
+  color: #000;
+  font-size: calc(3.2 * var(--mm));
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+}
+/* Cada carta alarga sus bordes por toda la hoja, por debajo de las demás. */
+.cut-lines .proxy::before,
+.cut-lines .proxy::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+}
+.cut-lines .proxy::before {
+  inset: calc(-300 * var(--mm)) 0;
+  border: solid #999;
+  border-width: 0 calc(0.1 * var(--mm));
+}
+.cut-lines .proxy::after {
+  inset: 0 calc(-300 * var(--mm));
+  border: solid #999;
+  border-width: calc(0.1 * var(--mm)) 0;
+}
+@page {
+  margin: 12mm;
+}
+@page proxies {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  .sidebar,
+  .notice,
+  .error-notice {
+    display: none;
+  }
+  .app {
+    display: block;
+  }
+  .content:has(.proxy-sheets) {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+  .content:has(.proxy-sheets) > :not(.proxies),
+  .proxies > :not(.proxy-sheets) {
+    display: none;
+  }
+  .card.proxies {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .proxy-sheets {
+    --mm: 1mm;
+    page: proxies;
+    container-type: normal;
+    display: block;
+    max-width: none;
+    margin: 0;
+  }
+  .proxy-sheet {
+    break-after: page;
+    break-inside: avoid;
+    print-color-adjust: exact;
+  }
+  .proxy-sheet:last-child {
+    break-after: auto;
+  }
+}

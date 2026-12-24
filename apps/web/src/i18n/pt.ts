@@ -762,7 +762,7 @@ export const pt: Messages = {
     addAll: 'Adicionar todas',
     addDeck: (n: number) => `Adicionar o baralho (${n})`,
     addMissing: (n: number) => `Só as que me faltam (${n})`,
-    chosen: (cards: number, copies: number) => `Escolhidas: ${cards} (${copies} cópias)`,
+    chosen: (cards: number, copies: number) => `Escolhidas: ${cards} · Cópias: ${copies}`,
     clear: 'Esvaziar',
     empty: 'Ainda não escolheu nenhuma carta.',
     noPhoto: 'sem foto',
@@ -779,5 +779,15 @@ export const pt: Messages = {
     shared: 'Imagem partilhada.',
     downloaded: 'Imagem transferida.',
     missingPhotos: (names: string) => `Sem foto, aparece o nome: ${names}.`,
+  },
+  proxies: {
+    help: 'Folhas A4 com cartas em tamanho real para testar baralhos entre amigos. Não são permitidas em torneios oficiais.',
+    sheets: (n: number) => `${n} ${n === 1 ? 'folha' : 'folhas'} A4`,
+    gap: 'Espaço entre as cartas',
+    cutLines: 'Linhas de corte',
+    print: 'Imprimir ou guardar como PDF',
+    printHelp:
+      'Na janela de impressão escolha papel A4 e escala 100 % (sem «ajustar à página»). Assim cada carta mede 63 × 88 mm.',
+    loading: 'A carregar as fotos…',
   },
 };

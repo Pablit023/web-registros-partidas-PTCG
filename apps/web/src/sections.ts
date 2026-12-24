@@ -39,7 +39,13 @@ export const SECTIONS: Section[] = [
       { to: '/wants', label: 'wants' },
     ],
   },
-  { id: 'create', links: [{ to: '/imagenes', label: 'images' }] },
+  {
+    id: 'create',
+    links: [
+      { to: '/imagenes', label: 'images' },
+      { to: '/proxies', label: 'proxies' },
+    ],
+  },
   {
     id: 'people',
     links: [

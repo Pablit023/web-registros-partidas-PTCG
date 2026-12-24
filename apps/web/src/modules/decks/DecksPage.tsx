@@ -83,9 +83,12 @@ export function DecksPage() {
                   <DeckWinRate deck={deck} />
                   <DeckCards deck={deck} />
                   <DeckNeeds deck={deck} />
-                  <p>
+                  <p className="row-actions">
                     <Link className="button" to={`/imagenes?mazo=${deck.id}`}>
                       {t.create.image}
+                    </Link>
+                    <Link className="button" to={`/proxies?mazo=${deck.id}`}>
+                      {t.nav.proxies}
                     </Link>
                   </p>
                 </>

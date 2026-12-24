@@ -769,7 +769,7 @@ export const it: Messages = {
     addAll: 'Aggiungi tutte',
     addDeck: (n: number) => `Aggiungi il mazzo (${n})`,
     addMissing: (n: number) => `Solo quelle che mi mancano (${n})`,
-    chosen: (cards: number, copies: number) => `Scelte: ${cards} (${copies} copie)`,
+    chosen: (cards: number, copies: number) => `Scelte: ${cards} · Copie: ${copies}`,
     clear: 'Svuota',
     empty: 'Non hai ancora scelto nessuna carta.',
     noPhoto: 'senza foto',
@@ -786,5 +786,15 @@ export const it: Messages = {
     shared: 'Immagine condivisa.',
     downloaded: 'Immagine scaricata.',
     missingPhotos: (names: string) => `Senza foto, compare il nome: ${names}.`,
+  },
+  proxies: {
+    help: 'Fogli A4 con carte a grandezza reale per provare i mazzi con gli amici. Non ammesse nei tornei ufficiali.',
+    sheets: (n: number) => `${n} ${n === 1 ? 'foglio' : 'fogli'} A4`,
+    gap: 'Spazio tra le carte',
+    cutLines: 'Linee di taglio',
+    print: 'Stampa o salva come PDF',
+    printHelp:
+      'Nella finestra di stampa scegli carta A4 e scala 100% (senza «adatta alla pagina»). Così ogni carta misura 63 × 88 mm.',
+    loading: 'Caricamento delle foto…',
   },
 };

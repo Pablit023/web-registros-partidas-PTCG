@@ -777,7 +777,7 @@ export const fr: Messages = {
     addAll: 'Tout ajouter',
     addDeck: (n: number) => `Ajouter le deck (${n})`,
     addMissing: (n: number) => `Seulement celles qui me manquent (${n})`,
-    chosen: (cards: number, copies: number) => `Choisies : ${cards} (${copies} exemplaires)`,
+    chosen: (cards: number, copies: number) => `Choisies : ${cards} · Exemplaires : ${copies}`,
     clear: 'Vider',
     empty: 'Vous n’avez encore choisi aucune carte.',
     noPhoto: 'sans photo',
@@ -794,5 +794,15 @@ export const fr: Messages = {
     shared: 'Image partagée.',
     downloaded: 'Image téléchargée.',
     missingPhotos: (names: string) => `Sans photo, le nom apparaît : ${names}.`,
+  },
+  proxies: {
+    help: 'Feuilles A4 avec des cartes en taille réelle pour tester des decks entre amis. Non autorisées en tournoi officiel.',
+    sheets: (n: number) => `${n} ${n === 1 ? 'feuille' : 'feuilles'} A4`,
+    gap: 'Espace entre les cartes',
+    cutLines: 'Lignes de coupe',
+    print: 'Imprimer ou enregistrer en PDF',
+    printHelp:
+      'Dans la fenêtre d’impression, choisissez le papier A4 et l’échelle 100 % (sans « ajuster à la page »). Chaque carte mesurera 63 × 88 mm.',
+    loading: 'Chargement des photos…',
   },
 };
