@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.35] - 2026-12-24
+
+### Added
+
+- **Proxies**: hojas A4 con 9 cartas a tamaño real para imprimir o guardar como PDF, con líneas de corte, separación opcional y la marca «PROXY». Desde un mazo se pueden sacar solo las que te faltan en papel.
+
 ## [0.0.34] - 2026-12-24
 
 ### Added
