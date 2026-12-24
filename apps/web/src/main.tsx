@@ -20,6 +20,7 @@ import { MetaPage } from './modules/games/MetaPage';
 import { NewGamePage } from './modules/games/NewGamePage';
 import { ProfilePage } from './modules/profiles/ProfilePage';
 import { ProfilesPage } from './modules/profiles/ProfilesPage';
+import { FriendsPage } from './modules/people/FriendsPage';
 import { SettingsPage } from './modules/settings/SettingsPage';
 import { StatsPage } from './modules/games/StatsPage';
 import { TournamentPage } from './modules/games/TournamentPage';
@@ -57,6 +58,7 @@ const router = createBrowserRouter([
           { path: '/estadisticas', element: <StatsPage /> },
           { path: '/torneos', element: <TournamentsPage /> },
           { path: '/torneos/:id', element: <TournamentPage /> },
+          { path: '/amigos', element: <FriendsPage /> },
           { path: '/perfiles', element: <ProfilesPage /> },
           { path: '/perfiles/:usuario', element: <ProfilePage /> },
           { path: '/ajustes', element: <SettingsPage /> },

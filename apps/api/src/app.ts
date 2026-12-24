@@ -18,6 +18,7 @@ import { authRoutes } from './auth/routes';
 import { requireUser } from './auth/session';
 import type { Config } from './config';
 import { dataRoutes } from './data/routes';
+import { peopleRoutes } from './social/routes';
 import { type Db, ping } from './db/client';
 import { registerErrorHandlers } from './http/errors';
 import { registerSecurity } from './http/security';
@@ -70,6 +71,7 @@ export async function buildApp({
         async (me) => {
           requireUser(me, auth);
           await me.register(dataRoutes, { db, limitFactor });
+          await me.register(peopleRoutes, { db, limitFactor });
         },
         { prefix: '/me' },
       );

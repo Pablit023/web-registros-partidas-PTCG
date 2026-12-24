@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { db } from '../data/db';
+import { usePeople } from '../data/people';
 import { useSession } from '../data/session';
 import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, useT } from '../i18n';
@@ -85,6 +86,7 @@ export function Layout() {
               {section.links.map((link) => (
                 <NavLink key={link.to} to={link.to} end={link.end} className="nav-link">
                   {t.nav[link.label]}
+                  {link.to === '/amigos' && <PendingRequests />}
                 </NavLink>
               ))}
             </div>
@@ -114,6 +116,19 @@ function ActiveTournament() {
       <span className="tournament-mode-label">{t.nav.tournamentMode}</span>
       <span>{tournament.name}</span>
     </Link>
+  );
+}
+
+/** Cuántas solicitudes de amistad tienes sin contestar. */
+function PendingRequests() {
+  const t = useT();
+  const pending = usePeople()?.received.length ?? 0;
+  if (pending === 0) return null;
+  return (
+    <span className="nav-badge" title={t.friends.pending(pending)}>
+      <span aria-hidden="true">{pending}</span>
+      <span className="sr-only">{t.friends.pending(pending)}</span>
+    </span>
   );
 }
 

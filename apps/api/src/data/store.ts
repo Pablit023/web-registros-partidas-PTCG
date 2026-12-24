@@ -14,7 +14,7 @@ import * as schema from '../db/schema';
 import { conflict, HttpError, invalidData } from '../http/errors';
 
 /** Una conexión, o una transacción abierta en ella. */
-export type Tx = Pick<Db, 'select' | 'selectDistinct' | 'insert' | 'update' | 'delete'>;
+export type Tx = Pick<Db, 'select' | 'selectDistinct' | 'insert' | 'update' | 'delete' | 'execute'>;
 
 type OwnedTable = PgTable & { ownerId: PgColumn; id: PgColumn };
 

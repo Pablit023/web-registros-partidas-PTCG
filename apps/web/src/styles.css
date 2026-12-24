@@ -1446,3 +1446,40 @@ details.collapsible[open] > summary {
 .nav-account:hover {
   color: var(--text);
 }
+
+/* Amigos */
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.people li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+}
+.people li:first-child {
+  border-top: none;
+}
+.person-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.person-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.nav-badge {
+  margin-left: 0.5rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}

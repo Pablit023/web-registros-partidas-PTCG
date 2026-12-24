@@ -2,8 +2,10 @@
 
 import type { AccountSettings } from '@pokehub/domain/sync';
 import type { DeckCard, GameResult, GameStatus, KeyCard, PrizeCard } from '@pokehub/domain/types';
+import { sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -189,3 +191,54 @@ export const profiles = pgTable(
   },
   (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
 );
+
+// Relaciones entre cuentas.
+
+/** Una fila por pareja, sea quien sea quien la pidió: `userA` es siempre el id menor. */
+export const friendships = pgTable(
+  'friendships',
+  {
+    userA: uuid('user_a')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    userB: uuid('user_b')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    requestedBy: uuid('requested_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accepted: boolean('accepted').notNull().default(false),
+    createdAt,
+  },
+  (t) => [
+    primaryKey({ columns: [t.userA, t.userB] }),
+    index('friendships_user_b_idx').on(t.userB),
+    check('friendships_order', sql`${t.userA} < ${t.userB}`),
+    check('friendships_requester', sql`${t.requestedBy} in (${t.userA}, ${t.userB})`),
+  ],
+);
+
+export const blocks = pgTable(
+  'blocks',
+  {
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    createdAt,
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerId, t.blockedId] }),
+    index('blocks_blocked_idx').on(t.blockedId),
+  ],
+);
+
+/** Qué deja ver cada cuenta. Sin fila valen los valores por defecto. */
+export const privacy = pgTable('privacy', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  searchable: boolean('searchable').notNull().default(true),
+});
