@@ -16,6 +16,7 @@ import { type GameScope, gamesInScope } from '@pokehub/domain/tournaments';
 import { guessDeckIcons, parseIcons } from '@pokehub/domain/pokemonIcons';
 import type { Deck, DeckCard } from '@pokehub/domain/types';
 import { getMessages, useT } from '../../i18n';
+import { DeckNeeds } from './DeckNeeds';
 
 const CATEGORIES = ['pokemon', 'trainer', 'energy'] as const;
 
@@ -80,6 +81,7 @@ export function DecksPage() {
                 <>
                   <DeckWinRate deck={deck} />
                   <DeckCards deck={deck} />
+                  <DeckNeeds deck={deck} />
                 </>
               )}
               {editingId === deck.id && (

@@ -24,6 +24,7 @@ export const TABLES: Record<TableName, OwnedTable> = {
   tournaments: schema.tournaments,
   games: schema.games,
   profiles: schema.profiles,
+  collection: schema.collection,
 };
 
 /** Cuántas filas puede guardar una cuenta en cada tabla: de sobra para usarla, no para abusar. */
@@ -33,6 +34,7 @@ export const MAX_ROWS: Record<TableName, number> = {
   tournaments: 5_000,
   games: 50_000,
   profiles: 50_000,
+  collection: 100_000,
 };
 
 const INSERT_BATCH = 500;
@@ -64,6 +66,10 @@ const FROM_ROW = {
     createdAt: isoDate(row.createdAt),
     ...(notes !== null && { notes }),
   }),
+  collection: ({ ownerId: _, ...row }: InferSelectModel<typeof schema.collection>) => ({
+    ...row,
+    addedAt: isoDate(row.addedAt),
+  }),
 } satisfies { [T in TableName]: (row: never) => AccountTables[T] };
 
 function fromRow<T extends TableName>(table: T, row: unknown): AccountTables[T] {
@@ -78,6 +84,7 @@ function toRow(table: TableName, value: object): Record<string, unknown> {
     tournaments: { placement: null },
     games: { tournamentId: null, round: null },
     profiles: { isFriend: false, notes: null },
+    collection: {},
   };
   return { ...empty[table], ...value };
 }

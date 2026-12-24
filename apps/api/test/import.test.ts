@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Backup } from '@pokehub/domain/sync';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { archetype, DATE, deck, game, tournament } from './fixtures';
+import { archetype, DATE, deck, game, owned, tournament } from './fixtures';
 import { type Client, signedIn, testApp, type TestApp } from './helpers';
 
 function backup(overrides: Partial<Backup> = {}): Backup {
@@ -51,6 +51,7 @@ describe('traer una copia a la cuenta', () => {
       archetypes: [dragapult, mine],
       tournaments: [c],
       games,
+      collection: [owned(), owned({ quantity: 3 }), owned({ variant: 'reverse' })],
       settings: [{ id: 'settings', playerName: 'Ana23', theme: 'dark', activeTournamentId: c.id }],
     });
     const response = await ana.post('/me/import', { mode: 'merge', backup: data });
@@ -76,10 +77,17 @@ describe('traer una copia a la cuenta', () => {
     const profiles = await items(ana, 'profiles');
     expect(profiles.map((p: { id: string }) => p.id)).toEqual(['ana23', 'brock', 'misty']);
 
+    // De un montón repetido se queda el último.
+    expect(await items(ana, 'collection')).toEqual([
+      owned({ quantity: 3 }),
+      owned({ variant: 'reverse' }),
+    ]);
+
     // Repetir la importación no duplica nada.
     await ana.post('/me/import', { mode: 'merge', backup: data });
     expect(await items(ana, 'games')).toHaveLength(2);
     expect(await items(ana, 'archetypes')).toHaveLength(after.length);
+    expect(await items(ana, 'collection')).toHaveLength(2);
     expect(await items(ana, 'decks')).toEqual([d]);
   });
 

@@ -3,12 +3,15 @@ import { Link, useSearchParams } from 'react-router';
 import { CardBrowser, type CardQuery } from '../../components/CardBrowser';
 import { CatalogTile } from '../../components/CatalogTile';
 import { PageHeader } from '../../components/ui';
+import { useOwned } from '../../data/hooks';
 import { useT } from '../../i18n';
 import { cardPath } from './cardPath';
+import { QuickAdd } from './QuickAdd';
 
 /** Buscar cualquier carta. La búsqueda va en la dirección, para no perderla al volver de una ficha. */
 export function SearchPage() {
   const t = useT();
+  const owned = useOwned();
   const [params, setParams] = useSearchParams();
   // El texto vive en el estado para escribir sin saltos, y se copia en la dirección.
   const [text, setText] = useState(() => params.get('q') ?? '');
@@ -41,9 +44,12 @@ export function SearchPage() {
         query={query}
         onQuery={onQuery}
         renderCard={(card, catalog) => (
-          <Link key={card.id} to={cardPath(card.id)} className="catalog-tile">
-            <CatalogTile card={card} setName={catalog.setNameOf(card)} />
-          </Link>
+          <div key={card.id} className="catalog-cell">
+            <Link to={cardPath(card.id)} className="catalog-tile">
+              <CatalogTile card={card} setName={catalog.setNameOf(card)} />
+            </Link>
+            <QuickAdd cardId={card.id} name={card.name} owned={owned.get(card.id) ?? 0} />
+          </div>
         )}
       />
       <p className="muted credits">{t.cards.credits}</p>

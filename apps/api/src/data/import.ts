@@ -1,6 +1,7 @@
 // Traer una copia de seguridad a la cuenta: la de la app de antes, que vivía en el navegador, o la que
 // se descarga desde Ajustes.
 
+import type { CollectionItem } from '@pokehub/domain/collection';
 import { withSeedIcons } from '@pokehub/domain/metaSeed';
 import { profileId, profilesFromGames } from '@pokehub/domain/profiles';
 import type { AccountSettings, AccountTables, TableName } from '@pokehub/domain/sync';
@@ -16,6 +17,7 @@ export interface ImportedData {
   archetypes: Archetype[];
   tournaments: Tournament[];
   profiles: Profile[];
+  collection: CollectionItem[];
   settings: AccountSettings[];
 }
 
@@ -89,6 +91,7 @@ async function bringIn(tx: Tx, owner: string, data: ImportedData, mode: ImportMo
     };
   });
   await replaceRows(tx, owner, 'games', games);
+  await replaceRows(tx, owner, 'collection', byId(data.collection));
 
   const settings = await bringSettings(tx, owner, data.settings[0], tournamentIds);
   await replaceRows(tx, owner, 'profiles', byId(data.profiles));

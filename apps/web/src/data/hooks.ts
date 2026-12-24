@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
+import { type CollectionItem, countByCard } from '@pokehub/domain/collection';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
 import { db } from './db';
 
@@ -47,6 +48,21 @@ export function useFriendIds(): Set<string> {
 
 export function useProfile(id: string | undefined): Profile | null | undefined {
   return useLiveQuery(async () => (id ? ((await db.profiles.get(id)) ?? null) : null), [id]);
+}
+
+export function useCollection(): CollectionItem[] | undefined {
+  return useLiveQuery(() => db.collection.toArray(), []);
+}
+
+/** Cuántas copias tienes de cada carta. */
+export function useOwned(): Map<string, number> {
+  const items = useCollection();
+  return useMemo(() => countByCard(items ?? []), [items]);
+}
+
+/** Los montones que tienes de una carta. */
+export function useOwnedPiles(cardId: string): CollectionItem[] | undefined {
+  return useLiveQuery(() => db.collection.where('cardId').equals(cardId).toArray(), [cardId]);
 }
 
 export function useTournaments(): Tournament[] | undefined {

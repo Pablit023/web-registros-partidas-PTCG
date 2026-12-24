@@ -13,6 +13,7 @@ import { MaybeAccount, RequireAccount } from './modules/account/RequireAccount';
 import { SignInPage } from './modules/account/SignInPage';
 import { SignUpPage } from './modules/account/SignUpPage';
 import { CardPage } from './modules/cards/CardPage';
+import { CollectionPage } from './modules/cards/CollectionPage';
 import { SearchPage } from './modules/cards/SearchPage';
 import { HomePage } from './modules/home/HomePage';
 import { DecksPage } from './modules/decks/DecksPage';
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
           { path: '/torneos/:id', element: <TournamentPage /> },
           { path: '/cartas', element: <SearchPage /> },
           { path: '/cartas/:id', element: <CardPage /> },
+          { path: '/coleccion', element: <CollectionPage /> },
           { path: '/perfil', element: <PublicProfilePage /> },
           { path: '/amigos', element: <FriendsPage /> },
           { path: '/perfiles', element: <ProfilesPage /> },

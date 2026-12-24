@@ -1,5 +1,5 @@
-// El catálogo de cartas en este navegador. La lista entera (nombres, números y fotos) se baja una vez
-// por semana, así que se busca al instante y también sin conexión; las fichas, con su precio, se guardan
+// El catálogo de cartas en este navegador. La lista entera (nombres, números y fotos) se baja cada
+// tres días, así que se busca al instante y también sin conexión; las fichas, con su precio, se guardan
 // unas horas. Va en su propia base de datos porque no es de ninguna cuenta.
 
 import {
@@ -11,16 +11,19 @@ import {
   isPocketRarity,
   isPocketSet,
   mergeCatalog,
+  priceValue,
+  readMarket,
   type TcgdexCard,
 } from '@pokehub/domain/catalog';
 import Dexie, { type EntityTable } from 'dexie';
 import { type Language, useLanguage } from '../i18n';
-import { tcgdex, TcgdexError } from './tcgdex';
+import { setIdByCode, tcgdex, TcgdexError } from './tcgdex';
 import { type Async, useAsync } from './useAsync';
 
 const HOUR = 3_600_000;
-const CATALOG_AGE = 7 * 24 * HOUR;
+const CATALOG_AGE = 3 * 24 * HOUR;
 const CARD_AGE = 12 * HOUR;
+const PRICE_AGE = 24 * HOUR;
 /** Cuántas fichas se guardan; de más, se quitan las más antiguas. */
 const MAX_CARDS = 3000;
 
@@ -33,10 +36,11 @@ interface Saved {
 class CatalogDatabase extends Dexie {
   lists!: EntityTable<Saved, 'key'>;
   cards!: EntityTable<Saved, 'key'>;
+  prices!: EntityTable<Saved, 'key'>;
 
   constructor() {
     super('catalogo-cartas');
-    this.version(1).stores({ lists: 'key', cards: 'key, savedAt' });
+    this.version(1).stores({ lists: 'key', cards: 'key, savedAt', prices: 'key' });
   }
 }
 
@@ -47,7 +51,7 @@ const store = new CatalogDatabase();
  * sea viejo.
  */
 async function saved<T>(
-  table: 'lists' | 'cards',
+  table: 'lists' | 'cards' | 'prices',
   key: string,
   age: number,
   load: () => Promise<T>,
@@ -158,6 +162,58 @@ async function trimCards(): Promise<void> {
     const old = await store.cards.orderBy('savedAt').limit(extra).primaryKeys();
     await store.cards.bulkDelete(old);
   }
+}
+
+/** El id de TCGdex de cada código de expansión de TCG Live. Los que no conoce no salen. */
+export async function loadSetIds(codes: string): Promise<Map<string, string>> {
+  const found = await Promise.all(
+    codes
+      .split(',')
+      .filter(Boolean)
+      .map(async (code) => {
+        const id = await saved('lists', `set|${code}`, CATALOG_AGE, () => setIdByCode(code));
+        return [code, id] as const;
+      }),
+  );
+  return new Map(found.filter((entry): entry is [string, string] => entry[1] !== null));
+}
+
+export interface CardValue {
+  normal: number | null;
+  reverse: number | null;
+}
+
+/** Cuántas fichas se piden a la vez al valorar una colección. */
+const PRICE_REQUESTS = 8;
+
+/**
+ * El precio de muchas cartas. TCGdex los da de una en una, así que avisa de por dónde va. Las que fallan
+ * no salen en el resultado.
+ */
+export async function loadValues(
+  cardIds: string[],
+  signal: AbortSignal,
+  onProgress: (done: number) => void,
+): Promise<Map<string, CardValue>> {
+  const values = new Map<string, CardValue>();
+  const pending = [...cardIds];
+  let done = 0;
+  const work = async () => {
+    for (let id = pending.shift(); id !== undefined && !signal.aborted; id = pending.shift()) {
+      const cardId = id;
+      const value = await saved('prices', cardId, PRICE_AGE, async (): Promise<CardValue> => {
+        const market = readMarket(
+          await tcgdex<TcgdexCard>(`en/cards/${encodeURIComponent(cardId)}`),
+        );
+        return { normal: priceValue(market?.normal), reverse: priceValue(market?.reverse) };
+      }).catch(() => null);
+      if (value) values.set(cardId, value);
+      done += 1;
+      onProgress(done);
+    }
+  };
+  await Promise.all(Array.from({ length: PRICE_REQUESTS }, work));
+  return values;
 }
 
 export function useCatalog(): Async<Catalog> {

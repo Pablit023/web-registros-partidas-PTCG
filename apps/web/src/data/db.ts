@@ -2,6 +2,7 @@
 // van rápido y se pueden mirar sin conexión; los cambios se hacen en store.ts, que pasa por la API.
 
 import Dexie, { type EntityTable } from 'dexie';
+import type { CollectionItem } from '@pokehub/domain/collection';
 import type { Archetype, Deck, Game, Profile, Settings, Tournament } from '@pokehub/domain/types';
 
 /** La foto de una carta, descargada de TCGdex. No va en la copia de seguridad: se vuelve a bajar. */
@@ -26,6 +27,7 @@ export class AccountDatabase extends Dexie {
   settings!: EntityTable<Settings, 'id'>;
   tournaments!: EntityTable<Tournament, 'id'>;
   profiles!: EntityTable<Profile, 'id'>;
+  collection!: EntityTable<CollectionItem, 'id'>;
   cardImages!: EntityTable<StoredCardImage, 'key'>;
   sync!: EntityTable<SyncState, 'id'>;
 
@@ -41,6 +43,7 @@ export class AccountDatabase extends Dexie {
       cardImages: 'key',
       sync: 'id',
     });
+    this.version(2).stores({ collection: 'id, cardId' });
   }
 }
 

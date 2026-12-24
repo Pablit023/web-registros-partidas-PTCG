@@ -2,6 +2,7 @@
 // así que lo que se ve en pantalla es siempre lo que está guardado. Si la API no responde, el cambio no
 // se hace y la pantalla lo dice.
 
+import { collectionId, type CollectionKey, MAX_QUANTITY } from '@pokehub/domain/collection';
 import { newProfile, profileId } from '@pokehub/domain/profiles';
 import {
   type AccountSettings,
@@ -352,17 +353,38 @@ export async function addFriend(username: string): Promise<string | null> {
   return id;
 }
 
+// Colección
+
+/**
+ * Suma copias de una carta (o las quita, con un número negativo). Sin copias, el montón desaparece.
+ */
+export function addToCollection(key: CollectionKey, copies: number): Promise<void> {
+  return change(async () => {
+    const id = collectionId(key);
+    const known = await db.collection.get(id);
+    const quantity = Math.min((known?.quantity ?? 0) + copies, MAX_QUANTITY);
+    if (quantity <= 0) return known ? [{ op: 'delete', table: 'collection', id }] : [];
+    const { cardId, variant, language, condition } = key;
+    const addedAt = known?.addedAt ?? new Date().toISOString();
+    const value = { id, cardId, variant, language, condition, quantity, addedAt };
+    return [{ op: 'put', table: 'collection', value }];
+  });
+}
+
 // Copia de seguridad: un JSON con todo, para guardarlo o traerlo a otra cuenta.
 
 export async function exportBackup(): Promise<Backup> {
-  const [decks, games, archetypes, settings, tournaments, profiles] = await Promise.all([
-    db.decks.toArray(),
-    db.games.toArray(),
-    db.archetypes.toArray(),
-    db.settings.toArray(),
-    db.tournaments.toArray(),
-    db.profiles.toArray(),
-  ]);
+  const [decks, games, archetypes, settings, tournaments, profiles, collection] = await Promise.all(
+    [
+      db.decks.toArray(),
+      db.games.toArray(),
+      db.archetypes.toArray(),
+      db.settings.toArray(),
+      db.tournaments.toArray(),
+      db.profiles.toArray(),
+      db.collection.toArray(),
+    ],
+  );
   return {
     app: 'registro-partidas-ptcg',
     version: 1,
@@ -373,6 +395,7 @@ export async function exportBackup(): Promise<Backup> {
     settings,
     tournaments,
     profiles,
+    collection,
   };
 }
 

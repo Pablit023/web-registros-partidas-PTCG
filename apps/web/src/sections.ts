@@ -30,7 +30,13 @@ export const SECTIONS: Section[] = [
     ],
   },
   { id: 'decks', links: [{ to: '/mazos', label: 'decks' }] },
-  { id: 'cards', links: [{ to: '/cartas', label: 'cards' }] },
+  {
+    id: 'cards',
+    links: [
+      { to: '/cartas', label: 'cards' },
+      { to: '/coleccion', label: 'collection' },
+    ],
+  },
   { id: 'create', links: [] },
   {
     id: 'people',

@@ -1,6 +1,6 @@
 // Los datos de quien ha entrado, bajo /me. Lo que es de otra persona no existe para estas rutas.
 
-import type { Change } from '@pokehub/domain/sync';
+import { type Change, type TableName, TEXT_ID_TABLES } from '@pokehub/domain/sync';
 import type { FastifyInstance } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -17,7 +17,9 @@ const CHANGES_LIMIT = 5 * 1024 * 1024;
 /** Una copia con miles de partidas y sus logs. */
 const IMPORT_LIMIT = 50 * 1024 * 1024;
 
-const isUuid = (value: string) => z.uuid().safeParse(value).success;
+/** Un id que la tabla no puede tener: preguntar por él a PostgreSQL daría un error. */
+const isBadId = (table: TableName, id: string) =>
+  !TEXT_ID_TABLES.includes(table) && !z.uuid().safeParse(id).success;
 
 export async function dataRoutes(
   app: FastifyInstance,
@@ -50,7 +52,7 @@ export async function dataRoutes(
     async (request) => {
       const { table } = request.params;
       const { limit, after } = request.query;
-      if (after !== undefined && table !== 'profiles' && !isUuid(after)) throw notFound();
+      if (after !== undefined && isBadId(table, after)) throw notFound();
       return listRows(db, request.user.id, table, limit, after);
     },
   );
@@ -60,7 +62,7 @@ export async function dataRoutes(
     { schema: { params: z.object({ table: tableName, id: rowId }) } },
     async (request) => {
       const { table, id } = request.params;
-      if (table !== 'profiles' && !isUuid(id)) throw notFound();
+      if (isBadId(table, id)) throw notFound();
       const row = await readRow(db, request.user.id, table, id);
       if (!row) throw notFound();
       return row;
@@ -73,8 +75,8 @@ export async function dataRoutes(
       bodyLimit: CHANGES_LIMIT,
       schema: {
         body: z.object({
-          changes: changesSchema.refine((changes) =>
-            changes.every((c) => c.op !== 'delete' || c.table === 'profiles' || isUuid(c.id)),
+          changes: changesSchema.refine(
+            (changes) => !changes.some((c) => c.op === 'delete' && isBadId(c.table, c.id)),
           ),
         }),
         response: { 200: z.object({ revision: z.number() }) },

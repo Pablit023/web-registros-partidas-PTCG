@@ -564,6 +564,9 @@ textarea {
   align-items: center;
   margin-bottom: 0.75rem;
 }
+.filters > * {
+  max-width: 100%;
+}
 .filters input[type='search'] {
   min-width: 220px;
 }
@@ -1611,5 +1614,86 @@ details.collapsible[open] > summary {
   .card-image.big {
     max-width: 18rem;
     margin: 0 auto;
+  }
+}
+
+/* Colección */
+.catalog-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.quick-add {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: auto;
+  font-size: 0.8rem;
+}
+.quick-add button,
+.stepper button {
+  padding: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  justify-content: center;
+}
+.pile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.5rem;
+  width: 100%;
+}
+.pile-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.add-card {
+  margin: 0.75rem 0 0;
+}
+.add-card input {
+  width: 4.5rem;
+}
+.set-progress {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.set-progress li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 14rem) 8rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+.set-progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.big-value {
+  font-size: 1.6rem;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.deck-needs {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .set-progress li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .set-progress progress {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }

@@ -1,6 +1,7 @@
 // Los datos de una cuenta y cómo se cambian. La web guarda una copia para leer rápido y sin conexión,
 // pero la que manda es la de la API: cada cambio pasa primero por ella.
 
+import type { CollectionItem } from './collection';
 import type { Settings } from './settings';
 import type { Archetype, Deck, Game, Profile, Tournament } from './types';
 
@@ -11,6 +12,7 @@ export interface AccountTables {
   archetypes: Archetype;
   tournaments: Tournament;
   profiles: Profile;
+  collection: CollectionItem;
 }
 
 export type TableName = keyof AccountTables;
@@ -21,6 +23,7 @@ export const TABLE_NAMES = [
   'tournaments',
   'games',
   'profiles',
+  'collection',
 ] as const satisfies readonly TableName[];
 
 /** Los ajustes de la cuenta, sin la clave con la que se guardan en el navegador. */
@@ -35,6 +38,9 @@ export type Change =
   | { [T in TableName]: { op: 'put'; table: T; value: AccountTables[T] } }[TableName]
   | { op: 'delete'; table: TableName; id: string }
   | { op: 'settings'; value: Partial<AccountSettings> };
+
+/** Las tablas cuyo id no es un UUID, sino algo que sale de los propios datos. */
+export const TEXT_ID_TABLES: readonly TableName[] = ['profiles', 'collection'];
 
 /** Cuántos cambios caben en una petición. */
 export const MAX_CHANGES = 500;
@@ -52,4 +58,6 @@ export interface Backup {
   tournaments?: Tournament[];
   /** Las copias anteriores a los perfiles no lo traen: se rehacen desde las partidas. */
   profiles?: Profile[];
+  /** Las copias anteriores a la colección no la traen. */
+  collection?: CollectionItem[];
 }

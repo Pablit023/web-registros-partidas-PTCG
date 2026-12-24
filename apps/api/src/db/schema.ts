@@ -1,5 +1,6 @@
 // Tablas de la base de datos. Al cambiarlas, crea la migración con `pnpm db:generate`.
 
+import type { CardCondition, CardLanguage, CardVariant } from '@pokehub/domain/collection';
 import type { Visibility } from '@pokehub/domain/social';
 import type { AccountSettings } from '@pokehub/domain/sync';
 import type { DeckCard, GameResult, GameStatus, KeyCard, PrizeCard } from '@pokehub/domain/types';
@@ -189,6 +190,22 @@ export const profiles = pgTable(
     createdAt: moment('created_at').notNull(),
     isFriend: boolean('is_friend').notNull(),
     notes: text('notes'),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
+);
+
+export const collection = pgTable(
+  'collection',
+  {
+    ownerId,
+    /** Sale de la carta y sus detalles (ver collectionId). */
+    id: text('id').notNull(),
+    cardId: text('card_id').notNull(),
+    variant: text('variant').$type<CardVariant>().notNull(),
+    language: text('language').$type<CardLanguage>().notNull(),
+    condition: text('condition').$type<CardCondition>().notNull(),
+    quantity: integer('quantity').notNull(),
+    addedAt: moment('added_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
 );

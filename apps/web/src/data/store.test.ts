@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { type CollectionKey, MAX_QUANTITY } from '@pokehub/domain/collection';
 import type { AccountSettings, Change } from '@pokehub/domain/sync';
 import type { Archetype, Deck, Game, Profile } from '@pokehub/domain/types';
 import Dexie from 'dexie';
@@ -9,9 +10,11 @@ import { readLegacyData } from './legacy';
 import {
   addDeck,
   addFriend,
+  addToCollection,
   deleteArchetype,
   deleteDeck,
   deleteTournament,
+  exportBackup,
   openAccount,
   refreshAccount,
   saveGame,
@@ -213,6 +216,46 @@ describe('fichas de rivales', () => {
     expect(await db.profiles.get('brock')).toMatchObject({ username: 'Brock', isFriend: true });
     await saveGame(game({ opponentName: 'brock' }));
     expect((await db.profiles.get('brock'))?.isFriend).toBe(true);
+  });
+});
+
+describe('colección', () => {
+  const card: CollectionKey = {
+    cardId: 'sv06-130',
+    variant: 'holo',
+    language: 'es',
+    condition: 'NM',
+  };
+  const id = 'sv06-130|holo|es|NM';
+
+  it('suma las copias iguales y separa las que no lo son', async () => {
+    await addToCollection(card, 2);
+    await addToCollection(card, 1);
+    await addToCollection({ ...card, condition: 'EX' }, 1);
+    expect(await db.collection.count()).toBe(2);
+    expect(await db.collection.get(id)).toMatchObject({ cardId: 'sv06-130', quantity: 3 });
+  });
+
+  it('dos pulsaciones seguidas cuentan las dos', async () => {
+    await Promise.all([addToCollection(card, 1), addToCollection(card, 1)]);
+    expect((await db.collection.get(id))?.quantity).toBe(2);
+  });
+
+  it('al quitar la última copia el montón desaparece', async () => {
+    await addToCollection(card, 1);
+    await addToCollection(card, -1);
+    expect(await db.collection.count()).toBe(0);
+    expect(server.changes.at(-1)).toEqual({ op: 'delete', table: 'collection', id });
+    await addToCollection(card, -1);
+    expect(await db.collection.count()).toBe(0);
+  });
+
+  it('no pasa del máximo y va en la copia de seguridad', async () => {
+    await addToCollection(card, MAX_QUANTITY);
+    await addToCollection(card, 5);
+    expect((await exportBackup()).collection).toEqual([
+      expect.objectContaining({ id, quantity: MAX_QUANTITY }),
+    ]);
   });
 });
 

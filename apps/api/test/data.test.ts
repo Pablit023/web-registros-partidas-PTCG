@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { type Change, TABLE_NAMES } from '@pokehub/domain/sync';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { archetype, deck, game, tournament } from './fixtures';
+import { archetype, deck, game, owned, tournament } from './fixtures';
 import { Client, signedIn, testApp, type TestApp } from './helpers';
 
 const change = (client: Client, ...changes: Change[]) => client.post('/me/changes', { changes });
@@ -66,6 +66,7 @@ describe('datos de una cuenta', () => {
       tournaments: tournament(),
       games: game(),
       profiles: { id: 'misty', username: 'Misty', createdAt: '2026-12-01T18:00:00.000Z' },
+      collection: owned(),
     };
     await change(
       ana,
@@ -211,6 +212,9 @@ describe('datos de una cuenta', () => {
       { op: 'put', table: 'games', value: { ...game(), notes: 'x'.repeat(20_001) } },
       { op: 'put', table: 'games', value: { ...game(), notes: 'nulo \0' } },
       { op: 'put', table: 'profiles', value: { id: 'otro', username: 'Misty', createdAt: '2026' } },
+      { op: 'put', table: 'collection', value: { ...owned(), id: 'otro' } },
+      { op: 'put', table: 'collection', value: owned({ quantity: 0 }) },
+      { op: 'put', table: 'collection', value: owned({ cardId: '../../sets' }) },
       { op: 'delete', table: 'games', id: 'no-es-un-id' },
       { op: 'settings', value: { theme: 'rosa' } },
     ];

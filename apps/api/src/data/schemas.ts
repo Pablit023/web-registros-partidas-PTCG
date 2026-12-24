@@ -1,6 +1,14 @@
 // Qué forma tienen que tener los datos de una cuenta. Lo que no esté aquí se descarta, y todo tiene un
 // tamaño máximo.
 
+import {
+  CARD_CONDITIONS,
+  CARD_LANGUAGES,
+  CARD_VARIANTS,
+  collectionId,
+  type CollectionItem,
+  MAX_QUANTITY,
+} from '@pokehub/domain/collection';
 import { profileId } from '@pokehub/domain/profiles';
 import { FONT_SIZES, FONTS, LANGUAGES, THEMES } from '@pokehub/domain/settings';
 import {
@@ -90,6 +98,24 @@ export const profileSchema = z
   })
   .refine((profile) => profile.id === profileId(profile.username)) satisfies z.ZodType<Profile>;
 
+/** El id de una carta en TCGdex, como "sv06-130" o "swsh12.5-153". */
+export const cardIdSchema = z
+  .string()
+  .max(40)
+  .regex(/^[\w.!?%-]+$/);
+
+export const collectionSchema = z
+  .object({
+    id: text(100),
+    cardId: cardIdSchema,
+    variant: z.enum(CARD_VARIANTS),
+    language: z.enum(CARD_LANGUAGES),
+    condition: z.enum(CARD_CONDITIONS),
+    quantity: z.number().int().min(1).max(MAX_QUANTITY),
+    addedAt: date,
+  })
+  .refine((item) => item.id === collectionId(item)) satisfies z.ZodType<CollectionItem>;
+
 export const settingsSchema = z.object({
   playerName: text(50).min(1),
   activeTournamentId: z.uuid().nullish(),
@@ -107,6 +133,7 @@ export const TABLE_SCHEMAS = {
   tournaments: tournamentSchema,
   games: gameSchema,
   profiles: profileSchema,
+  collection: collectionSchema,
 };
 
 const put = z.discriminatedUnion('table', [
@@ -115,6 +142,7 @@ const put = z.discriminatedUnion('table', [
   z.object({ op: z.literal('put'), table: z.literal('tournaments'), value: tournamentSchema }),
   z.object({ op: z.literal('put'), table: z.literal('games'), value: gameSchema }),
   z.object({ op: z.literal('put'), table: z.literal('profiles'), value: profileSchema }),
+  z.object({ op: z.literal('put'), table: z.literal('collection'), value: collectionSchema }),
 ]);
 
 export const tableName = z.enum(TABLE_NAMES);
@@ -144,6 +172,7 @@ export const importSchema = z.object({
     archetypes: list(archetypeSchema, 'archetypes'),
     tournaments: list(tournamentSchema, 'tournaments').default([]),
     profiles: list(profileSchema, 'profiles').default([]),
+    collection: list(collectionSchema, 'collection').default([]),
     settings: z.array(settingsSchema).max(1).default([]),
   }),
 });

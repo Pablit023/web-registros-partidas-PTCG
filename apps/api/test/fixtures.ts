@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { collectionId, type CollectionItem } from '@pokehub/domain/collection';
 import type { Archetype, Deck, Game, Tournament } from '@pokehub/domain/types';
 
 export const DATE = '2026-12-01T18:00:00.000Z';
@@ -53,4 +54,18 @@ export function game(overrides: Partial<Game> = {}): Game {
     round: null,
     ...overrides,
   };
+}
+
+export function owned(overrides: Partial<CollectionItem> = {}): CollectionItem {
+  const item: CollectionItem = {
+    id: '',
+    cardId: 'sv06-130',
+    variant: 'holo',
+    language: 'es',
+    condition: 'NM',
+    quantity: 2,
+    addedAt: DATE,
+    ...overrides,
+  };
+  return { ...item, id: collectionId(item) };
 }
