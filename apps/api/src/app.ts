@@ -15,7 +15,9 @@ import { createAuth } from './auth/auth';
 import { createMailer, type SendMail } from './auth/mailer';
 import { createBreachCheck, type IsBreached } from './auth/passwords';
 import { authRoutes } from './auth/routes';
+import { requireUser } from './auth/session';
 import type { Config } from './config';
+import { dataRoutes } from './data/routes';
 import { type Db, ping } from './db/client';
 import { registerErrorHandlers } from './http/errors';
 import { registerSecurity } from './http/security';
@@ -63,6 +65,14 @@ export async function buildApp({
   await app.register(
     async (api) => {
       await api.register(authRoutes, { prefix: '/auth', auth, config, isBreached, limitFactor });
+      // Todo lo que cuelga de aquí exige haber entrado.
+      await api.register(
+        async (me) => {
+          requireUser(me, auth);
+          await me.register(dataRoutes, { db });
+        },
+        { prefix: '/me' },
+      );
       const routes = api.withTypeProvider<ZodTypeProvider>();
       routes.get(
         '/health',

@@ -1,6 +1,18 @@
 // Tablas de la base de datos. Al cambiarlas, crea la migración con `pnpm db:generate`.
 
-import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { AccountSettings } from '@pokehub/domain/sync';
+import type { DeckCard, GameResult, GameStatus, KeyCard, PrizeCard } from '@pokehub/domain/types';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 const createdAt = timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const updatedAt = timestamp('updated_at', { withTimezone: true }).notNull().defaultNow();
@@ -73,4 +85,107 @@ export const verification = pgTable(
     updatedAt,
   },
   (t) => [index('verifications_identifier_idx').on(t.identifier)],
+);
+
+// Datos de cada cuenta. La clave de todas las tablas empieza por el dueño, así que dos personas pueden
+// tener el mismo id sin pisarse y ninguna consulta puede olvidarse de decir de quién son los datos.
+
+const ownerId = uuid('owner_id')
+  .notNull()
+  .references(() => user.id, { onDelete: 'cascade' });
+const moment = (name: string) => timestamp(name, { withTimezone: true, mode: 'string' });
+
+/** Una fila por cuenta: sus ajustes y cuántos cambios lleva, para saber si la web está al día. */
+export const accountState = pgTable('account_state', {
+  ownerId: uuid('owner_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  revision: integer('revision').notNull().default(0),
+  settings: jsonb('settings').$type<AccountSettings>().notNull(),
+});
+
+export const decks = pgTable(
+  'decks',
+  {
+    ownerId,
+    id: uuid('id').notNull(),
+    name: text('name').notNull(),
+    cards: jsonb('cards').$type<DeckCard[]>().notNull(),
+    isCurrent: boolean('is_current').notNull(),
+    icons: jsonb('icons').$type<string[]>(),
+    createdAt: moment('created_at').notNull(),
+    rawText: text('raw_text').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
+);
+
+export const archetypes = pgTable(
+  'archetypes',
+  {
+    ownerId,
+    id: uuid('id').notNull(),
+    name: text('name').notNull(),
+    keyCards: jsonb('key_cards').$type<KeyCard[]>().notNull(),
+    icons: jsonb('icons').$type<string[]>(),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
+);
+
+export const tournaments = pgTable(
+  'tournaments',
+  {
+    ownerId,
+    id: uuid('id').notNull(),
+    name: text('name').notNull(),
+    startedAt: moment('started_at').notNull(),
+    finishedAt: moment('finished_at'),
+    notes: text('notes').notNull(),
+    placement: integer('placement'),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
+);
+
+export const games = pgTable(
+  'games',
+  {
+    ownerId,
+    id: uuid('id').notNull(),
+    playedAt: moment('played_at').notNull(),
+    status: text('status').$type<GameStatus>().notNull(),
+    /** Se queda aunque se borre el mazo: así sus partidas siguen juntas en las estadísticas. */
+    deckId: uuid('deck_id'),
+    deckName: text('deck_name').notNull(),
+    prizes: jsonb('prizes').$type<PrizeCard[]>().notNull(),
+    result: text('result').$type<GameResult>(),
+    opponentName: text('opponent_name').notNull(),
+    archetypeId: uuid('archetype_id'),
+    detectedArchetypeId: uuid('detected_archetype_id'),
+    wentFirst: boolean('went_first'),
+    turns: integer('turns'),
+    winReason: text('win_reason').notNull(),
+    notes: text('notes').notNull(),
+    log: text('log').notNull(),
+    opponentCards: jsonb('opponent_cards').$type<string[]>().notNull(),
+    tournamentId: uuid('tournament_id'),
+    round: integer('round'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.ownerId, t.id] }),
+    index('games_owner_played_idx').on(t.ownerId, t.playedAt),
+  ],
+);
+
+/** Las fichas privadas de las personas con las que juega el dueño. No son cuentas. */
+export const profiles = pgTable(
+  'profiles',
+  {
+    ownerId,
+    /** El nombre normalizado (ver profileId). */
+    id: text('id').notNull(),
+    username: text('username').notNull(),
+    createdAt: moment('created_at').notNull(),
+    isFriend: boolean('is_friend').notNull(),
+    notes: text('notes'),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
 );
