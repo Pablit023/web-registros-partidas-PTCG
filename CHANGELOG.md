@@ -7,6 +7,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.34] - 2026-12-24
+
+### Added
+
+- **Imágenes**: haz un PNG con las cartas que elijas, de la búsqueda, de un mazo, de tu colección o de tus wants. Con título, columnas, orden y cuántas copias de cada una.
+
+### Changed
+
+- El menú de inicio ya no tiene secciones pendientes: todas llevan a su pantalla.
+
 ## [0.0.33] - 2026-12-24
 
 ### Added
