@@ -7,6 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.33] - 2026-12-24
+
+### Added
+
+- **Wants**: la lista de cartas que buscas, con cantidad, nota, precio y enlace a Cardmarket. Se añaden con ♡ o de una vez con las que le faltan a un mazo.
+- Al añadir a la colección una carta que buscabas, se ofrece quitarla de los wants.
+- Los wants pueden salir en tu perfil: solo para ti (como empiezan), para tus amigos o para cualquiera.
+
 ## [0.0.32] - 2026-12-24
 
 ### Added
