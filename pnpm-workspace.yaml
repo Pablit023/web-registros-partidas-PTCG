@@ -1,0 +1,23 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Los únicos paquetes que pueden ejecutar código al instalarse.
+allowBuilds:
+  esbuild: true
+
+# Versiones sin fallos de seguridad conocidos de paquetes que llegan a través de otros.
+minimumReleaseAgeExclude:
+  - '@better-auth/core@1.7.32'
+  - '@better-auth/drizzle-adapter@1.7.32'
+  - '@better-auth/kysely-adapter@1.7.32'
+  - '@better-auth/memory-adapter@1.7.32'
+  - '@better-auth/mongo-adapter@1.7.32'
+  - '@better-auth/prisma-adapter@1.7.32'
+  - '@better-auth/telemetry@1.7.32'
+  - better-auth@1.7.32
+
+overrides:
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  esbuild@<=0.24.2: ^0.25.0
+  minimatch@>=11.0.6 <=11.0.9: ^11.0.10
