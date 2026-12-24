@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.23] - 2026-12-24
+
+### Changed
+
+- El repositorio se divide en la web (`apps/web`) y el código común (`packages/domain`), para preparar la API. La app funciona igual y conserva tus datos.
+
 ## [0.0.22] - 2026-12-04
 
 ### Added
