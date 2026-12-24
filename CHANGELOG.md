@@ -7,6 +7,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.25] - 2026-12-24
+
+### Added
+
+- API propia (`apps/api`) con PostgreSQL, que arranca junto a la web con `pnpm dev`. En desarrollo la base de datos va incrustada, sin instalar nada. De momento la app no la usa.
+
+### Security
+
+- Validación de todo lo que entra, cabeceras de seguridad, límite de peticiones, comprobación del origen de los cambios y errores sin detalles internos.
+- La CI revisa las vulnerabilidades conocidas de las dependencias en cada pull request.
+
 ## [0.0.24] - 2026-12-24
 
 ### Added
