@@ -39,7 +39,7 @@ export function GamePage() {
       <>
         <PageHeader title={t.game.title} />
         <Empty>
-          {t.game.notFound} <Link to="/">{t.game.backToHistory}</Link>
+          {t.game.notFound} <Link to="/partidas">{t.game.backToHistory}</Link>
         </Empty>
       </>
     );
@@ -102,7 +102,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
   async function remove() {
     if (!window.confirm(getMessages().game.confirmDelete)) return;
     await db.games.delete(game.id);
-    navigate('/');
+    navigate('/partidas');
   }
 
   const takenCount = draft.prizes.filter((p) => p.taken).length;

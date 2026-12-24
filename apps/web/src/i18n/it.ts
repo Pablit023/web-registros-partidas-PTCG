@@ -1,11 +1,12 @@
 // Textos de la app en italiano. Tiene las mismas claves que es.ts.
 
+import { APP_NAME } from '../app';
 import type { Messages } from './es';
 
 const games = (n: number) => (n === 1 ? '1 partita' : `${n} partite`);
 
 export const it: Messages = {
-  htmlTitle: 'Registro partite PTCG',
+  htmlTitle: APP_NAME,
   common: {
     save: 'Salva',
     saved: 'Salvato.',
@@ -42,7 +43,7 @@ export const it: Messages = {
   resultLabel: 'Risultato',
   nav: {
     label: 'Principale',
-    brand: 'Registro PTCG',
+    brand: APP_NAME,
     history: 'Cronologia',
     newGame: 'Nuova partita',
     tournaments: 'Tornei',
@@ -52,6 +53,20 @@ export const it: Messages = {
     meta: 'Meta',
     settings: 'Impostazioni',
     tournamentMode: 'Modalità torneo',
+    home: 'Home',
+    menu: 'Menu',
+    groups: {
+      games: 'Partite',
+      decks: 'Mazzi',
+      cards: 'Carte',
+      create: 'Creazione',
+      people: 'Persone',
+    },
+    cards: 'Cerca carte',
+    collection: 'Collezione',
+    wants: 'Wants',
+    images: 'Immagini',
+    proxies: 'Proxy',
   },
   disk: {
     loading: 'Caricamento dal computer…',
@@ -491,5 +506,21 @@ export const it: Messages = {
     invalidJson: 'Il file non è un JSON valido.',
     notBackup: "Il file non è un backup di quest'app.",
     backupFile: 'partite-ptcg',
+  },
+  home: {
+    greeting: (name: string) => `Ciao, ${name}`,
+    intro: 'Tutto il tuo Pokémon in un unico posto. Da dove inizi?',
+    soon: 'In arrivo',
+    sections: 'Sezioni',
+    about: {
+      games: 'Registra partite e tornei e guarda le statistiche.',
+      decks: 'Importa i mazzi da TCG Live e segui come vanno.',
+      cards: 'Trova una carta, guarda il prezzo e gestisci la collezione.',
+      create: 'Crea immagini con le carte che scegli e proxy da stampare.',
+      people: 'Le persone contro cui giochi e il tuo bilancio.',
+    },
+    recent: 'Ultime partite',
+    seeAll: 'Vedi tutta la cronologia',
+    noGames: 'Ancora nessuna partita. Importa un mazzo e crea la prima.',
   },
 };

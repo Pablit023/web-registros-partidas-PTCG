@@ -1,28 +1,22 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect } from 'react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { db } from '../data/db';
 import { startDiskSync, stopDiskSync, useDiskStatus } from '../data/diskSync';
 import { useActiveTournament } from '../data/hooks';
-import { applyLanguage, type Messages, useT } from '../i18n';
+import { applyLanguage, useT } from '../i18n';
+import { SECTIONS } from '../sections';
 import { applySound } from '../sound';
 import { applyTheme } from '../theme';
 import { applyFont, applyFontSize } from '../typography';
 import { formatTime } from './ui';
 
-const LINKS: { to: string; label: keyof Messages['nav']; end?: boolean }[] = [
-  { to: '/', label: 'history', end: true },
-  { to: '/partidas/nueva', label: 'newGame' },
-  { to: '/torneos', label: 'tournaments' },
-  { to: '/estadisticas', label: 'stats' },
-  { to: '/perfiles', label: 'profiles' },
-  { to: '/mazos', label: 'decks' },
-  { to: '/meta', label: 'meta' },
-  { to: '/ajustes', label: 'settings' },
-];
-
 export function Layout() {
   const t = useT();
+  const { pathname } = useLocation();
+  // Se guarda dónde se abrió el menú del móvil: al ir a otra pantalla se cierra solo.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const menuOpen = openAt === pathname;
   const settings = useLiveQuery(() => db.settings.get('settings'));
   const saveToDisk = settings?.saveToDisk;
   const language = settings?.language;
@@ -65,17 +59,49 @@ export function Layout() {
   return (
     <div className="app">
       <nav className="sidebar" aria-label={t.nav.label}>
-        <div className="brand">
-          <img src="/favicon.svg" alt="" width={28} height={28} />
-          <span>{t.nav.brand}</span>
+        <div className="sidebar-top">
+          <Link to="/" className="brand">
+            <img src="/favicon.svg" alt="" width={28} height={28} />
+            <span>{t.nav.brand}</span>
+          </Link>
+          {/* Solo en el móvil: la barra se pliega y este botón la abre. */}
+          <button
+            type="button"
+            className="menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="app-menu"
+            onClick={() => setOpenAt(menuOpen ? null : pathname)}
+          >
+            {t.nav.menu}
+          </button>
         </div>
-        {LINKS.map((link) => (
-          <NavLink key={link.to} to={link.to} end={link.end} className="nav-link">
-            {t.nav[link.label]}
+        <div id="app-menu" className={menuOpen ? 'menu open' : 'menu'}>
+          <NavLink to="/" end className="nav-link">
+            {t.nav.home}
           </NavLink>
-        ))}
-        <ActiveTournament />
-        <DiskIndicator />
+          {SECTIONS.filter((section) => section.links.length > 0).map((section) => (
+            <div
+              key={section.id}
+              className="nav-group"
+              role="group"
+              aria-labelledby={`nav-${section.id}`}
+            >
+              <span id={`nav-${section.id}`} className="nav-heading">
+                {t.nav.groups[section.id]}
+              </span>
+              {section.links.map((link) => (
+                <NavLink key={link.to} to={link.to} end={link.end} className="nav-link">
+                  {t.nav[link.label]}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+          <NavLink to="/ajustes" className="nav-link nav-settings">
+            {t.nav.settings}
+          </NavLink>
+          <ActiveTournament />
+          <DiskIndicator />
+        </div>
       </nav>
       <main className="content">
         <Outlet />

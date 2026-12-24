@@ -1,13 +1,14 @@
 // Textos de la app en español. Es el idioma de referencia: los demás tienen las mismas claves, y
 // TypeScript avisa si a alguno le falta una.
 
+import { APP_NAME } from '../app';
 import type { DeckWarning } from '@pokehub/domain/deckParser';
 import type { LogWarning } from '@pokehub/domain/logParser';
 
 const partidas = (n: number) => (n === 1 ? '1 partida' : `${n} partidas`);
 
 export const es = {
-  htmlTitle: 'Registro de partidas PTCG',
+  htmlTitle: APP_NAME,
   common: {
     save: 'Guardar',
     saved: 'Guardado.',
@@ -44,7 +45,7 @@ export const es = {
   resultLabel: 'Resultado',
   nav: {
     label: 'Principal',
-    brand: 'Registro PTCG',
+    brand: APP_NAME,
     history: 'Historial',
     newGame: 'Nueva partida',
     tournaments: 'Torneos',
@@ -54,6 +55,20 @@ export const es = {
     meta: 'Meta',
     settings: 'Ajustes',
     tournamentMode: 'Modo torneo',
+    home: 'Inicio',
+    menu: 'Menú',
+    groups: {
+      games: 'Partidas',
+      decks: 'Mazos',
+      cards: 'Cartas',
+      create: 'Creación',
+      people: 'Personas',
+    },
+    cards: 'Buscar cartas',
+    collection: 'Colección',
+    wants: 'Wants',
+    images: 'Imágenes',
+    proxies: 'Proxies',
   },
   disk: {
     loading: 'Cargando del ordenador…',
@@ -489,6 +504,22 @@ export const es = {
     invalidJson: 'El archivo no es un JSON válido.',
     notBackup: 'El archivo no es una copia de seguridad de esta app.',
     backupFile: 'partidas-ptcg',
+  },
+  home: {
+    greeting: (name: string) => `Hola, ${name}`,
+    intro: 'Todo lo tuyo de Pokémon, en un sitio. ¿Por dónde empiezas?',
+    soon: 'Próximamente',
+    sections: 'Secciones',
+    about: {
+      games: 'Registra partidas y torneos y mira tus estadísticas.',
+      decks: 'Importa tus mazos de TCG Live y sigue cómo les va.',
+      cards: 'Busca cualquier carta, mira su precio y lleva tu colección.',
+      create: 'Haz imágenes con las cartas que elijas y proxies para imprimir.',
+      people: 'Las personas con las que juegas y tu récord contra ellas.',
+    },
+    recent: 'Últimas partidas',
+    seeAll: 'Ver todo el historial',
+    noGames: 'Aún no hay partidas. Importa un mazo y crea la primera.',
   },
 };
 

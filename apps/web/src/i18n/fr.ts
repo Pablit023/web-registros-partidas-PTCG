@@ -1,11 +1,12 @@
 // Textos de la app en francés. Tiene las mismas claves que es.ts.
 
+import { APP_NAME } from '../app';
 import type { Messages } from './es';
 
 const games = (n: number) => (n <= 1 ? `${n} partie` : `${n} parties`);
 
 export const fr: Messages = {
-  htmlTitle: 'Journal de parties PTCG',
+  htmlTitle: APP_NAME,
   common: {
     save: 'Enregistrer',
     saved: 'Enregistré.',
@@ -42,7 +43,7 @@ export const fr: Messages = {
   resultLabel: 'Résultat',
   nav: {
     label: 'Principal',
-    brand: 'Journal PTCG',
+    brand: APP_NAME,
     history: 'Historique',
     newGame: 'Nouvelle partie',
     tournaments: 'Tournois',
@@ -52,6 +53,20 @@ export const fr: Messages = {
     meta: 'Méta',
     settings: 'Réglages',
     tournamentMode: 'Mode tournoi',
+    home: 'Accueil',
+    menu: 'Menu',
+    groups: {
+      games: 'Parties',
+      decks: 'Decks',
+      cards: 'Cartes',
+      create: 'Création',
+      people: 'Personnes',
+    },
+    cards: 'Chercher des cartes',
+    collection: 'Collection',
+    wants: 'Wants',
+    images: 'Images',
+    proxies: 'Proxys',
   },
   disk: {
     loading: "Chargement depuis l'ordinateur…",
@@ -494,5 +509,21 @@ export const fr: Messages = {
     invalidJson: "Le fichier n'est pas un JSON valide.",
     notBackup: "Le fichier n'est pas une sauvegarde de cette app.",
     backupFile: 'parties-ptcg',
+  },
+  home: {
+    greeting: (name: string) => `Salut, ${name}`,
+    intro: 'Tout ton univers Pokémon au même endroit. Par où commencer ?',
+    soon: 'Bientôt',
+    sections: 'Sections',
+    about: {
+      games: 'Note tes parties et tournois et regarde tes statistiques.',
+      decks: 'Importe tes decks de TCG Live et suis leurs résultats.',
+      cards: 'Trouve une carte, vois son prix et gère ta collection.',
+      create: 'Crée des images avec tes cartes et des proxys à imprimer.',
+      people: 'Les personnes que tu affrontes et ton bilan contre elles.',
+    },
+    recent: 'Dernières parties',
+    seeAll: "Voir tout l'historique",
+    noGames: 'Pas encore de partie. Importe un deck et crée la première.',
   },
 };

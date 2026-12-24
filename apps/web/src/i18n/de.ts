@@ -1,11 +1,12 @@
 // Textos de la app en alemán. Tiene las mismas claves que es.ts.
 
+import { APP_NAME } from '../app';
 import type { Messages } from './es';
 
 const games = (n: number) => (n === 1 ? '1 Partie' : `${n} Partien`);
 
 export const de: Messages = {
-  htmlTitle: 'PTCG-Spielprotokoll',
+  htmlTitle: APP_NAME,
   common: {
     save: 'Speichern',
     saved: 'Gespeichert.',
@@ -42,7 +43,7 @@ export const de: Messages = {
   resultLabel: 'Ergebnis',
   nav: {
     label: 'Hauptmenü',
-    brand: 'PTCG-Protokoll',
+    brand: APP_NAME,
     history: 'Verlauf',
     newGame: 'Neue Partie',
     tournaments: 'Turniere',
@@ -52,6 +53,20 @@ export const de: Messages = {
     meta: 'Meta',
     settings: 'Einstellungen',
     tournamentMode: 'Turniermodus',
+    home: 'Start',
+    menu: 'Menü',
+    groups: {
+      games: 'Partien',
+      decks: 'Decks',
+      cards: 'Karten',
+      create: 'Erstellen',
+      people: 'Personen',
+    },
+    cards: 'Kartensuche',
+    collection: 'Sammlung',
+    wants: 'Wants',
+    images: 'Bilder',
+    proxies: 'Proxys',
   },
   disk: {
     loading: 'Wird vom Computer geladen…',
@@ -483,5 +498,21 @@ export const de: Messages = {
     invalidJson: 'Die Datei ist kein gültiges JSON.',
     notBackup: 'Die Datei ist keine Sicherung dieser App.',
     backupFile: 'ptcg-partien',
+  },
+  home: {
+    greeting: (name: string) => `Hallo, ${name}`,
+    intro: 'Alles rund um Pokémon an einem Ort. Womit fängst du an?',
+    soon: 'Demnächst',
+    sections: 'Bereiche',
+    about: {
+      games: 'Partien und Turniere eintragen und Statistiken ansehen.',
+      decks: 'Importiere deine Decks aus TCG Live und verfolge ihre Bilanz.',
+      cards: 'Finde jede Karte, sieh ihren Preis und verwalte deine Sammlung.',
+      create: 'Erstelle Bilder aus deinen Karten und Proxys zum Drucken.',
+      people: 'Die Leute, gegen die du spielst, und deine Bilanz.',
+    },
+    recent: 'Letzte Partien',
+    seeAll: 'Ganzen Verlauf ansehen',
+    noGames: 'Noch keine Partien. Importiere ein Deck und trage die erste ein.',
   },
 };

@@ -335,7 +335,7 @@ function MatchupTable({
     const params = new URLSearchParams({ ambito: scopeToValue(scope) });
     if (deckKey !== null) params.set('mazo', deckKey || 'none');
     if (archetypeKey !== null) params.set('rival', archetypeKey || 'unknown');
-    return `/?${params}`;
+    return `/partidas?${params}`;
   };
 
   const cell = (

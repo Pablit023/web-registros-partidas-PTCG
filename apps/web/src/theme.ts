@@ -1,6 +1,6 @@
 // Tema de la app: claro, oscuro o el del sistema. Se elige en Ajustes y se guarda en la base local.
 // Como el idioma, se apunta también en localStorage para que la app arranque ya con sus colores:
-// el script de index.html lo lee antes de pintar nada, y así no hay un parpadeo del otro tema.
+// el script public/arranque.js lo lee antes de pintar nada, y así no hay un parpadeo del otro tema.
 
 import { type Theme, THEMES } from '@pokehub/domain/settings';
 

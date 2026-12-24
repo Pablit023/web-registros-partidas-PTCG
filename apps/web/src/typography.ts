@@ -1,6 +1,6 @@
 // Letra de la app: el tipo de letra y su tamaño. Se eligen en Ajustes y se guardan en la base local.
 // Como el tema, se apuntan también en localStorage para que la app arranque ya con esa letra: el
-// script de index.html los lee antes de pintar nada. Las letras se sirven con la app (paquetes de
+// script public/arranque.js los lee antes de pintar nada. Las letras se sirven con la app (paquetes de
 // Fontsource, ver main.tsx), sin pedir nada a internet, y el navegador solo descarga la que se usa.
 
 import { type Font, FONT_SIZES, FONTS, type FontSize } from '@pokehub/domain/settings';

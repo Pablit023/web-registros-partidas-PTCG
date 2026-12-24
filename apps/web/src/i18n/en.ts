@@ -1,11 +1,12 @@
 // Textos de la app en inglés. Tiene las mismas claves que es.ts.
 
+import { APP_NAME } from '../app';
 import type { Messages } from './es';
 
 const games = (n: number) => (n === 1 ? '1 game' : `${n} games`);
 
 export const en: Messages = {
-  htmlTitle: 'PTCG game log',
+  htmlTitle: APP_NAME,
   common: {
     save: 'Save',
     saved: 'Saved.',
@@ -42,7 +43,7 @@ export const en: Messages = {
   resultLabel: 'Result',
   nav: {
     label: 'Main',
-    brand: 'PTCG Log',
+    brand: APP_NAME,
     history: 'History',
     newGame: 'New game',
     tournaments: 'Tournaments',
@@ -52,6 +53,20 @@ export const en: Messages = {
     meta: 'Meta',
     settings: 'Settings',
     tournamentMode: 'Tournament mode',
+    home: 'Home',
+    menu: 'Menu',
+    groups: {
+      games: 'Games',
+      decks: 'Decks',
+      cards: 'Cards',
+      create: 'Create',
+      people: 'People',
+    },
+    cards: 'Card search',
+    collection: 'Collection',
+    wants: 'Wants',
+    images: 'Images',
+    proxies: 'Proxies',
   },
   disk: {
     loading: 'Loading from your computer…',
@@ -480,5 +495,21 @@ export const en: Messages = {
     invalidJson: 'The file is not valid JSON.',
     notBackup: 'The file is not a backup from this app.',
     backupFile: 'ptcg-games',
+  },
+  home: {
+    greeting: (name: string) => `Hi, ${name}`,
+    intro: 'Everything Pokémon, in one place. Where do you want to start?',
+    soon: 'Coming soon',
+    sections: 'Sections',
+    about: {
+      games: 'Log games and tournaments and check your stats.',
+      decks: 'Import your TCG Live decks and see how they perform.',
+      cards: 'Find any card, check its price and track your collection.',
+      create: 'Make images from the cards you pick, and proxies to print.',
+      people: 'The people you play and your record against them.',
+    },
+    recent: 'Latest games',
+    seeAll: 'See full history',
+    noGames: 'No games yet. Import a deck and log your first one.',
   },
 };

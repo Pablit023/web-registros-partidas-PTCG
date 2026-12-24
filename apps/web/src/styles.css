@@ -19,6 +19,7 @@
   --warning: #f0a35c;
   /* Segunda línea de las gráficas: se distingue del acento en los dos temas. */
   --chart-alt: #4c8ef7;
+  --chart-people: #b083f0;
   --radius: 10px;
   --font-system: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-family: var(--font-system);
@@ -48,6 +49,7 @@
   --energy: #c98a00;
   --warning: #bc4c00;
   --chart-alt: #bc4c00;
+  --chart-people: #8250df;
 }
 
 /* Letra y tamaño: se eligen en Ajustes (ver src/typography.ts). Todo va en rem, así que crece. */
@@ -118,6 +120,37 @@ h3 {
   position: sticky;
   top: 0;
   height: 100vh;
+  overflow-y: auto;
+}
+.sidebar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 0.1rem;
+}
+.menu-button {
+  display: none;
+}
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.6rem;
+}
+.nav-heading {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.75rem;
+}
+.nav-settings {
+  margin-top: 0.6rem;
 }
 
 .brand {
@@ -126,13 +159,15 @@ h3 {
   gap: 0.5rem;
   font-weight: 700;
   font-size: 1.05rem;
-  padding: 0 0.5rem 1rem;
+  padding: 0.25rem 0.5rem 0.75rem;
+  color: var(--text);
+  text-decoration: none;
 }
 
 .nav-link {
   color: var(--text);
   text-decoration: none;
-  padding: 0.5rem 0.75rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 8px;
 }
 .nav-link:hover {
@@ -772,8 +807,21 @@ textarea {
   .sidebar {
     position: static;
     height: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
+    padding: 0.6rem 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    padding: 0.25rem;
+  }
+  .menu {
+    display: none;
+  }
+  .menu.open {
+    display: flex;
+  }
+  .menu-button {
+    display: inline-flex;
   }
   .content {
     padding: 1rem;
@@ -1249,4 +1297,105 @@ details.collapsible[open] > summary {
 .win-chart-readout {
   min-height: 1.5em;
   margin: 0.25rem 0 0;
+}
+
+/* Menú de inicio: una tarjeta por sección, cada una con su color. */
+.home-header {
+  margin-bottom: 1.25rem;
+}
+.home-header h1 {
+  font-size: 1.9rem;
+}
+.home-header p {
+  margin: 0.35rem 0 0;
+}
+.hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+.hub-card {
+  --section: var(--accent-ink);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.12s;
+}
+.hub-games {
+  --section: var(--pokemon);
+}
+.hub-decks {
+  --section: var(--trainer);
+}
+.hub-cards {
+  --section: var(--energy);
+}
+.hub-create {
+  --section: var(--win);
+}
+.hub-people {
+  --section: var(--chart-people);
+}
+.hub-card:not(.soon):hover {
+  border-color: var(--section);
+}
+.hub-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 10px;
+  color: var(--section);
+  background: color-mix(in srgb, var(--section) 16%, transparent);
+}
+.hub-card h2 {
+  margin: 0.35rem 0 0;
+  font-size: 1.2rem;
+}
+.hub-card p {
+  margin: 0;
+}
+.hub-main {
+  color: inherit;
+  text-decoration: none;
+}
+/* Toda la tarjeta lleva a la sección; los enlaces de abajo quedan por encima. */
+.hub-main::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+.hub-main:focus-visible {
+  outline: none;
+}
+.hub-main:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hub-links {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+.hub-card.soon {
+  border-style: dashed;
+}
+.hub-card.soon .badge {
+  margin-top: 0.35rem;
+}
+.home-all {
+  margin: 0.75rem 0 0;
 }

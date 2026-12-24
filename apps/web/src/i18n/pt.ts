@@ -1,11 +1,12 @@
 // Textos de la app en portugués. Tiene las mismas claves que es.ts.
 
+import { APP_NAME } from '../app';
 import type { Messages } from './es';
 
 const games = (n: number) => (n === 1 ? '1 partida' : `${n} partidas`);
 
 export const pt: Messages = {
-  htmlTitle: 'Registo de partidas PTCG',
+  htmlTitle: APP_NAME,
   common: {
     save: 'Guardar',
     saved: 'Guardado.',
@@ -42,7 +43,7 @@ export const pt: Messages = {
   resultLabel: 'Resultado',
   nav: {
     label: 'Principal',
-    brand: 'Registo PTCG',
+    brand: APP_NAME,
     history: 'Histórico',
     newGame: 'Nova partida',
     tournaments: 'Torneios',
@@ -52,6 +53,20 @@ export const pt: Messages = {
     meta: 'Meta',
     settings: 'Definições',
     tournamentMode: 'Modo torneio',
+    home: 'Início',
+    menu: 'Menu',
+    groups: {
+      games: 'Partidas',
+      decks: 'Baralhos',
+      cards: 'Cartas',
+      create: 'Criação',
+      people: 'Pessoas',
+    },
+    cards: 'Procurar cartas',
+    collection: 'Coleção',
+    wants: 'Wants',
+    images: 'Imagens',
+    proxies: 'Proxies',
   },
   disk: {
     loading: 'A carregar do computador…',
@@ -484,5 +499,21 @@ export const pt: Messages = {
     invalidJson: 'O ficheiro não é um JSON válido.',
     notBackup: 'O ficheiro não é uma cópia de segurança desta app.',
     backupFile: 'partidas-ptcg',
+  },
+  home: {
+    greeting: (name: string) => `Olá, ${name}`,
+    intro: 'Tudo o que é Pokémon, num só sítio. Por onde começas?',
+    soon: 'Em breve',
+    sections: 'Secções',
+    about: {
+      games: 'Regista partidas e torneios e vê as tuas estatísticas.',
+      decks: 'Importa os teus baralhos do TCG Live e vê como correm.',
+      cards: 'Encontra qualquer carta, vê o preço e gere a coleção.',
+      create: 'Cria imagens com as cartas que escolheres e proxies para imprimir.',
+      people: 'As pessoas com quem jogas e o teu registo contra elas.',
+    },
+    recent: 'Últimas partidas',
+    seeAll: 'Ver todo o histórico',
+    noGames: 'Ainda não há partidas. Importa um baralho e cria a primeira.',
   },
 };

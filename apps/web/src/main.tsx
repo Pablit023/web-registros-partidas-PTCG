@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Layout } from './components/Layout';
+import { HomePage } from './modules/home/HomePage';
 import { DecksPage } from './modules/decks/DecksPage';
 import { GamePage } from './modules/games/GamePage';
 import { HistoryPage } from './modules/games/HistoryPage';
@@ -24,7 +25,8 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: '/', element: <HistoryPage /> },
+      { path: '/', element: <HomePage /> },
+      { path: '/partidas', element: <HistoryPage /> },
       { path: '/partidas/nueva', element: <NewGamePage /> },
       { path: '/partidas/:id', element: <GamePage /> },
       { path: '/mazos', element: <DecksPage /> },

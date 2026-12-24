@@ -9,13 +9,13 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['apps/web/src/**/*.{ts,tsx}'],
+    files: ['apps/web/src/**/*.{ts,tsx}', 'apps/web/public/**/*.js'],
     plugins: { 'react-hooks': reactHooks },
     rules: reactHooks.configs.recommended.rules,
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['**/*.{js,cjs,mjs}', '**/vite.config.ts', 'apps/web/server/**/*.ts'],
+    files: ['*.{js,cjs,mjs}', '**/vite.config.ts', 'apps/web/server/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
 );
