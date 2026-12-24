@@ -9,14 +9,17 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "pnpm --filter @pokehub/web dev",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
     "build": "pnpm --recursive --if-present build",
     "preview": "pnpm --filter @pokehub/web preview",
     "typecheck": "pnpm --recursive typecheck",
     "test": "pnpm --recursive test",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "pnpm --filter @pokehub/api db:generate",
+    "db:up": "docker compose up -d --wait",
+    "start": "pnpm --filter @pokehub/api start"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

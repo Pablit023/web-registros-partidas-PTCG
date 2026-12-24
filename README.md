@@ -81,6 +81,7 @@ $env:PTCG_DATA_FILE = "$HOME\OneDrive\partidas-ptcg.json"; pnpm dev
 | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Interfaz | TypeScript, React 19, React Router y Vite                                                                                         |
 | Datos    | IndexedDB con Dexie, con consultas en vivo (`dexie-react-hooks`), y un archivo JSON en el ordenador escrito por un plugin de Vite |
+| API      | Node, Fastify, Zod, Drizzle y PostgreSQL                                                                                          |
 | Calidad  | Vitest, ESLint, Prettier y GitHub Actions                                                                                         |
 
 La lectura del log, de los mazos, la detección y las estadísticas son funciones puras en `packages/domain/`, sin React ni base de datos, y tienen sus tests al lado.
@@ -94,12 +95,9 @@ pnpm install
 pnpm dev
 ```
 
-Se abre en <http://localhost:5173>. Para usarla sin el servidor de desarrollo:
+Arranca la web en <http://localhost:5173> y la API en el puerto 3001. No hace falta instalar una base de datos: en desarrollo la API usa un PostgreSQL incrustado ([PGlite](https://pglite.dev)) que se guarda en `datos/pokehub-db`.
 
-```powershell
-pnpm build
-pnpm preview
-```
+Si prefieres un PostgreSQL de verdad, con Docker abierto ejecuta `pnpm db:up`, copia `.env.example` a `apps/api/.env` y pon ahí `DATABASE_URL`. Las migraciones se aplican solas al arrancar. La descripción de la API (OpenAPI) está en <http://localhost:5173/api/v1/openapi.json>.
 
 > [!IMPORTANT]
 > Sin _Guardar en el ordenador_, los datos van unidos a la dirección y al navegador: usa siempre el mismo puerto y el mismo navegador, o pasa tus datos con _Descargar copia_ y _Restaurar copia_.
@@ -113,6 +111,8 @@ pnpm lint
 pnpm format:check
 pnpm build
 ```
+
+Los tests de la API crean su propia base de datos vacía: PGlite en memoria o, con la variable `TEST_DATABASE_URL`, un PostgreSQL de verdad, como en la CI.
 
 Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, en `packages/domain/src/__fixtures__/`.
 
@@ -128,6 +128,7 @@ Para añadir un texto, ponlo en `apps/web/src/i18n/es.ts` y en el archivo de cad
 
 ```text
 apps/
+├── api/              # La API: Fastify y PostgreSQL. Las migraciones están en drizzle/
 └── web/              # La app de React
     ├── src/
     │   ├── modules/  # Una carpeta por sección: games, decks, profiles, settings
