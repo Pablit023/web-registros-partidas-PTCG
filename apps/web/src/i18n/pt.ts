@@ -557,6 +557,16 @@ export const pt: Messages = {
     verified: 'Conta confirmada. Já pode entrar.',
     loadingData: 'A carregar os seus dados…',
     cannotOpen: 'Não é possível abrir a sua conta',
+    yourData: 'Os seus dados',
+    yourDataHelp:
+      'Transfira num ficheiro tudo o que se guarda da sua conta: partidas, baralhos, coleção, wants, amigos, definições e sessões.',
+    downloadData: 'Transferir os meus dados',
+    dataFile: 'os-meus-dados',
+    dataDownloaded: 'Dados transferidos.',
+    deleteTitle: 'Eliminar a conta',
+    deleteHelp:
+      'São eliminados para sempre a sua conta, o perfil, as partidas, os baralhos, a coleção, os wants e os amigos. Não se pode anular: se quiser guardar algo, transfira antes os seus dados.',
+    deleteConfirm: 'Eliminar a minha conta para sempre',
   },
   legacy: {
     title: 'Traga as suas partidas',
@@ -789,5 +799,62 @@ export const pt: Messages = {
     printHelp:
       'Na janela de impressão escolha papel A4 e escala 100 % (sem «ajustar à página»). Assim cada carta mede 63 × 88 mm.',
     loading: 'A carregar as fotos…',
+  },
+  privacy: {
+    title: 'Privacidade',
+    intro:
+      'O que o PokeHub guarda sobre si, para quê e durante quanto tempo. Não há anúncios nem rastreio, e os seus dados não são vendidos.',
+    stored: {
+      title: 'O que se guarda',
+      items: [
+        'A sua conta: nome de utilizador, e-mail e um resumo cifrado da palavra-passe, nunca a palavra-passe.',
+        'O que regista: partidas (com o registo, o nome do adversário e as suas notas), torneios, baralhos, notas sobre adversários, coleção, wants e definições.',
+        'Os seus amigos, pedidos e pessoas bloqueadas, e quem pode ver cada parte do seu perfil.',
+        'As suas sessões abertas: quando começaram e com que navegador. O endereço IP não é guardado.',
+      ],
+    },
+    purpose: {
+      title: 'Para quê',
+      items: [
+        'Para que a app funcione em todos os seus dispositivos e mostre a outras pessoas só o que escolher.',
+        'O e-mail só é usado para confirmar a conta e recuperar a palavra-passe.',
+      ],
+    },
+    who: {
+      title: 'Quem o vê',
+      items: [
+        'No início, mais ninguém. Em «O meu perfil» escolhe se os seus amigos ou qualquer pessoa veem o seu histórico, o baralho atual e os wants.',
+        'No histórico partilhado nunca aparecem o nome do adversário, o registo nem as suas notas.',
+      ],
+    },
+    time: {
+      title: 'Durante quanto tempo',
+      items: [
+        'Até o eliminar. Ao eliminar a conta, tudo desaparece no momento.',
+        'As cópias de segurança do servidor podem conservá-lo no máximo mais 30 dias.',
+        'Uma sessão sem uso fecha-se ao fim de 30 dias.',
+      ],
+    },
+    cookies: {
+      title: 'No seu navegador',
+      items: [
+        'Um único cookie, imprescindível, para saber que iniciou sessão.',
+        'Uma cópia dos seus dados para ser mais rápido, eliminada ao sair da conta, e a lista de cartas.',
+      ],
+    },
+    others: {
+      title: 'Outros serviços',
+      items: [
+        'O seu navegador pede as cartas, as fotos e os preços ao TCGdex, e os ícones dos baralhos ao Limitless TCG. Veem o seu endereço IP, como qualquer site, mas nada da sua conta.',
+        'Ao escolher uma palavra-passe verifica-se no Have I Been Pwned se foi divulgada, enviando só 5 caracteres do seu resumo, que não bastam para a descobrir.',
+      ],
+    },
+    rights: {
+      title: 'O que pode fazer',
+      items: [
+        'Transferir todos os seus dados ou eliminar a conta quando quiser, em Definições > Conta.',
+        'Alterar ou eliminar qualquer partida, baralho ou carta no seu ecrã.',
+      ],
+    },
   },
 };

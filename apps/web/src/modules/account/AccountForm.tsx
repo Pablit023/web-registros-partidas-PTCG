@@ -18,10 +18,13 @@ export function AccountPage({ title, children }: { title: string; children: Reac
 /** Un formulario que manda sus datos a la API y enseña el error, si lo hay. */
 export function AccountForm({
   submitLabel,
+  danger = false,
   onSubmit,
   children,
 }: {
   submitLabel: string;
+  /** Si lo que hace no se puede deshacer. */
+  danger?: boolean;
   onSubmit: () => Promise<void>;
   children: ReactNode;
 }) {
@@ -49,7 +52,7 @@ export function AccountForm({
           {t.errors[error]}
         </p>
       )}
-      <button type="submit" className="primary" disabled={busy}>
+      <button type="submit" className={danger ? 'danger' : 'primary'} disabled={busy}>
         {busy ? t.account.sending : submitLabel}
       </button>
     </form>

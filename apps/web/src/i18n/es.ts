@@ -560,6 +560,16 @@ export const es = {
     verified: 'Cuenta confirmada. Ya puedes entrar.',
     loadingData: 'Cargando tus datos…',
     cannotOpen: 'No se puede abrir tu cuenta',
+    yourData: 'Tus datos',
+    yourDataHelp:
+      'Descarga en un archivo todo lo que se guarda de tu cuenta: partidas, mazos, colección, wants, amigos, ajustes y sesiones.',
+    downloadData: 'Descargar mis datos',
+    dataFile: 'mis-datos',
+    dataDownloaded: 'Datos descargados.',
+    deleteTitle: 'Borrar la cuenta',
+    deleteHelp:
+      'Se borran para siempre tu cuenta, tu perfil, tus partidas, mazos, colección, wants y amigos. No se puede deshacer: si quieres conservar algo, descarga antes tus datos.',
+    deleteConfirm: 'Borrar mi cuenta para siempre',
   },
   legacy: {
     title: 'Trae tus partidas',
@@ -793,6 +803,63 @@ export const es = {
     printHelp:
       'En la ventana de impresión elige papel A4 y escala 100 % (sin «ajustar a la página»). Así cada carta mide 63 × 88 mm.',
     loading: 'Cargando las fotos…',
+  },
+  privacy: {
+    title: 'Privacidad',
+    intro:
+      'Qué guarda PokeHub de ti, para qué y durante cuánto tiempo. No hay anuncios ni seguimiento, y tus datos no se venden.',
+    stored: {
+      title: 'Qué se guarda',
+      items: [
+        'Tu cuenta: nombre de usuario, correo y un resumen cifrado de la contraseña, nunca la contraseña.',
+        'Lo que apuntas: partidas (con el log, el nombre del rival y tus notas), torneos, mazos, notas sobre rivales, colección, wants y ajustes.',
+        'Tus amigos, solicitudes y personas bloqueadas, y quién puede ver cada parte de tu perfil.',
+        'Tus sesiones abiertas: cuándo empezaron y con qué navegador. No se guarda la dirección IP.',
+      ],
+    },
+    purpose: {
+      title: 'Para qué',
+      items: [
+        'Para que la app funcione en todos tus dispositivos y para enseñar a otras personas solo lo que tú elijas.',
+        'El correo solo se usa para confirmar la cuenta y para recuperar la contraseña.',
+      ],
+    },
+    who: {
+      title: 'Quién lo ve',
+      items: [
+        'Al principio, nadie más que tú. En «Mi perfil» eliges si tu historial, tu mazo actual y tus wants los ven tus amigos o cualquiera.',
+        'En el historial compartido nunca salen el nombre del rival, el log ni tus notas.',
+      ],
+    },
+    time: {
+      title: 'Cuánto tiempo',
+      items: [
+        'Hasta que lo borres. Al borrar la cuenta desaparece todo al momento.',
+        'Las copias de seguridad del servidor pueden conservarlo como mucho 30 días más.',
+        'Una sesión sin usar se cierra a los 30 días.',
+      ],
+    },
+    cookies: {
+      title: 'En tu navegador',
+      items: [
+        'Una sola cookie, imprescindible, para saber que has entrado.',
+        'Una copia de tus datos para ir más rápido, que se borra al salir de la cuenta, y la lista de cartas.',
+      ],
+    },
+    others: {
+      title: 'Otros servicios',
+      items: [
+        'Tu navegador pide las cartas, sus fotos y los precios a TCGdex, y los iconos de los mazos a Limitless TCG. Ven tu dirección IP, como cualquier web, pero nada de tu cuenta.',
+        'Al elegir una contraseña se comprueba en Have I Been Pwned si se ha filtrado, mandando solo 5 letras de su resumen, que no bastan para saber cuál es.',
+      ],
+    },
+    rights: {
+      title: 'Qué puedes hacer',
+      items: [
+        'Descargar todos tus datos o borrar la cuenta cuando quieras, en Ajustes > Cuenta.',
+        'Cambiar o borrar cualquier partida, mazo o carta desde su pantalla.',
+      ],
+    },
   },
 };
 

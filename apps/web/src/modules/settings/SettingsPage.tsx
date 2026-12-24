@@ -17,6 +17,7 @@ import {
 import { AccountSettings } from '../account/AccountSettings';
 import { LegacyImport } from '../account/LegacyImport';
 import { DEFAULT_VOLUME, playSound } from '../../sound';
+import { downloadJson } from '../../download';
 import { applyTheme, type Theme } from '../../theme';
 import {
   applyFont,
@@ -366,13 +367,7 @@ function BackupSection() {
 
   async function download() {
     const backup = await exportBackup();
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${t.settings.backupFile}-${backup.exportedAt.slice(0, 10)}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+    downloadJson(backup, `${t.settings.backupFile}-${backup.exportedAt.slice(0, 10)}.json`);
     setMessage({ ok: true, text: t.settings.downloaded(backup.games.length) });
   }
 

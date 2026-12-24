@@ -11,6 +11,7 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { accountRoutes } from './auth/account';
 import { createAuth } from './auth/auth';
 import { createMailer, type SendMail } from './auth/mailer';
 import { createBreachCheck, type IsBreached } from './auth/passwords';
@@ -66,13 +67,21 @@ export async function buildApp({
 
   await app.register(
     async (api) => {
-      await api.register(authRoutes, { prefix: '/auth', auth, config, isBreached, limitFactor });
+      await api.register(authRoutes, {
+        prefix: '/auth',
+        auth,
+        db,
+        config,
+        isBreached,
+        limitFactor,
+      });
       // Todo lo que cuelga de aquí exige haber entrado.
       await api.register(
         async (me) => {
           requireUser(me, auth);
           await me.register(dataRoutes, { db, limitFactor });
           await me.register(peopleRoutes, { db, limitFactor });
+          await me.register(accountRoutes, { db });
         },
         { prefix: '/me' },
       );

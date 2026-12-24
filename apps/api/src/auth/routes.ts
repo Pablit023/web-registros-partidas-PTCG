@@ -12,8 +12,10 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Config } from '../config';
+import type { Db } from '../db/client';
 import { HttpError } from '../http/errors';
 import { limitAttempts } from '../http/limiter';
+import { deleteAccount } from './account';
 import { type Auth, AUTH_PATH } from './auth';
 import type { IsBreached } from './passwords';
 import { readUser, userSchema } from './session';
@@ -29,6 +31,7 @@ const OK = { ok: true as const };
 
 export interface AuthRoutesOptions {
   auth: Auth;
+  db: Db;
   config: Config;
   isBreached: IsBreached;
   /** Multiplica los límites de intentos. Solo lo cambian los tests. */
@@ -36,7 +39,7 @@ export interface AuthRoutesOptions {
 }
 
 export async function authRoutes(app: FastifyInstance, options: AuthRoutesOptions): Promise<void> {
-  const { auth, config, isBreached, limitFactor } = options;
+  const { auth, db, config, isBreached, limitFactor } = options;
   const routes = app.withTypeProvider<ZodTypeProvider>();
 
   const limit = (max: number, minutes: number, key?: (request: FastifyRequest) => string) =>
@@ -206,6 +209,24 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
         // Cierra las demás sesiones y renueva esta.
         revokeOtherSessions: true,
       });
+      return OK;
+    },
+  );
+
+  // Borra la cuenta y, con ella, todo lo que cuelga de su dueño en la base de datos.
+  routes.post(
+    '/delete-account',
+    {
+      preHandler: limit(10, 15),
+      schema: { body: z.object({ password: anyPassword }), response: ok },
+    },
+    async (request, reply) => {
+      const user = await readUser(auth, request);
+      if (!user) throw new HttpError(401, 'unauthorized');
+      await forward(request, reply, '/verify-password', request.body);
+      await deleteAccount(db, user.id);
+      // La sesión ya no existe: solo queda quitar la cookie.
+      await forward(request, reply, '/sign-out', {});
       return OK;
     },
   );

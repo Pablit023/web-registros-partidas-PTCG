@@ -44,7 +44,19 @@ export async function signIn(email: string, password: string): Promise<void> {
 /** Sale de la cuenta y borra su copia de este navegador. */
 export async function signOut(everywhere = false): Promise<void> {
   await api('POST', everywhere ? '/auth/sign-out-everywhere' : '/auth/sign-out', {});
+  await forgetAccount();
+}
+
+/** Borra la cuenta para siempre, y su copia de este navegador. */
+export async function deleteAccount(password: string): Promise<void> {
+  await api('POST', '/auth/delete-account', { password });
+  await forgetAccount();
+}
+
+async function forgetAccount(): Promise<void> {
   set({ state: 'signed-out' });
+  // Las cartas elegidas para una imagen o unos proxies.
+  sessionStorage.clear();
   await deleteDatabases();
 }
 

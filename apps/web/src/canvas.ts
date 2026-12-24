@@ -1,6 +1,8 @@
 // Lo que comparten las imágenes que hace la app: se dibujan en un <canvas>, en el navegador y sin
 // librerías, y se descargan o se comparten.
 
+import { download } from './download';
+
 /** Los colores del tema elegido, leídos de las variables CSS. */
 export function themeColors() {
   const style = getComputedStyle(document.documentElement);
@@ -87,14 +89,7 @@ export async function shareOrDownload(
       // Si compartir falla por otro motivo, se descarga.
     }
   }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  download(blob, fileName);
   return 'downloaded';
 }
 

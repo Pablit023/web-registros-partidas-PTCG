@@ -86,6 +86,15 @@ export interface People {
   privacy: Privacy;
 }
 
+/** Lo que se guarda de una cuenta aparte de sus datos de juego, para poder llevárselo. */
+export interface AccountRecord {
+  username: string;
+  email: string;
+  createdAt: string;
+  sessions: { createdAt: string; expiresAt: string; userAgent: string | null }[];
+  people: People;
+}
+
 /** Con menos letras la búsqueda sería una lista de todo el mundo. */
 export const SEARCH_MIN = 2;
 export const SEARCH_RESULTS = 20;

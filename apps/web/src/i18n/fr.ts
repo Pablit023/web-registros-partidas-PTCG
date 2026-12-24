@@ -567,6 +567,16 @@ export const fr: Messages = {
     verified: 'Compte confirmé. Vous pouvez vous connecter.',
     loadingData: 'Chargement de vos données…',
     cannotOpen: 'Impossible d’ouvrir votre compte',
+    yourData: 'Vos données',
+    yourDataHelp:
+      'Téléchargez dans un fichier tout ce qui est enregistré sur votre compte : parties, decks, collection, wants, amis, réglages et sessions.',
+    downloadData: 'Télécharger mes données',
+    dataFile: 'mes-donnees',
+    dataDownloaded: 'Données téléchargées.',
+    deleteTitle: 'Supprimer le compte',
+    deleteHelp:
+      'Votre compte, votre profil, vos parties, decks, collection, wants et amis sont supprimés pour toujours. C’est irréversible : téléchargez d’abord vos données si vous voulez en garder.',
+    deleteConfirm: 'Supprimer mon compte pour toujours',
   },
   legacy: {
     title: 'Récupérez vos parties',
@@ -804,5 +814,62 @@ export const fr: Messages = {
     printHelp:
       'Dans la fenêtre d’impression, choisissez le papier A4 et l’échelle 100 % (sans « ajuster à la page »). Chaque carte mesurera 63 × 88 mm.',
     loading: 'Chargement des photos…',
+  },
+  privacy: {
+    title: 'Confidentialité',
+    intro:
+      'Ce que PokeHub enregistre sur vous, pourquoi et pendant combien de temps. Il n’y a ni publicité ni suivi, et vos données ne sont pas vendues.',
+    stored: {
+      title: 'Ce qui est enregistré',
+      items: [
+        'Votre compte : nom d’utilisateur, e-mail et une empreinte chiffrée du mot de passe, jamais le mot de passe.',
+        'Ce que vous notez : parties (avec le log, le nom de l’adversaire et vos notes), tournois, decks, notes sur les adversaires, collection, wants et réglages.',
+        'Vos amis, demandes et personnes bloquées, et qui peut voir chaque partie de votre profil.',
+        'Vos sessions ouvertes : quand elles ont commencé et avec quel navigateur. L’adresse IP n’est pas enregistrée.',
+      ],
+    },
+    purpose: {
+      title: 'Pourquoi',
+      items: [
+        'Pour que l’application fonctionne sur tous vos appareils et ne montre aux autres que ce que vous choisissez.',
+        'L’e-mail sert uniquement à confirmer le compte et à récupérer le mot de passe.',
+      ],
+    },
+    who: {
+      title: 'Qui peut le voir',
+      items: [
+        'Au début, personne d’autre que vous. Dans « Mon profil », vous choisissez si vos amis ou tout le monde voient votre historique, votre deck actuel et vos wants.',
+        'L’historique partagé ne contient jamais le nom de l’adversaire, le log ni vos notes.',
+      ],
+    },
+    time: {
+      title: 'Combien de temps',
+      items: [
+        'Jusqu’à ce que vous le supprimiez. En supprimant le compte, tout disparaît immédiatement.',
+        'Les sauvegardes du serveur peuvent le conserver au plus 30 jours de plus.',
+        'Une session inutilisée se ferme au bout de 30 jours.',
+      ],
+    },
+    cookies: {
+      title: 'Dans votre navigateur',
+      items: [
+        'Un seul cookie, indispensable, pour savoir que vous êtes connecté.',
+        'Une copie de vos données pour aller plus vite, supprimée à la déconnexion, et la liste des cartes.',
+      ],
+    },
+    others: {
+      title: 'Autres services',
+      items: [
+        'Votre navigateur demande les cartes, leurs photos et les prix à TCGdex, et les icônes des decks à Limitless TCG. Ils voient votre adresse IP, comme tout site, mais rien de votre compte.',
+        'Lorsque vous choisissez un mot de passe, on vérifie auprès de Have I Been Pwned s’il a fuité, en n’envoyant que 5 caractères de son empreinte, insuffisants pour le retrouver.',
+      ],
+    },
+    rights: {
+      title: 'Ce que vous pouvez faire',
+      items: [
+        'Télécharger toutes vos données ou supprimer le compte quand vous voulez, dans Réglages > Compte.',
+        'Modifier ou supprimer n’importe quelle partie, deck ou carte depuis son écran.',
+      ],
+    },
   },
 };

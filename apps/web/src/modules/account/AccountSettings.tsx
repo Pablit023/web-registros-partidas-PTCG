@@ -3,6 +3,7 @@ import { api } from '../../data/api';
 import { signOut, useSession } from '../../data/session';
 import { useT } from '../../i18n';
 import { AccountForm, PasswordField } from './AccountForm';
+import { DeleteAccount, DownloadData } from './YourData';
 
 /** La pestaña «Cuenta» de Ajustes. */
 export function AccountSettings() {
@@ -20,6 +21,8 @@ export function AccountSettings() {
         </div>
       </section>
       <ChangePassword />
+      <DownloadData />
+      <DeleteAccount />
     </>
   );
 }

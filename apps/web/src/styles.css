@@ -1939,3 +1939,19 @@ summary {
     break-after: auto;
   }
 }
+
+/* Privacidad */
+.prose {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.prose h2 {
+  margin-top: 1.25rem;
+}
+.prose li {
+  margin-bottom: 0.35rem;
+}
+.public-footer {
+  text-align: center;
+  font-size: 0.85rem;
+}

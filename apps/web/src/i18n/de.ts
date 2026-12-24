@@ -556,6 +556,16 @@ export const de: Messages = {
     verified: 'Konto bestätigt. Du kannst dich jetzt anmelden.',
     loadingData: 'Deine Daten werden geladen…',
     cannotOpen: 'Dein Konto kann nicht geöffnet werden',
+    yourData: 'Deine Daten',
+    yourDataHelp:
+      'Lade alles, was über dein Konto gespeichert ist, in einer Datei herunter: Partien, Decks, Sammlung, Wants, Freunde, Einstellungen und Sitzungen.',
+    downloadData: 'Meine Daten herunterladen',
+    dataFile: 'meine-daten',
+    dataDownloaded: 'Daten heruntergeladen.',
+    deleteTitle: 'Konto löschen',
+    deleteHelp:
+      'Dein Konto, dein Profil, deine Partien, Decks, Sammlung, Wants und Freunde werden für immer gelöscht. Das lässt sich nicht rückgängig machen: Lade vorher deine Daten herunter, wenn du etwas behalten willst.',
+    deleteConfirm: 'Mein Konto für immer löschen',
   },
   legacy: {
     title: 'Hol deine Partien',
@@ -790,5 +800,62 @@ export const de: Messages = {
     printHelp:
       'Wähle im Druckfenster A4-Papier und Skalierung 100 % (nicht „an Seite anpassen“). So misst jede Karte 63 × 88 mm.',
     loading: 'Fotos werden geladen …',
+  },
+  privacy: {
+    title: 'Datenschutz',
+    intro:
+      'Was PokeHub über dich speichert, wofür und wie lange. Es gibt keine Werbung und kein Tracking, und deine Daten werden nicht verkauft.',
+    stored: {
+      title: 'Was gespeichert wird',
+      items: [
+        'Dein Konto: Benutzername, E-Mail und ein kryptografischer Hash deines Passworts, nie das Passwort selbst.',
+        'Was du einträgst: Partien (mit Log, Name des Gegners und Notizen), Turniere, Decks, Notizen über Gegner, Sammlung, Wants und Einstellungen.',
+        'Deine Freunde, Anfragen und blockierten Personen und wer welchen Teil deines Profils sehen darf.',
+        'Deine offenen Sitzungen: wann sie begonnen haben und mit welchem Browser. Die IP-Adresse wird nicht gespeichert.',
+      ],
+    },
+    purpose: {
+      title: 'Wofür',
+      items: [
+        'Damit die App auf allen deinen Geräten funktioniert und anderen nur zeigt, was du auswählst.',
+        'Deine E-Mail wird nur verwendet, um das Konto zu bestätigen und das Passwort wiederherzustellen.',
+      ],
+    },
+    who: {
+      title: 'Wer es sieht',
+      items: [
+        'Am Anfang nur du. Unter „Mein Profil“ wählst du, ob Freunde oder alle deinen Verlauf, dein aktuelles Deck und deine Wants sehen.',
+        'Im geteilten Verlauf stehen nie der Name des Gegners, das Log oder deine Notizen.',
+      ],
+    },
+    time: {
+      title: 'Wie lange',
+      items: [
+        'Bis du es löschst. Wenn du dein Konto löschst, verschwindet alles sofort.',
+        'Sicherungskopien des Servers können es höchstens 30 Tage länger enthalten.',
+        'Eine ungenutzte Sitzung endet nach 30 Tagen.',
+      ],
+    },
+    cookies: {
+      title: 'In deinem Browser',
+      items: [
+        'Ein einziges, notwendiges Cookie, um zu wissen, dass du angemeldet bist.',
+        'Eine Kopie deiner Daten, damit es schneller geht (sie wird beim Abmelden gelöscht), und die Kartenliste.',
+      ],
+    },
+    others: {
+      title: 'Andere Dienste',
+      items: [
+        'Dein Browser holt Karten, Fotos und Preise von TCGdex und Deck-Symbole von Limitless TCG. Sie sehen wie jede Website deine IP-Adresse, aber nichts über dein Konto.',
+        'Beim Wählen eines Passworts wird bei Have I Been Pwned geprüft, ob es geleakt wurde. Gesendet werden nur 5 Zeichen seines Hashs, die nicht reichen, um es herauszufinden.',
+      ],
+    },
+    rights: {
+      title: 'Was du tun kannst',
+      items: [
+        'Jederzeit alle deine Daten herunterladen oder das Konto löschen, unter Einstellungen > Konto.',
+        'Jede Partie, jedes Deck und jede Karte auf ihrer Seite ändern oder löschen.',
+      ],
+    },
   },
 };

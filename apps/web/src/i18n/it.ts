@@ -562,6 +562,16 @@ export const it: Messages = {
     verified: 'Account confermato. Ora puoi accedere.',
     loadingData: 'Caricamento dei tuoi dati…',
     cannotOpen: 'Impossibile aprire il tuo account',
+    yourData: 'I tuoi dati',
+    yourDataHelp:
+      'Scarica in un file tutto ciò che è salvato del tuo account: partite, mazzi, collezione, wants, amici, impostazioni e sessioni.',
+    downloadData: 'Scarica i miei dati',
+    dataFile: 'i-miei-dati',
+    dataDownloaded: 'Dati scaricati.',
+    deleteTitle: 'Elimina l’account',
+    deleteHelp:
+      'Vengono eliminati per sempre il tuo account, il profilo, le partite, i mazzi, la collezione, i wants e gli amici. Non si può annullare: se vuoi conservare qualcosa, scarica prima i tuoi dati.',
+    deleteConfirm: 'Elimina il mio account per sempre',
   },
   legacy: {
     title: 'Porta le tue partite',
@@ -796,5 +806,62 @@ export const it: Messages = {
     printHelp:
       'Nella finestra di stampa scegli carta A4 e scala 100% (senza «adatta alla pagina»). Così ogni carta misura 63 × 88 mm.',
     loading: 'Caricamento delle foto…',
+  },
+  privacy: {
+    title: 'Privacy',
+    intro:
+      'Cosa salva PokeHub di te, perché e per quanto tempo. Non ci sono pubblicità né tracciamento, e i tuoi dati non vengono venduti.',
+    stored: {
+      title: 'Cosa viene salvato',
+      items: [
+        'Il tuo account: nome utente, e-mail e un hash crittografico della password, mai la password.',
+        'Ciò che annoti: partite (con il log, il nome dell’avversario e le tue note), tornei, mazzi, note sugli avversari, collezione, wants e impostazioni.',
+        'I tuoi amici, le richieste e le persone bloccate, e chi può vedere ogni parte del tuo profilo.',
+        'Le tue sessioni aperte: quando sono iniziate e con quale browser. L’indirizzo IP non viene salvato.',
+      ],
+    },
+    purpose: {
+      title: 'Perché',
+      items: [
+        'Perché l’app funzioni su tutti i tuoi dispositivi e mostri agli altri solo ciò che scegli tu.',
+        'L’e-mail serve solo a confermare l’account e a recuperare la password.',
+      ],
+    },
+    who: {
+      title: 'Chi lo vede',
+      items: [
+        'All’inizio, nessuno tranne te. In «Il mio profilo» scegli se la cronologia, il mazzo attuale e i wants li vedono i tuoi amici o chiunque.',
+        'Nella cronologia condivisa non compaiono mai il nome dell’avversario, il log né le tue note.',
+      ],
+    },
+    time: {
+      title: 'Per quanto tempo',
+      items: [
+        'Finché non lo elimini. Eliminando l’account sparisce tutto subito.',
+        'Le copie di sicurezza del server possono conservarlo al massimo altri 30 giorni.',
+        'Una sessione non usata si chiude dopo 30 giorni.',
+      ],
+    },
+    cookies: {
+      title: 'Nel tuo browser',
+      items: [
+        'Un solo cookie, indispensabile, per sapere che hai effettuato l’accesso.',
+        'Una copia dei tuoi dati per andare più veloce, eliminata quando esci, e l’elenco delle carte.',
+      ],
+    },
+    others: {
+      title: 'Altri servizi',
+      items: [
+        'Il tuo browser chiede le carte, le foto e i prezzi a TCGdex, e le icone dei mazzi a Limitless TCG. Vedono il tuo indirizzo IP, come qualsiasi sito, ma nulla del tuo account.',
+        'Quando scegli una password si controlla su Have I Been Pwned se è trapelata, inviando solo 5 caratteri del suo hash, che non bastano per scoprirla.',
+      ],
+    },
+    rights: {
+      title: 'Cosa puoi fare',
+      items: [
+        'Scaricare tutti i tuoi dati o eliminare l’account quando vuoi, in Impostazioni > Account.',
+        'Modificare o eliminare qualsiasi partita, mazzo o carta dalla sua schermata.',
+      ],
+    },
   },
 };

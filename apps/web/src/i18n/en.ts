@@ -553,6 +553,16 @@ export const en: Messages = {
     verified: 'Account confirmed. You can sign in now.',
     loadingData: 'Loading your data…',
     cannotOpen: 'Your account can’t be opened',
+    yourData: 'Your data',
+    yourDataHelp:
+      'Download everything stored about your account in one file: games, decks, collection, wants, friends, settings and sessions.',
+    downloadData: 'Download my data',
+    dataFile: 'my-data',
+    dataDownloaded: 'Data downloaded.',
+    deleteTitle: 'Delete account',
+    deleteHelp:
+      'Your account, profile, games, decks, collection, wants and friends are deleted forever. This can’t be undone: download your data first if you want to keep anything.',
+    deleteConfirm: 'Delete my account forever',
   },
   legacy: {
     title: 'Bring your games',
@@ -787,5 +797,62 @@ export const en: Messages = {
     printHelp:
       'In the print dialog choose A4 paper and 100% scale (not “fit to page”). Each card will measure 63 × 88 mm.',
     loading: 'Loading the photos…',
+  },
+  privacy: {
+    title: 'Privacy',
+    intro:
+      'What PokeHub stores about you, why and for how long. There are no ads or tracking, and your data is not sold.',
+    stored: {
+      title: 'What is stored',
+      items: [
+        'Your account: username, email and a cryptographic hash of your password, never the password itself.',
+        'What you record: games (with the log, your opponent’s name and your notes), tournaments, decks, notes about opponents, collection, wants and settings.',
+        'Your friends, requests and blocked people, and who can see each part of your profile.',
+        'Your open sessions: when they started and with which browser. The IP address is not stored.',
+      ],
+    },
+    purpose: {
+      title: 'Why',
+      items: [
+        'So the app works on all your devices and shows other people only what you choose.',
+        'Your email is only used to confirm the account and to recover your password.',
+      ],
+    },
+    who: {
+      title: 'Who can see it',
+      items: [
+        'At first, nobody but you. In “My profile” you choose whether your friends or anyone can see your history, current deck and wants.',
+        'The shared history never includes your opponent’s name, the log or your notes.',
+      ],
+    },
+    time: {
+      title: 'For how long',
+      items: [
+        'Until you delete it. When you delete your account, everything disappears at once.',
+        'Server backups may keep it for at most 30 more days.',
+        'An unused session closes after 30 days.',
+      ],
+    },
+    cookies: {
+      title: 'In your browser',
+      items: [
+        'A single, essential cookie to know you’re signed in.',
+        'A copy of your data to make things faster, deleted when you sign out, and the list of cards.',
+      ],
+    },
+    others: {
+      title: 'Other services',
+      items: [
+        'Your browser gets cards, photos and prices from TCGdex, and deck icons from Limitless TCG. They see your IP address, like any website, but nothing about your account.',
+        'When you choose a password, Have I Been Pwned is asked whether it has leaked, sending only 5 characters of its hash, which aren’t enough to find it out.',
+      ],
+    },
+    rights: {
+      title: 'What you can do',
+      items: [
+        'Download all your data or delete your account whenever you like, in Settings > Account.',
+        'Change or delete any game, deck or card from its screen.',
+      ],
+    },
   },
 };

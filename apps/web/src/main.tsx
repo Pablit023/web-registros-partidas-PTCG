@@ -9,6 +9,7 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from './modules/account/RecoveryPages';
+import { PrivacyPage } from './modules/account/PrivacyPage';
 import { MaybeAccount, RequireAccount } from './modules/account/RequireAccount';
 import { SignInPage } from './modules/account/SignInPage';
 import { SignUpPage } from './modules/account/SignUpPage';
@@ -52,7 +53,10 @@ const router = createBrowserRouter([
   },
   {
     element: <MaybeAccount />,
-    children: [{ path: '/u/:usuario', element: <PublicProfilePage /> }],
+    children: [
+      { path: '/u/:usuario', element: <PublicProfilePage /> },
+      { path: '/privacidad', element: <PrivacyPage /> },
+    ],
   },
   {
     element: <RequireAccount />,
