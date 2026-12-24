@@ -1526,3 +1526,90 @@ details.collapsible[open] > summary {
   max-width: 60rem;
   margin: 0 auto;
 }
+
+/* Cartas del catálogo */
+.card-grid.catalog {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 0.9rem 0.75rem;
+}
+.catalog-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.catalog-tile:hover .card-image {
+  transform: translateY(-2px);
+}
+.catalog-tile .card-name {
+  font-weight: 600;
+}
+.card-set {
+  font-size: 0.75rem;
+}
+.card-filters select {
+  max-width: 14rem;
+}
+.pages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+.credits {
+  font-size: 0.8rem;
+}
+.card-page {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.card-page h1 {
+  margin: 0 0 0.5rem;
+}
+.card-text {
+  margin-top: 0.75rem;
+}
+.card-image.big {
+  border-radius: 14px;
+}
+.facts {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+}
+.card-text h3,
+.card-text p {
+  margin: 0.2rem 0;
+}
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent-ink);
+}
+@media (max-width: 720px) {
+  .card-grid.catalog {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+  .card-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-image.big {
+    max-width: 18rem;
+    margin: 0 auto;
+  }
+}

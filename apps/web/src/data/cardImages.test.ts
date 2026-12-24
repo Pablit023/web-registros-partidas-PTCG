@@ -1,13 +1,8 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  clearCardImageCache,
-  imageLookup,
-  imageOf,
-  loadCardImages,
-  saveCardImages,
-} from './cardImages';
+import { imageLookup, imageOf, loadCardImages, saveCardImages } from './cardImages';
 import { db } from './db';
+import { clearTcgdexCache } from './tcgdex';
 
 const IMG = 'https://assets.tcgdex.net';
 
@@ -51,7 +46,7 @@ describe('imageLookup', () => {
 });
 
 describe('loadCardImages', () => {
-  beforeEach(clearCardImageCache);
+  beforeEach(clearTcgdexCache);
 
   it('prefiere la foto en español y, si no hay, usa la inglesa', async () => {
     const fetchFn = fakeTcgdex();
@@ -88,7 +83,7 @@ describe('loadCardImages', () => {
 
 describe('saveCardImages', () => {
   beforeEach(async () => {
-    clearCardImageCache();
+    clearTcgdexCache();
     await db.cardImages.clear();
   });
 

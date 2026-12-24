@@ -5,18 +5,13 @@
 // datos local, así que salen aunque no haya conexión. Si falta alguna, se descarga al enseñarla.
 
 import { useEffect, useMemo, useState } from 'react';
-import { db } from './db';
-import {
-  basicEnergyLogName,
-  normalizeCardNumber,
-  SET_CODE_ALIASES,
-} from '@pokehub/domain/cardNames';
+import { basicEnergyLogName, normalizeCardNumber } from '@pokehub/domain/cardNames';
+import { cardImageUrl } from '@pokehub/domain/catalog';
 import type { CardCategory } from '@pokehub/domain/types';
+import { db } from './db';
+import { browserFetch, type Fetch, setCards, setIdByCode } from './tcgdex';
 
-const API = 'https://api.tcgdex.net/v2';
 const STORAGE_PREFIX = 'card-images:v1:';
-
-type Fetch = (url: string) => Promise<Response>;
 
 /** Lo que hace falta de una carta para buscar su foto. Valen las del mazo y los premios. */
 export interface CardRef {
@@ -24,13 +19,6 @@ export interface CardRef {
   set: string;
   number: string;
   category?: CardCategory;
-}
-
-interface SetSummary {
-  id: string;
-}
-interface SetDetail {
-  cards?: Array<{ localId: string; image?: string }>;
 }
 
 /**
@@ -63,9 +51,6 @@ export function imageLookup(card: CardRef): { set: string; number: string } | nu
   return null;
 }
 
-/** Fotos de cada expansión, por número de carta. Se guarda mientras la app está abierta. */
-const setCache = new Map<string, Promise<Map<string, string>>>();
-
 function readStored(code: string): Map<string, string> | null {
   try {
     const raw = localStorage.getItem(STORAGE_PREFIX + code);
@@ -83,37 +68,19 @@ function store(code: string, images: Map<string, string>): void {
   }
 }
 
-async function fetchJson<T>(url: string, fetchFn: Fetch): Promise<T> {
-  const response = await fetchFn(url);
-  if (!response.ok) throw new Error(`TCGdex respondió ${response.status}`);
-  return (await response.json()) as T;
-}
-
 async function loadSetImages(code: string, fetchFn: Fetch): Promise<Map<string, string>> {
   const stored = readStored(code);
   if (stored) return stored;
 
-  const official = SET_CODE_ALIASES[code] ?? code;
-  const found = await fetchJson<SetSummary[]>(
-    `${API}/es/sets?abbreviation.official=${encodeURIComponent(official)}`,
-    fetchFn,
-  );
-  const id = found[0]?.id;
+  const id = await setIdByCode(code, fetchFn);
   if (!id) return new Map();
-
   // La inglesa primero, para que la española la sustituya donde exista.
-  const details = await Promise.all(
-    ['en', 'es'].map((lang) =>
-      fetchJson<SetDetail>(`${API}/${lang}/sets/${encodeURIComponent(id)}`, fetchFn).catch(
-        (): SetDetail => ({}),
-      ),
-    ),
+  const languages = await Promise.all(
+    ['en', 'es'].map((language) => setCards(id, language, fetchFn).catch(() => [])),
   );
   const images = new Map<string, string>();
-  for (const detail of details) {
-    for (const card of detail.cards ?? []) {
-      if (card.image) images.set(normalizeCardNumber(card.localId), `${card.image}/low.webp`);
-    }
+  for (const { localId, image } of languages.flat()) {
+    if (image) images.set(normalizeCardNumber(localId), cardImageUrl(image, 'low.webp'));
   }
   if (images.size > 0) store(code, images);
   return images;
@@ -122,19 +89,14 @@ async function loadSetImages(code: string, fetchFn: Fetch): Promise<Map<string, 
 /** Foto de cada carta, por `set|número`. Las cartas sin foto no salen. */
 export async function loadCardImages(
   cards: CardRef[],
-  fetchFn: Fetch = (url) => fetch(url),
+  fetchFn: Fetch = browserFetch,
 ): Promise<Map<string, string>> {
   const lookups = cards.map(imageLookup).filter((l) => l !== null);
   const codes = [...new Set(lookups.map((l) => l.set))].filter((code) => code !== BASIC_ENERGY);
   const sets = await Promise.all(
     codes.map(async (code) => {
-      let set = setCache.get(code);
-      if (!set) {
-        set = loadSetImages(code, fetchFn);
-        setCache.set(code, set);
-        set.catch(() => setCache.delete(code));
-      }
-      return [code, await set.catch(() => new Map<string, string>())] as const;
+      const images = await loadSetImages(code, fetchFn).catch(() => new Map<string, string>());
+      return [code, images] as const;
     }),
   );
   const bySet = new Map(sets);
@@ -186,7 +148,7 @@ async function storeImages(urls: Map<string, string>, keys: string[], fetchFn: F
  */
 export async function saveCardImages(
   cards: CardRef[],
-  fetchFn: Fetch = (url) => fetch(url),
+  fetchFn: Fetch = browserFetch,
 ): Promise<number> {
   try {
     const keys = cardImageKeys(cards);
@@ -243,7 +205,7 @@ export function useCardImages(cards: CardRef[]): Map<string, string> {
       const urls = await loadCardImages(missing.map(refOf));
       if (!active) return;
       setRemote(urls);
-      if ((await storeImages(urls, missing, (url) => fetch(url))) > 0) await showStored();
+      if ((await storeImages(urls, missing, browserFetch)) > 0) await showStored();
     }
 
     load().catch(() => undefined);
@@ -254,9 +216,4 @@ export function useCardImages(cards: CardRef[]): Map<string, string> {
   }, [wanted]);
 
   return useMemo(() => new Map([...remote, ...local]), [remote, local]);
-}
-
-/** Solo para los tests: vacía la caché de expansiones. */
-export function clearCardImageCache(): void {
-  setCache.clear();
 }

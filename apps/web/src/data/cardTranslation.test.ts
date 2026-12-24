@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DeckCard } from '@pokehub/domain/types';
-import { clearTranslationCache, translateDeckCards } from './cardTranslation';
+import { translateDeckCards } from './cardTranslation';
+import { clearTcgdexCache } from './tcgdex';
 
 const card = (name: string, set: string, number: string, category: DeckCard['category']) => ({
   count: 1,
@@ -24,7 +25,7 @@ function fakeTcgdex() {
 }
 
 describe('translateDeckCards', () => {
-  beforeEach(clearTranslationCache);
+  beforeEach(clearTcgdexCache);
 
   it('traduce por expansión y número, y las energías básicas sin conexión', async () => {
     const fetchFn = fakeTcgdex();
