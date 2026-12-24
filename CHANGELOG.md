@@ -7,6 +7,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.29] - 2026-12-24
+
+### Added
+
+- **Amigos**: busca a otras personas por su nombre de usuario, mándales una solicitud y acepta o rechaza las que te lleguen. La barra avisa de las que tienes sin contestar.
+- Puedes bloquear a alguien (deja de encontrarte y de poder mandarte solicitudes) y elegir no salir en la búsqueda.
+
+### Changed
+
+- _Perfiles_ se llama ahora _Rivales_, y la estrella marca _favoritos_: son tus notas privadas, que no tienen que ver con los amigos con cuenta.
+
 ## [0.0.28] - 2026-12-24
 
 ### Added
