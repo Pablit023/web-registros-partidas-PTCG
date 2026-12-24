@@ -63,7 +63,7 @@ Y hay dos decisiones a propósito:
 ## Cómo se ha comprobado
 
 - Tests de la API (`apps/api/test`), también contra un PostgreSQL de verdad en la CI.
-- [CodeQL](https://codeql.github.com) con las reglas `security-extended`: cuatro avisos, revisados uno a uno, y ninguno es un fallo (el SHA-1 que pide Have I Been Pwned, un test, el nombre de una tabla que ya viene comprobado y el secreto de desarrollo). Desde ahora corre en cada pull request.
+- [CodeQL](https://codeql.github.com) con las reglas `security-extended`: cuatro avisos, revisados uno a uno, y ninguno era un fallo. Dos se han quitado cambiando el código; quedan un test y el SHA-1 que pide Have I Been Pwned, que no se usa para guardar contraseñas. Desde ahora corre en cada pull request.
 - [gitleaks](https://github.com/gitleaks/gitleaks) sobre todo el historial de Git: ningún secreto.
 - `pnpm audit`: ninguna vulnerabilidad conocida.
 
