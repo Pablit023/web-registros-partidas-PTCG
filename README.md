@@ -82,7 +82,7 @@ $env:PTCG_DATA_FILE = "$HOME\OneDrive\partidas-ptcg.json"; pnpm dev
 | Datos    | IndexedDB con Dexie, con consultas en vivo (`dexie-react-hooks`), y un archivo JSON en el ordenador escrito por un plugin de Vite |
 | Calidad  | Vitest, ESLint, Prettier y GitHub Actions                                                                                         |
 
-La lectura del log, de los mazos, la detección y las estadísticas son funciones puras en `src/domain/`, sin React ni base de datos, y tienen sus tests al lado.
+La lectura del log, de los mazos, la detección y las estadísticas son funciones puras en `packages/domain/`, sin React ni base de datos, y tienen sus tests al lado.
 
 ## ⚡ Puesta en marcha
 
@@ -113,7 +113,7 @@ pnpm format:check
 pnpm build
 ```
 
-Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, en `src/domain/__fixtures__/`.
+Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, en `packages/domain/src/__fixtures__/`.
 
 ## 🌍 Idiomas
 
@@ -121,19 +121,21 @@ La app está en **español**, **inglés**, **alemán**, **francés**, **italiano
 
 Los nombres de las cartas y el log no cambian: TCG Live escribe el log en español y la app lo lee así, sea cual sea el idioma de la pantalla.
 
-Para añadir un texto, ponlo en `src/i18n/es.ts` y en el archivo de cada idioma (`en.ts`, `de.ts`, `fr.ts`, `it.ts`, `pt.ts`); TypeScript avisa si falta en alguno. Para añadir un idioma, crea su archivo con las mismas claves y súmalo a `LANGUAGES` en `src/i18n/index.ts`.
+Para añadir un texto, ponlo en `apps/web/src/i18n/es.ts` y en el archivo de cada idioma (`en.ts`, `de.ts`, `fr.ts`, `it.ts`, `pt.ts`); TypeScript avisa si falta en alguno. Para añadir un idioma, crea su archivo con las mismas claves y súmalo a `LANGUAGES` en `packages/domain/src/settings.ts` y a los textos de `apps/web/src/i18n/index.ts`.
 
 ## 🗂️ Estructura del proyecto
 
 ```text
-src/
-├── domain/       # Lógica pura: lectura de log y mazos, detección, premios, estadísticas
-├── data/         # Base de datos local (Dexie), copia de seguridad y hooks de lectura
-├── components/   # Menú, selector de premios y piezas comunes
-├── pages/        # Una pantalla por archivo
-├── i18n/         # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
-└── styles.css
-server/           # Plugin de Vite que lee y escribe datos/partidas.json
+apps/
+└── web/              # La app de React
+    ├── src/
+    │   ├── modules/  # Una carpeta por sección: games, decks, profiles, settings
+    │   ├── components/ # Menú y piezas que usan varias secciones
+    │   ├── data/     # Base de datos local (Dexie), copia de seguridad y hooks de lectura
+    │   └── i18n/     # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
+    └── server/       # Plugins de Vite: archivo datos/partidas.json e iconos
+packages/
+└── domain/           # Lógica pura y tipos compartidos: log, mazos, detección, premios, estadísticas
 ```
 
 ## 🤝 Contribuir
