@@ -4,6 +4,10 @@
 export const LANGUAGES = ['es', 'en', 'de', 'fr', 'it', 'pt'] as const;
 export type Language = (typeof LANGUAGES)[number];
 
+export function isLanguage(value: unknown): value is Language {
+  return LANGUAGES.includes(value as Language);
+}
+
 export const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 

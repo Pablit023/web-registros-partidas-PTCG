@@ -11,6 +11,10 @@ import {
   type ZodTypeProvider,
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
+import { createAuth } from './auth/auth';
+import { createMailer, type SendMail } from './auth/mailer';
+import { createBreachCheck, type IsBreached } from './auth/passwords';
+import { authRoutes } from './auth/routes';
 import type { Config } from './config';
 import { type Db, ping } from './db/client';
 import { registerErrorHandlers } from './http/errors';
@@ -20,6 +24,10 @@ export interface AppOptions {
   config: Config;
   db: Db;
   requestsPerMinute?: number;
+  /** Multiplica los límites de intentos de las cuentas. */
+  limitFactor?: number;
+  sendMail?: SendMail;
+  isBreached?: IsBreached;
 }
 
 /** Monta la API sin ponerla a escuchar, para poder probarla entera en los tests. */
@@ -27,6 +35,9 @@ export async function buildApp({
   config,
   db,
   requestsPerMinute,
+  limitFactor = 1,
+  sendMail = createMailer(config),
+  isBreached = createBreachCheck(),
 }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({
     trustProxy: config.trustProxy,
@@ -42,8 +53,16 @@ export async function buildApp({
     transform: jsonSchemaTransform,
   });
 
+  const auth = createAuth({
+    config,
+    db,
+    sendMail,
+    onMailError: () => app.log.error('no se pudo mandar un correo'),
+  });
+
   await app.register(
     async (api) => {
+      await api.register(authRoutes, { prefix: '/auth', auth, config, isBreached, limitFactor });
       const routes = api.withTypeProvider<ZodTypeProvider>();
       routes.get(
         '/health',

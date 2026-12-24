@@ -1399,3 +1399,40 @@ details.collapsible[open] > summary {
 .home-all {
   margin: 0.75rem 0 0;
 }
+
+/* Cuenta */
+.account-card {
+  max-width: 26rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+}
+.account-card h1 {
+  margin-bottom: 1rem;
+}
+.account-card form > button,
+.account-settings form > button {
+  margin-top: 0.25rem;
+}
+.account-settings form {
+  max-width: 24rem;
+}
+.field > .field {
+  margin: 0;
+}
+.account-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 1.25rem 0 0;
+}
+.nav-account {
+  padding: 0.4rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.nav-account:hover {
+  color: var(--text);
+}

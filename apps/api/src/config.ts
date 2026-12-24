@@ -1,7 +1,9 @@
 // Configuración de la API, leída de las variables de entorno y comprobada al arrancar: si falta algo
 // o no vale, la API no arranca. Los secretos solo entran por aquí.
 
-import { resolve } from 'node:path';
+import { randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { z } from 'zod';
 
 const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
@@ -15,6 +17,11 @@ const envSchema = z.object({
   /** PostgreSQL. Sin ella, en desarrollo se usa una base de datos incrustada en DATA_DIR. */
   DATABASE_URL: z.string().optional(),
   DATA_DIR: z.string().default(resolve(import.meta.dirname, '../../../datos')),
+  /** Firma las sesiones y los enlaces de los correos. Al menos 32 caracteres al azar. */
+  AUTH_SECRET: z.string().min(32).optional(),
+  /** Servidor de correo, como smtps://usuario:clave@servidor:465. Sin él, salen por la consola. */
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+  MAIL_FROM: z.string().default('PokeHub <no-reply@localhost>'),
   /** Si la API está detrás de un proxy de confianza que pone la IP real en X-Forwarded-For. */
   TRUST_PROXY: flag.default(false),
 });
@@ -27,6 +34,9 @@ export interface Config {
   databaseUrl: string | null;
   dataDir: string;
   trustProxy: boolean;
+  authSecret: string;
+  smtpUrl: string | null;
+  mailFrom: string;
 }
 
 export class ConfigError extends Error {}
@@ -43,6 +53,8 @@ export function loadConfig(source: Record<string, string | undefined> = process.
   const values = parsed.data;
   if (values.NODE_ENV === 'production') {
     if (!values.DATABASE_URL) throw new ConfigError('En producción hace falta DATABASE_URL.');
+    if (!values.AUTH_SECRET) throw new ConfigError('En producción hace falta AUTH_SECRET.');
+    if (!values.SMTP_URL) throw new ConfigError('En producción hace falta SMTP_URL.');
     if (!values.APP_URL.startsWith('https://') && new URL(values.APP_URL).hostname !== 'localhost')
       throw new ConfigError('En producción APP_URL tiene que ser https.');
   }
@@ -54,5 +66,19 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     databaseUrl: values.DATABASE_URL ?? null,
     dataDir: values.DATA_DIR,
     trustProxy: values.TRUST_PROXY,
+    authSecret: values.AUTH_SECRET ?? developmentSecret(values.NODE_ENV, values.DATA_DIR),
+    smtpUrl: values.SMTP_URL ?? null,
+    mailFrom: values.MAIL_FROM,
   };
+}
+
+/** En desarrollo el secreto se inventa la primera vez y se guarda, para no perder la sesión al reiniciar. */
+function developmentSecret(env: string, dataDir: string): string {
+  const secret = randomBytes(32).toString('hex');
+  if (env === 'test') return secret;
+  const file = join(dataDir, 'secreto-desarrollo');
+  if (existsSync(file)) return readFileSync(file, 'utf8');
+  mkdirSync(dataDir, { recursive: true });
+  writeFileSync(file, secret, { mode: 0o600 });
+  return secret;
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { db } from '../data/db';
 import { startDiskSync, stopDiskSync, useDiskStatus } from '../data/diskSync';
+import { useSession } from '../data/session';
 import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, useT } from '../i18n';
 import { SECTIONS } from '../sections';
@@ -99,6 +100,7 @@ export function Layout() {
           <NavLink to="/ajustes" className="nav-link nav-settings">
             {t.nav.settings}
           </NavLink>
+          <AccountLink />
           <ActiveTournament />
           <DiskIndicator />
         </div>
@@ -142,5 +144,24 @@ function ActiveTournament() {
       <span className="tournament-mode-label">{t.nav.tournamentMode}</span>
       <span>{tournament.name}</span>
     </Link>
+  );
+}
+
+/** Tu cuenta, o el enlace para entrar en ella. */
+function AccountLink() {
+  const t = useT();
+  const session = useSession();
+  if (session.state === 'loading') return null;
+  if (session.state === 'signed-in') {
+    return (
+      <NavLink to="/ajustes?seccion=account" className="nav-account">
+        {session.user.username}
+      </NavLink>
+    );
+  }
+  return (
+    <NavLink to="/entrar" className="nav-link">
+      {t.nav.signIn}
+    </NavLink>
   );
 }

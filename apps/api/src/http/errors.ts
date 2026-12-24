@@ -12,6 +12,11 @@ export type ErrorCode =
   | 'conflict'
   | 'too_large'
   | 'too_many_requests'
+  | 'wrong_credentials'
+  | 'email_not_verified'
+  | 'username_taken'
+  | 'password_breached'
+  | 'invalid_token'
   | 'internal';
 
 export class HttpError extends Error {

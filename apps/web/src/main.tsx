@@ -2,6 +2,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Layout } from './components/Layout';
+import { refreshSession } from './data/session';
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from './modules/account/RecoveryPages';
+import { SignInPage } from './modules/account/SignInPage';
+import { SignUpPage } from './modules/account/SignUpPage';
 import { HomePage } from './modules/home/HomePage';
 import { DecksPage } from './modules/decks/DecksPage';
 import { GamePage } from './modules/games/GamePage';
@@ -36,6 +44,11 @@ const router = createBrowserRouter([
       { path: '/torneos/:id', element: <TournamentPage /> },
       { path: '/perfiles', element: <ProfilesPage /> },
       { path: '/perfiles/:usuario', element: <ProfilePage /> },
+      { path: '/entrar', element: <SignInPage /> },
+      { path: '/registro', element: <SignUpPage /> },
+      { path: '/verificar', element: <VerifyEmailPage /> },
+      { path: '/recuperar', element: <ForgotPasswordPage /> },
+      { path: '/restablecer', element: <ResetPasswordPage /> },
       { path: '/ajustes', element: <SettingsPage /> },
     ],
   },
@@ -43,6 +56,8 @@ const router = createBrowserRouter([
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Falta el elemento #root en index.html');
+
+void refreshSession();
 
 createRoot(root).render(
   <StrictMode>

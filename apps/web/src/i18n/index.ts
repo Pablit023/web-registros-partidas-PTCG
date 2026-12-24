@@ -2,7 +2,7 @@
 // navegador. Además se apunta en localStorage para que la app arranque ya en ese idioma, antes de
 // leer la base de datos.
 
-import { type Language, LANGUAGES } from '@pokehub/domain/settings';
+import { isLanguage, type Language, LANGUAGES } from '@pokehub/domain/settings';
 import { useSyncExternalStore } from 'react';
 import { de } from './de';
 import { en } from './en';
@@ -13,7 +13,7 @@ import { pt } from './pt';
 
 export type { Messages };
 
-export { LANGUAGES };
+export { isLanguage, LANGUAGES };
 export type { Language };
 
 /** Cada idioma se ofrece con su propio nombre, para que se encuentre aunque no se entienda el otro. */
@@ -36,10 +36,6 @@ const LOCALES: Record<Language, string> = {
   pt: 'pt-PT',
 };
 const STORAGE_KEY = 'idioma';
-
-export function isLanguage(value: unknown): value is Language {
-  return LANGUAGES.includes(value as Language);
-}
 
 /** El primer idioma del navegador que tiene la app. Si no tiene ninguno, inglés. */
 export function browserLanguage(preferred: readonly string[] = navigatorLanguages()): Language {

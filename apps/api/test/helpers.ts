@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
 import { buildApp } from '../src/app';
+import type { Mail } from '../src/auth/mailer';
 import { type Config, loadConfig } from '../src/config';
 import { type Database, openDatabase } from '../src/db/client';
 
@@ -31,7 +32,66 @@ export async function testDatabase(): Promise<Database> {
   };
 }
 
+/** Una persona usando la web: guarda sus cookies y manda el origen correcto. */
+export class Client {
+  private cookies = new Map<string, string>();
+
+  constructor(
+    private readonly t: TestApp,
+    readonly username: string = '',
+  ) {}
+
+  get email(): string {
+    return `${this.username.toLowerCase()}@example.com`;
+  }
+
+  async send(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, payload?: object) {
+    const response = await this.t.app.inject({
+      method,
+      url: `/api/v1${path}`,
+      headers: {
+        origin: APP_URL,
+        cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join('; '),
+      },
+      payload,
+    });
+    for (const cookie of response.cookies) {
+      if (cookie.maxAge === 0) this.cookies.delete(cookie.name);
+      else this.cookies.set(cookie.name, encodeURIComponent(cookie.value));
+    }
+    return response;
+  }
+
+  get = (path: string) => this.send('GET', path);
+  post = (path: string, payload: object = {}) => this.send('POST', path, payload);
+  put = (path: string, payload: object) => this.send('PUT', path, payload);
+  patch = (path: string, payload: object) => this.send('PATCH', path, payload);
+  delete = (path: string) => this.send('DELETE', path);
+}
+
+export const PASSWORD = 'una clave de prueba';
+
+/** El código del último correo que le llegó a alguien. */
+export function lastToken(t: TestApp, email: string): string {
+  const mail = t.mails.findLast((m) => m.to === email);
+  const token = mail?.text.match(/#token=(\S+)/)?.[1];
+  if (!token) throw new Error(`No hay ningún código para ${email}`);
+  return decodeURIComponent(token);
+}
+
+/** Crea una cuenta, verifica su correo y entra. */
+export async function signedIn(t: TestApp, username: string): Promise<Client> {
+  const client = new Client(t, username);
+  const { email } = client;
+  await client.post('/auth/sign-up', { email, username, password: PASSWORD });
+  await client.post('/auth/verify-email', { token: lastToken(t, email) });
+  const response = await client.post('/auth/sign-in', { email, password: PASSWORD });
+  if (response.statusCode !== 200) throw new Error(`No se pudo entrar: ${response.body}`);
+  return client;
+}
+
 export interface TestApp {
+  mails: Mail[];
   app: FastifyInstance;
   database: Database;
   close: () => Promise<void>;
@@ -42,15 +102,20 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
 }
 
 export async function testApp(
-  options: { config?: Partial<Config>; requestsPerMinute?: number } = {},
+  options: { config?: Partial<Config>; requestsPerMinute?: number; limitFactor?: number } = {},
 ): Promise<TestApp> {
   const database = await testDatabase();
+  const mails: Mail[] = [];
   const app = await buildApp({
     config: testConfig(options.config),
     db: database.db,
     requestsPerMinute: options.requestsPerMinute ?? 100_000,
+    limitFactor: options.limitFactor ?? 1000,
+    sendMail: async (mail) => void mails.push(mail),
+    isBreached: async (password) => password === 'contraseña-filtrada',
   });
   return {
+    mails,
     app,
     database,
     close: async () => {

@@ -75,6 +75,14 @@ Lo escribe el propio servidor de Vite (`pnpm dev` o `pnpm preview`) en `/api/dat
 $env:PTCG_DATA_FILE = "$HOME\OneDrive\partidas-ptcg.json"; pnpm dev
 ```
 
+## 👤 Cuentas
+
+En _Entrar_ puedes crear una cuenta con un nombre de usuario, un correo y una contraseña. Hay que confirmar el correo con un enlace que vale 1 hora. En _Ajustes > Cuenta_ se cambia la contraseña y se cierran las sesiones.
+
+En desarrollo no se manda ningún correo: el enlace sale en la terminal donde has ejecutado `pnpm dev`. Para mandarlos de verdad, pon `SMTP_URL` (ver `.env.example`).
+
+Las cuentas usan [Better Auth](https://better-auth.com): se guarda en esta base de datos, sin depender de otro servicio, funciona con Fastify, Drizzle y PostgreSQL y trae resueltas las contraseñas (scrypt) y las sesiones. Solo están abiertas las rutas que usa la web.
+
 ## 🧰 Tecnología
 
 | Parte    | Con qué                                                                                                                           |

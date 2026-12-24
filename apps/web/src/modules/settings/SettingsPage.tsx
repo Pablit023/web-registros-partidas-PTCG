@@ -14,6 +14,7 @@ import {
   type Language,
   useT,
 } from '../../i18n';
+import { AccountSettings } from '../account/AccountSettings';
 import { DEFAULT_VOLUME, playSound } from '../../sound';
 import { applyTheme, type Theme } from '../../theme';
 import {
@@ -27,7 +28,7 @@ import {
 } from '../../typography';
 
 /** Las secciones de Ajustes, cada una en su pestaña. La elegida va en la URL (?seccion=…). */
-const TABS = ['general', 'appearance', 'sound', 'data'] as const;
+const TABS = ['general', 'account', 'appearance', 'sound', 'data'] as const;
 type Tab = (typeof TABS)[number];
 
 function isTab(value: unknown): value is Tab {
@@ -69,6 +70,7 @@ export function SettingsPage() {
         <PlayerNameForm key={playerName} initial={playerName} />
       </>
     ),
+    account: <AccountSettings />,
     appearance: (
       <>
         <ThemeSection />
