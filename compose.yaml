@@ -1,0 +1,18 @@
+# PostgreSQL para desarrollar (`pnpm db:up`). Es opcional: sin él, la API usa una base de datos
+# incrustada en la carpeta datos/. Solo escucha en este equipo.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pokehub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-pokehub-local}
+      POSTGRES_DB: pokehub
+    ports: ['127.0.0.1:5432:5432']
+    volumes: ['pokehub-db:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U pokehub']
+      interval: 2s
+      retries: 20
+
+volumes:
+  pokehub-db:
