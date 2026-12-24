@@ -7,6 +7,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.36] - 2026-12-24
+
+### Added
+
+- En _Ajustes > Cuenta_: descargar en un archivo todo lo que se guarda de ti y borrar la cuenta, con la contraseña.
+- **Privacidad** (`/privacidad`): qué se guarda, para qué, quién lo ve y durante cuánto tiempo. Se puede leer sin cuenta.
+
 ## [0.0.35] - 2026-12-24
 
 ### Added
