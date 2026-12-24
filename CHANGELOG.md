@@ -7,6 +7,26 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.37] - 2026-12-24
+
+### Added
+
+- Un correo avisa cuando cambia la contraseña de tu cuenta.
+- `SECURITY.md`, con cómo avisar de un fallo, y `docs/seguridad.md`, con el modelo de amenazas y la revisión con OWASP Top 10:2025 y ASVS.
+- Análisis de código con CodeQL en cada pull request.
+
+### Changed
+
+- Los correos en francés y portugués tratan de usted, como el resto de la app.
+- `TRUST_PROXY` es ahora el número de proxies de confianza, no `true` o `false`.
+
+### Security
+
+- Los límites de intentos no se pueden saltar inventando direcciones, ni cambiando de dirección IPv6 dentro de la misma red.
+- Cada cuenta tiene un máximo de espacio.
+- Las cuentas sin confirmar se borran en un día, y las sesiones y los códigos, al caducar.
+- La API apunta lo que puede ser un ataque, sin datos personales.
+
 ## [0.0.36] - 2026-12-24
 
 ### Added
