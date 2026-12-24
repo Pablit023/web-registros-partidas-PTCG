@@ -7,6 +7,16 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.27] - 2026-12-24
+
+### Added
+
+- API de los datos de cada cuenta: partidas, mazos, torneos, mazos del meta, rivales y ajustes. De momento la app no la usa.
+
+### Security
+
+- Cada cuenta solo llega a sus datos: la clave de todas las tablas empieza por el dueño, que sale siempre de la sesión. Pedir algo de otra persona responde lo mismo que pedir algo que no existe.
+
 ## [0.0.26] - 2026-12-24
 
 ### Added
