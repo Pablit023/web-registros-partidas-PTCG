@@ -1,7 +1,10 @@
 import { join } from 'node:path';
 import { buildApp } from './app';
 import { ConfigError, loadConfig } from './config';
+import { cleanUp } from './db/cleanup';
 import { openDatabase } from './db/client';
+
+const CLEAN_EVERY = 60 * 60 * 1000;
 
 async function start() {
   const config = loadConfig();
@@ -10,6 +13,11 @@ async function start() {
     dir: join(config.dataDir, 'pokehub-db'),
   });
   const app = await buildApp({ config, db: database.db });
+
+  const clean = () =>
+    cleanUp(database.db).catch((err: unknown) => app.log.error({ err }, 'no se pudo limpiar'));
+  void clean();
+  setInterval(() => void clean(), CLEAN_EVERY).unref();
 
   let closing = false;
   const stop = async () => {

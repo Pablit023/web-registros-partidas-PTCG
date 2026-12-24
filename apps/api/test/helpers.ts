@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import pg from 'pg';
-import { buildApp } from '../src/app';
+import { type AppOptions, buildApp } from '../src/app';
 import type { Mail } from '../src/auth/mailer';
 import { type Config, loadConfig } from '../src/config';
 import { type Database, openDatabase } from '../src/db/client';
@@ -102,7 +102,12 @@ export function testConfig(overrides: Partial<Config> = {}): Config {
 }
 
 export async function testApp(
-  options: { config?: Partial<Config>; requestsPerMinute?: number; limitFactor?: number } = {},
+  options: {
+    config?: Partial<Config>;
+    requestsPerMinute?: number;
+    limitFactor?: number;
+    logStream?: AppOptions['logStream'];
+  } = {},
 ): Promise<TestApp> {
   const database = await testDatabase();
   const mails: Mail[] = [];
@@ -112,6 +117,7 @@ export async function testApp(
     requestsPerMinute: options.requestsPerMinute ?? 100_000,
     limitFactor: options.limitFactor ?? 1000,
     sendMail: async (mail) => void mails.push(mail),
+    logStream: options.logStream,
     isBreached: async (password) => password === 'contraseña-filtrada',
   });
   return {

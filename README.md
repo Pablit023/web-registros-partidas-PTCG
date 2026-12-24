@@ -15,6 +15,7 @@ Tu sitio para todo lo de Pokémon TCG. Registra y analiza tus partidas de **Pok�
 - **[Tests y comprobaciones](#-tests-y-comprobaciones)**
 - **[Idiomas](#-idiomas)**
 - **[Estructura del proyecto](#-estructura-del-proyecto)**
+- **[Seguridad](#-seguridad)**
 
 ## 📦 Qué hace
 
@@ -149,6 +150,10 @@ apps/
 packages/
 └── domain/           # Lógica pura y tipos compartidos: log, mazos, detección, premios, estadísticas
 ```
+
+## 🔒 Seguridad
+
+Cómo avisar de un fallo, en [SECURITY.md](SECURITY.md). El modelo de amenazas y la revisión con OWASP, en [docs/seguridad.md](docs/seguridad.md).
 
 ## 🤝 Contribuir
 

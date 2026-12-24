@@ -13,28 +13,18 @@ import { username } from 'better-auth/plugins/username';
 import type { Config } from '../config';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
-import { composeMail, mailLanguage, type MailKind, type SendMail } from './mailer';
+import type { AccountMail, MailKind } from './mailer';
 
 const HOUR = 60 * 60;
 const DAY = 24 * HOUR;
 
 export const AUTH_PATH = '/api/v1/auth';
 
-export function createAuth(options: {
-  config: Config;
-  db: Db;
-  sendMail: SendMail;
-  onMailError: (error: unknown) => void;
-}) {
-  const { config, db, sendMail, onMailError } = options;
+export function createAuth(options: { config: Config; db: Db; mail: AccountMail }) {
+  const { config, db } = options;
 
-  /**
-   * Manda el correo sin esperar a que salga: si se esperase, lo que tarda la respuesta diría si el
-   * correo está registrado.
-   */
   const mail = (kind: MailKind, to: string, path: string, request: Request | undefined) => {
-    const language = mailLanguage(request?.headers.get('accept-language'));
-    sendMail(composeMail(kind, language, to, `${config.appUrl}${path}`)).catch(onMailError);
+    options.mail(kind, to, path, request?.headers.get('accept-language'));
     return Promise.resolve();
   };
 
@@ -71,6 +61,8 @@ export function createAuth(options: {
       // Los códigos van detrás de #, que el navegador no manda a ningún servidor.
       sendResetPassword: ({ user, token }, request) =>
         mail('reset', user.email, `/restablecer#token=${encodeURIComponent(token)}`, request),
+      // Si no ha sido su dueño quien la ha cambiado, que se entere.
+      onPasswordReset: ({ user }, request) => mail('changed', user.email, '/recuperar', request),
       onExistingUserSignUp: ({ user }, request) =>
         mail('existing', user.email, '/recuperar', request),
     },

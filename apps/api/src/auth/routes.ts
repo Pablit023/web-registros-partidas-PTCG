@@ -13,10 +13,12 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Config } from '../config';
 import type { Db } from '../db/client';
+import { clientKey } from '../http/clientIp';
 import { HttpError } from '../http/errors';
 import { limitAttempts } from '../http/limiter';
 import { deleteAccount } from './account';
 import { type Auth, AUTH_PATH } from './auth';
+import type { AccountMail } from './mailer';
 import type { IsBreached } from './passwords';
 import { readUser, userSchema } from './session';
 
@@ -33,13 +35,14 @@ export interface AuthRoutesOptions {
   auth: Auth;
   db: Db;
   config: Config;
+  mail: AccountMail;
   isBreached: IsBreached;
   /** Multiplica los límites de intentos. Solo lo cambian los tests. */
   limitFactor: number;
 }
 
 export async function authRoutes(app: FastifyInstance, options: AuthRoutesOptions): Promise<void> {
-  const { auth, db, config, isBreached, limitFactor } = options;
+  const { auth, db, config, mail, isBreached, limitFactor } = options;
   const routes = app.withTypeProvider<ZodTypeProvider>();
 
   const limit = (max: number, minutes: number, key?: (request: FastifyRequest) => string) =>
@@ -47,7 +50,7 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
 
   const byEmail = (request: FastifyRequest) =>
     (request.body as { email: string }).email.toLowerCase();
-  const byEmailAndIp = (request: FastifyRequest) => `${byEmail(request)}|${request.ip}`;
+  const byEmailAndIp = (request: FastifyRequest) => `${byEmail(request)}|${clientKey(request)}`;
 
   /** Pasa la petición a Better Auth y copia sus cookies. Sus errores se quedan en un código. */
   async function forward(
@@ -186,6 +189,7 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
         token: request.body.token,
         newPassword: password,
       });
+      app.securityLog(request, 'password_reset');
       return OK;
     },
   );
@@ -201,7 +205,8 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
     },
     async (request, reply) => {
       const { currentPassword, password } = request.body;
-      if (!(await readUser(auth, request))) throw new HttpError(401, 'unauthorized');
+      const user = await readUser(auth, request);
+      if (!user) throw new HttpError(401, 'unauthorized');
       await rejectBreached(password);
       await forward(request, reply, '/change-password', {
         currentPassword,
@@ -209,6 +214,8 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
         // Cierra las demás sesiones y renueva esta.
         revokeOtherSessions: true,
       });
+      app.securityLog(request, 'password_changed');
+      mail('changed', user.email, '/recuperar', request.headers['accept-language']);
       return OK;
     },
   );
@@ -225,6 +232,7 @@ export async function authRoutes(app: FastifyInstance, options: AuthRoutesOption
       if (!user) throw new HttpError(401, 'unauthorized');
       await forward(request, reply, '/verify-password', request.body);
       await deleteAccount(db, user.id);
+      app.securityLog(request, 'account_deleted');
       // La sesión ya no existe: solo queda quitar la cookie.
       await forward(request, reply, '/sign-out', {});
       return OK;

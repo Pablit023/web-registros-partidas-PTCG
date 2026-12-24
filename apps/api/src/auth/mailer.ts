@@ -26,7 +26,7 @@ export function createMailer(config: Config): SendMail {
   };
 }
 
-export type MailKind = 'verify' | 'reset' | 'existing';
+export type MailKind = 'verify' | 'reset' | 'existing' | 'changed';
 
 const TEXTS: Record<Language, Record<MailKind, { subject: string; body: string; end: string }>> = {
   es: {
@@ -45,6 +45,11 @@ const TEXTS: Record<Language, Record<MailKind, { subject: string; body: string; 
       body: 'Alguien ha intentado crear una cuenta con este correo, que ya tiene una. Si eras tú, entra o recupera la contraseña aquí:',
       end: 'Si no eras tú, no hagas nada.',
     },
+    changed: {
+      subject: 'Tu contraseña ha cambiado',
+      body: 'Se ha cambiado la contraseña de tu cuenta. Si no has sido tú, pon otra ahora mismo aquí:',
+      end: 'Si has sido tú, no hagas nada.',
+    },
   },
   en: {
     verify: {
@@ -61,6 +66,11 @@ const TEXTS: Record<Language, Record<MailKind, { subject: string; body: string; 
       subject: 'You already have an account',
       body: 'Someone tried to create an account with this email, which already has one. If it was you, sign in or reset your password here:',
       end: "If it wasn't you, do nothing.",
+    },
+    changed: {
+      subject: 'Your password has changed',
+      body: "The password of your account has been changed. If it wasn't you, set a new one right away here:",
+      end: 'If it was you, do nothing.',
     },
   },
   de: {
@@ -79,22 +89,32 @@ const TEXTS: Record<Language, Record<MailKind, { subject: string; body: string; 
       body: 'Jemand wollte mit dieser Adresse ein Konto anlegen, sie hat aber schon eins. Falls du es warst, melde dich hier an oder setze dein Passwort zurück:',
       end: 'Falls du es nicht warst, musst du nichts tun.',
     },
+    changed: {
+      subject: 'Dein Passwort wurde geändert',
+      body: 'Das Passwort deines Kontos wurde geändert. Falls du es nicht warst, setze hier sofort ein neues:',
+      end: 'Falls du es warst, musst du nichts tun.',
+    },
   },
   fr: {
     verify: {
-      subject: 'Confirme ton adresse e-mail',
-      body: 'Pour terminer la création de ton compte, ouvre ce lien (valable 1 heure) :',
-      end: "Si tu n'as pas créé de compte, ne fais rien.",
+      subject: 'Confirmez votre adresse e-mail',
+      body: 'Pour terminer la création de votre compte, ouvrez ce lien (valable 1 heure) :',
+      end: "Si vous n'avez pas créé de compte, ne faites rien.",
     },
     reset: {
-      subject: 'Change ton mot de passe',
-      body: 'Pour choisir un nouveau mot de passe, ouvre ce lien (valable 1 heure, une seule fois) :',
-      end: "Si tu n'as rien demandé, ne fais rien : ton mot de passe ne change pas.",
+      subject: 'Changez votre mot de passe',
+      body: 'Pour choisir un nouveau mot de passe, ouvrez ce lien (valable 1 heure, une seule fois) :',
+      end: "Si vous n'avez rien demandé, ne faites rien : votre mot de passe ne change pas.",
     },
     existing: {
-      subject: 'Tu as déjà un compte',
-      body: "Quelqu'un a essayé de créer un compte avec cette adresse, qui en a déjà un. Si c'était toi, connecte-toi ou réinitialise ton mot de passe ici :",
-      end: "Si ce n'était pas toi, ne fais rien.",
+      subject: 'Vous avez déjà un compte',
+      body: "Quelqu'un a essayé de créer un compte avec cette adresse, qui en a déjà un. Si c'était vous, connectez-vous ou réinitialisez votre mot de passe ici :",
+      end: "Si ce n'était pas vous, ne faites rien.",
+    },
+    changed: {
+      subject: 'Votre mot de passe a changé',
+      body: "Le mot de passe de votre compte a été modifié. Si ce n'était pas vous, choisissez-en un autre tout de suite ici :",
+      end: "Si c'était vous, ne faites rien.",
     },
   },
   it: {
@@ -113,22 +133,32 @@ const TEXTS: Record<Language, Record<MailKind, { subject: string; body: string; 
       body: 'Qualcuno ha provato a creare un account con questa e-mail, che ne ha già uno. Se eri tu, accedi o reimposta la password qui:',
       end: 'Se non eri tu, non fare nulla.',
     },
+    changed: {
+      subject: 'La tua password è cambiata',
+      body: "La password del tuo account è stata cambiata. Se non sei stato tu, impostane subito un'altra qui:",
+      end: 'Se sei stato tu, non fare nulla.',
+    },
   },
   pt: {
     verify: {
-      subject: 'Confirma o teu e-mail',
-      body: 'Para acabar de criar a conta, abre esta ligação (válida durante 1 hora):',
-      end: 'Se não criaste uma conta, não faças nada.',
+      subject: 'Confirme o seu e-mail',
+      body: 'Para acabar de criar a conta, abra esta ligação (válida durante 1 hora):',
+      end: 'Se não criou uma conta, não faça nada.',
     },
     reset: {
-      subject: 'Muda a tua palavra-passe',
-      body: 'Para definir uma nova palavra-passe, abre esta ligação (válida 1 hora e uma só vez):',
-      end: 'Se não foste tu que pediste, não faças nada: a palavra-passe continua igual.',
+      subject: 'Mude a sua palavra-passe',
+      body: 'Para definir uma nova palavra-passe, abra esta ligação (válida 1 hora e uma só vez):',
+      end: 'Se não foi o próprio a pedir, não faça nada: a palavra-passe continua igual.',
     },
     existing: {
-      subject: 'Já tens uma conta',
-      body: 'Alguém tentou criar uma conta com este e-mail, que já tem uma. Se foste tu, entra ou recupera a palavra-passe aqui:',
-      end: 'Se não foste tu, não faças nada.',
+      subject: 'Já tem uma conta',
+      body: 'Alguém tentou criar uma conta com este e-mail, que já tem uma. Se foi o próprio, entre ou recupere a palavra-passe aqui:',
+      end: 'Se não foi o próprio, não faça nada.',
+    },
+    changed: {
+      subject: 'A sua palavra-passe mudou',
+      body: 'A palavra-passe da sua conta foi alterada. Se não foi o próprio, defina já outra aqui:',
+      end: 'Se foi o próprio, não faça nada.',
     },
   },
 };
@@ -142,4 +172,26 @@ export function mailLanguage(header: string | null | undefined): Language {
 export function composeMail(kind: MailKind, language: Language, to: string, url: string): Mail {
   const { subject, body, end } = TEXTS[language][kind];
   return { to, subject: `PokeHub: ${subject}`, text: `${body}\n\n${url}\n\n${end}` };
+}
+
+export type AccountMail = (
+  kind: MailKind,
+  to: string,
+  path: string,
+  acceptLanguage: string | null | undefined,
+) => void;
+
+/**
+ * Manda los correos de las cuentas sin esperar a que salgan: si se esperase, lo que tarda la respuesta
+ * diría si el correo está registrado.
+ */
+export function createAccountMail(
+  config: Config,
+  sendMail: SendMail,
+  onError: () => void,
+): AccountMail {
+  return (kind, to, path, acceptLanguage) => {
+    const language = mailLanguage(acceptLanguage);
+    sendMail(composeMail(kind, language, to, `${config.appUrl}${path}`)).catch(onError);
+  };
 }

@@ -4,6 +4,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance } from 'fastify';
 import type { Config } from '../config';
+import { clientKey } from './clientIp';
 import { HttpError } from './errors';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -40,7 +41,11 @@ export async function registerSecurity(
       config.env === 'production' ? { maxAge: 31_536_000, includeSubDomains: true } : false,
   });
 
-  await app.register(rateLimit, { max: requestsPerMinute, timeWindow: '1 minute' });
+  await app.register(rateLimit, {
+    max: requestsPerMinute,
+    timeWindow: '1 minute',
+    keyGenerator: clientKey,
+  });
 
   // Las sesiones van en una cookie, así que un cambio solo vale si lo pide la propia web (CSRF). No se
   // activa CORS: otras páginas no pueden leer las respuestas.

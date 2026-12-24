@@ -5,7 +5,7 @@ import { META_SEED } from '@pokehub/domain/metaSeed';
 import { newProfile } from '@pokehub/domain/profiles';
 import type { AccountSettings, AccountTables, Change, TableName } from '@pokehub/domain/sync';
 import type { Game } from '@pokehub/domain/types';
-import { and, asc, count, eq, gt, type InferSelectModel, sql } from 'drizzle-orm';
+import { and, asc, count, eq, getTableColumns, gt, type InferSelectModel, sql } from 'drizzle-orm';
 import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
 import { randomUUID } from 'node:crypto';
 import type { SessionUser } from '../auth/session';
@@ -38,6 +38,9 @@ export const MAX_ROWS: Record<TableName, number> = {
   collection: 100_000,
   wants: 2_000,
 };
+
+/** Y cuánto puede ocupar en cada una: son miles de partidas con su log. */
+const MAX_BYTES = 200 * 1024 * 1024;
 
 const INSERT_BATCH = 500;
 
@@ -250,13 +253,23 @@ export async function checkQuotas(
   tx: Tx,
   owner: string,
   tables: Iterable<TableName>,
+  maxBytes = MAX_BYTES,
 ): Promise<void> {
-  for (const table of tables) {
-    const [rows] = await tx
-      .select({ total: count() })
-      .from(TABLES[table])
-      .where(owned(TABLES[table], owner));
-    if ((rows?.total ?? 0) > MAX_ROWS[table]) throw new HttpError(413, 'too_large');
+  for (const name of tables) {
+    const table = TABLES[name];
+    // Lo que ocupa cada texto o JSON ya guardado (comprimido), sin tener que leerlo.
+    const sizes = Object.values(getTableColumns(table))
+      .filter((column) => column.dataType === 'string' || column.dataType === 'json')
+      .map((column) => sql`coalesce(pg_column_size(${column}), 0)`);
+    const [used] = await tx
+      .select({
+        rows: count(),
+        bytes: sql`coalesce(sum(${sql.join(sizes, sql` + `)}), 0)`.mapWith(Number),
+      })
+      .from(table)
+      .where(owned(table, owner));
+    if (used && (used.rows > MAX_ROWS[name] || used.bytes > maxBytes))
+      throw new HttpError(413, 'too_large');
   }
 }
 

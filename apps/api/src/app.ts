@@ -13,7 +13,7 @@ import {
 import { z } from 'zod';
 import { accountRoutes } from './auth/account';
 import { createAuth } from './auth/auth';
-import { createMailer, type SendMail } from './auth/mailer';
+import { createAccountMail, createMailer, type SendMail } from './auth/mailer';
 import { createBreachCheck, type IsBreached } from './auth/passwords';
 import { authRoutes } from './auth/routes';
 import { requireUser } from './auth/session';
@@ -24,6 +24,7 @@ import { peopleRoutes } from './social/routes';
 import { type Db, ping } from './db/client';
 import { registerErrorHandlers } from './http/errors';
 import { registerSecurity } from './http/security';
+import { registerSecurityLog } from './http/securityLog';
 
 export interface AppOptions {
   config: Config;
@@ -33,6 +34,8 @@ export interface AppOptions {
   limitFactor?: number;
   sendMail?: SendMail;
   isBreached?: IsBreached;
+  /** Dónde escribir el registro. Solo lo cambian los tests. */
+  logStream?: { write: (line: string) => void };
 }
 
 /** Monta la API sin ponerla a escuchar, para poder probarla entera en los tests. */
@@ -43,14 +46,16 @@ export async function buildApp({
   limitFactor = 1,
   sendMail = createMailer(config),
   isBreached = createBreachCheck(),
+  logStream,
 }: AppOptions): Promise<FastifyInstance> {
   const app = Fastify({
-    trustProxy: config.trustProxy,
+    trustProxy: (_address, hop) => hop < config.trustedProxies,
     bodyLimit: 1024 * 1024,
-    logger: loggerOptions(config),
+    logger: loggerOptions(config, logStream),
   });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+  registerSecurityLog(app, config.authSecret);
   registerErrorHandlers(app);
   await registerSecurity(app, config, requestsPerMinute);
   await app.register(swagger, {
@@ -58,12 +63,10 @@ export async function buildApp({
     transform: jsonSchemaTransform,
   });
 
-  const auth = createAuth({
-    config,
-    db,
-    sendMail,
-    onMailError: () => app.log.error('no se pudo mandar un correo'),
-  });
+  const mail = createAccountMail(config, sendMail, () =>
+    app.log.error('no se pudo mandar un correo'),
+  );
+  const auth = createAuth({ config, db, mail });
 
   await app.register(
     async (api) => {
@@ -72,6 +75,7 @@ export async function buildApp({
         auth,
         db,
         config,
+        mail,
         isBreached,
         limitFactor,
       });
@@ -105,9 +109,13 @@ export async function buildApp({
 }
 
 /** El registro interno, sin contraseñas, tokens ni datos personales. */
-function loggerOptions(config: Config): FastifyServerOptions['logger'] {
-  if (config.env === 'test') return false;
+function loggerOptions(
+  config: Config,
+  stream: AppOptions['logStream'],
+): FastifyServerOptions['logger'] {
+  if (config.env === 'test' && !stream) return false;
   return {
+    ...(stream && { stream }),
     level: config.env === 'production' ? 'info' : 'warn',
     serializers: {
       // Ni las cabeceras ni la dirección completa, que puede llevar un token o una búsqueda.

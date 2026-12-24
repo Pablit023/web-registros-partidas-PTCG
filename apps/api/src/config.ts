@@ -6,8 +6,6 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
 
-const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
-
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   HOST: z.string().default('127.0.0.1'),
@@ -22,8 +20,11 @@ const envSchema = z.object({
   /** Servidor de correo, como smtps://usuario:clave@servidor:465. Sin él, salen por la consola. */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
   MAIL_FROM: z.string().default('PokeHub <no-reply@localhost>'),
-  /** Si la API está detrás de un proxy de confianza que pone la IP real en X-Forwarded-For. */
-  TRUST_PROXY: flag.default(false),
+  /**
+   * Cuántos proxies de confianza hay delante de la API. De X-Forwarded-For solo se cree lo que ponen
+   * ellos: lo demás lo escribe quien llama, y le serviría para saltarse los límites de intentos.
+   */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
 });
 
 export interface Config {
@@ -33,7 +34,7 @@ export interface Config {
   appUrl: string;
   databaseUrl: string | null;
   dataDir: string;
-  trustProxy: boolean;
+  trustedProxies: number;
   authSecret: string;
   smtpUrl: string | null;
   mailFrom: string;
@@ -65,7 +66,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     appUrl: new URL(values.APP_URL).origin,
     databaseUrl: values.DATABASE_URL ?? null,
     dataDir: values.DATA_DIR,
-    trustProxy: values.TRUST_PROXY,
+    trustedProxies: values.TRUST_PROXY,
     authSecret: values.AUTH_SECRET ?? developmentSecret(values.NODE_ENV, values.DATA_DIR),
     smtpUrl: values.SMTP_URL ?? null,
     mailFrom: values.MAIL_FROM,

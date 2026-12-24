@@ -2,6 +2,7 @@
 // sin detalles.
 
 import type { FastifyInstance } from 'fastify';
+import type { SecurityEvent } from './securityLog';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 
 export type ErrorCode =
@@ -33,6 +34,16 @@ export const unauthorized = () => new HttpError(401, 'unauthorized');
 export const invalidData = () => new HttpError(400, 'invalid_data');
 export const conflict = () => new HttpError(409, 'conflict');
 
+/** Los errores que pueden ser señal de un ataque. */
+const SUSPICIOUS = [
+  'wrong_credentials',
+  'invalid_token',
+  'forbidden_origin',
+  'too_many_requests',
+] as const satisfies (ErrorCode & SecurityEvent)[];
+const isSuspicious = (code: string): code is (typeof SUSPICIOUS)[number] =>
+  (SUSPICIOUS as readonly string[]).includes(code);
+
 export function registerErrorHandlers(app: FastifyInstance): void {
   app.setNotFoundHandler((_request, reply) => {
     void reply.status(404).send({ error: { code: 'not_found' } });
@@ -40,6 +51,7 @@ export function registerErrorHandlers(app: FastifyInstance): void {
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof HttpError) {
+      if (isSuspicious(error.code)) app.securityLog(request, error.code);
       return reply.status(error.statusCode).send({ error: { code: error.code } });
     }
     if (hasZodFastifySchemaValidationErrors(error)) {
@@ -48,7 +60,10 @@ export function registerErrorHandlers(app: FastifyInstance): void {
       return reply.status(400).send({ error: { code: 'invalid_data', fields } });
     }
     const status = (error as { statusCode?: number }).statusCode ?? 500;
-    if (status === 429) return reply.status(429).send({ error: { code: 'too_many_requests' } });
+    if (status === 429) {
+      app.securityLog(request, 'too_many_requests');
+      return reply.status(429).send({ error: { code: 'too_many_requests' } });
+    }
     if (status === 413) return reply.status(413).send({ error: { code: 'too_large' } });
     if (status >= 400 && status < 500) {
       return reply.status(status).send({ error: { code: 'invalid_data' } });

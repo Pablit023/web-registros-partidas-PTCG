@@ -3,6 +3,7 @@
 // cuentas se llevan en memoria: vale mientras la API sea un solo proceso.
 
 import type { FastifyRequest } from 'fastify';
+import { clientKey } from './clientIp';
 import { HttpError } from './errors';
 
 const MAX_KEYS = 50_000;
@@ -44,7 +45,7 @@ export class Limiter {
 export function limitAttempts(
   max: number,
   minutes: number,
-  key: (request: FastifyRequest) => string = (request) => request.ip,
+  key: (request: FastifyRequest) => string = clientKey,
 ) {
   const limiter = new Limiter(max, minutes * 60_000);
   return async (request: FastifyRequest): Promise<void> => {

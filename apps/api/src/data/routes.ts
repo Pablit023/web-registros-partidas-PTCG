@@ -92,7 +92,7 @@ export async function dataRoutes(
     {
       bodyLimit: IMPORT_LIMIT,
       // Antes de leer el cuerpo, que puede ser muy grande.
-      onRequest: limitAttempts(20 * limitFactor, 60, (request) => request.user.id),
+      onRequest: limitAttempts(10 * limitFactor, 60, (request) => request.user.id),
       schema: { body: importSchema, response: { 200: z.object({ revision: z.number() }) } },
     },
     async (request) => {
