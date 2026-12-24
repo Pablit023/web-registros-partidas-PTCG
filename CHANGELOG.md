@@ -7,6 +7,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.30] - 2026-12-24
+
+### Added
+
+- **Mi perfil**: tu página para los demás, en `/u/tu-nombre`. Eliges por separado quién ve tu historial de partidas y tu mazo actual: solo tú, tus amigos o cualquiera.
+- Puedes mirar tu perfil como lo ve un amigo o cualquier persona.
+
+### Security
+
+- Todo empieza en privado, y el permiso se comprueba en la API: lo que no se comparte no sale de ella. El historial compartido nunca lleva el nombre del rival, el log ni las notas.
+
 ## [0.0.29] - 2026-12-24
 
 ### Added
