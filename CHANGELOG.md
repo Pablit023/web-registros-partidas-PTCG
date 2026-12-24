@@ -7,6 +7,113 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.32] - 2026-12-24
+
+### Added
+
+- **Colección**: tus cartas en papel, con cuántas tienes de cada una y su variante, idioma y estado. Se añaden con + desde la búsqueda o desde la ficha de la carta.
+- Progreso de cada expansión y valor aproximado de la colección según Cardmarket.
+- En _Mis mazos_, las cartas de cada mazo que te faltan en papel.
+
+## [0.0.31] - 2026-12-24
+
+### Added
+
+- **Buscar cartas**: todas las cartas en papel, por nombre (en tu idioma o en inglés), número o expansión, con filtros por expansión, tipo y rareza.
+- La ficha de cada carta, con la foto grande, sus datos, el precio de Cardmarket con su fecha y un enlace a la carta en Cardmarket.
+
+### Changed
+
+- Las fotos y las traducciones de los mazos usan el mismo acceso a TCGdex que la búsqueda, y piden cada expansión una sola vez.
+
+## [0.0.30] - 2026-12-24
+
+### Added
+
+- **Mi perfil**: tu página para los demás, en `/u/tu-nombre`. Eliges por separado quién ve tu historial de partidas y tu mazo actual: solo tú, tus amigos o cualquiera.
+- Puedes mirar tu perfil como lo ve un amigo o cualquier persona.
+
+### Security
+
+- Todo empieza en privado, y el permiso se comprueba en la API: lo que no se comparte no sale de ella. El historial compartido nunca lleva el nombre del rival, el log ni las notas.
+
+## [0.0.29] - 2026-12-24
+
+### Added
+
+- **Amigos**: busca a otras personas por su nombre de usuario, mándales una solicitud y acepta o rechaza las que te lleguen. La barra avisa de las que tienes sin contestar.
+- Puedes bloquear a alguien (deja de encontrarte y de poder mandarte solicitudes) y elegir no salir en la búsqueda.
+
+### Changed
+
+- _Perfiles_ se llama ahora _Rivales_, y la estrella marca _favoritos_: son tus notas privadas, que no tienen que ver con los amigos con cuenta.
+
+## [0.0.28] - 2026-12-24
+
+### Added
+
+- **Tus datos van en tu cuenta** y los tienes en cualquier dispositivo. El navegador guarda una copia para que vaya igual de rápido, que se borra al salir.
+- Al entrar por primera vez, el _Inicio_ ofrece llevar a la cuenta las partidas que ya tenías en ese navegador. No borra nada.
+- Si un cambio no se ha podido guardar, sale un aviso.
+
+### Changed
+
+- Hace falta entrar en una cuenta para usar la app.
+- _Restaurar copia_ sustituye los datos de la cuenta.
+
+### Removed
+
+- _Guardar en el ordenador_: ya no hace falta. Su archivo (`datos/partidas.json`) se puede traer con _Restaurar copia_.
+
+## [0.0.27] - 2026-12-24
+
+### Added
+
+- API de los datos de cada cuenta: partidas, mazos, torneos, mazos del meta, rivales y ajustes. De momento la app no la usa.
+
+### Security
+
+- Cada cuenta solo llega a sus datos: la clave de todas las tablas empieza por el dueño, que sale siempre de la sesión. Pedir algo de otra persona responde lo mismo que pedir algo que no existe.
+
+## [0.0.26] - 2026-12-24
+
+### Added
+
+- Cuentas: registro con correo confirmado, entrada, salida, recuperación de la contraseña y, en _Ajustes > Cuenta_, cambio de contraseña y cierre de todas las sesiones. De momento son opcionales.
+
+### Security
+
+- Límite de intentos al entrar, registrarse y recuperar la contraseña, y las mismas respuestas exista o no la cuenta.
+- No se aceptan contraseñas que han salido en filtraciones conocidas (se comprueba sin mandar la contraseña).
+
+## [0.0.25] - 2026-12-24
+
+### Added
+
+- API propia (`apps/api`) con PostgreSQL, que arranca junto a la web con `pnpm dev`. En desarrollo la base de datos va incrustada, sin instalar nada. De momento la app no la usa.
+
+### Security
+
+- Validación de todo lo que entra, cabeceras de seguridad, límite de peticiones, comprobación del origen de los cambios y errores sin detalles internos.
+- La CI revisa las vulnerabilidades conocidas de las dependencias en cada pull request.
+
+## [0.0.24] - 2026-12-24
+
+### Added
+
+- **Menú de inicio**: la app se llama ahora PokeHub (nombre provisional) y se abre en un menú con todas las secciones (partidas, mazos, cartas, creación y personas) y tus últimas partidas. Las secciones que faltan salen como _Próximamente_.
+
+### Changed
+
+- La barra agrupa los enlaces por secciones, y en el móvil se pliega con el botón _Menú_.
+- El _Historial_ pasa a `/partidas`, con los mismos filtros en la dirección.
+
+## [0.0.23] - 2026-12-24
+
+### Changed
+
+- El repositorio se divide en la web (`apps/web`) y el código común (`packages/domain`), para preparar la API. La app funciona igual y conserva tus datos.
+
 ## [0.0.22] - 2026-12-04
 
 ### Added

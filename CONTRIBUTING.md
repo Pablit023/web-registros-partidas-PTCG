@@ -17,8 +17,8 @@ Cómo se trabaja en este repositorio.
 
 Se siguen los [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/), en inglés y
 en presente: `feat(web): show the win rate against each deck`. Tipos: `feat`, `fix`, `docs`,
-`test`, `refactor`, `chore`. El ámbito, entre paréntesis, es la parte que cambia: `domain`, `data`
-o `web`.
+`test`, `refactor`, `chore`. El ámbito, entre paréntesis, es la parte que cambia: `web`,
+`api` o `domain`.
 
 ## Pull requests
 
