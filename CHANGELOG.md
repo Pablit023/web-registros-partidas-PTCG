@@ -7,6 +7,23 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.24] - 2026-12-24
+
+### Added
+
+- **Menú de inicio**: la app se llama ahora PokeHub (nombre provisional) y se abre en un menú con todas las secciones (partidas, mazos, cartas, creación y personas) y tus últimas partidas. Las secciones que faltan salen como _Próximamente_.
+
+### Changed
+
+- La barra agrupa los enlaces por secciones, y en el móvil se pliega con el botón _Menú_.
+- El _Historial_ pasa a `/partidas`, con los mismos filtros en la dirección.
+
+## [0.0.23] - 2026-12-24
+
+### Changed
+
+- El repositorio se divide en la web (`apps/web`) y el código común (`packages/domain`), para preparar la API. La app funciona igual y conserva tus datos.
+
 ## [0.0.22] - 2026-12-04
 
 ### Added
