@@ -7,6 +7,23 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.28] - 2026-12-24
+
+### Added
+
+- **Tus datos van en tu cuenta** y los tienes en cualquier dispositivo. El navegador guarda una copia para que vaya igual de rápido, que se borra al salir.
+- Al entrar por primera vez, el _Inicio_ ofrece llevar a la cuenta las partidas que ya tenías en ese navegador. No borra nada.
+- Si un cambio no se ha podido guardar, sale un aviso.
+
+### Changed
+
+- Hace falta entrar en una cuenta para usar la app.
+- _Restaurar copia_ sustituye los datos de la cuenta.
+
+### Removed
+
+- _Guardar en el ordenador_: ya no hace falta. Su archivo (`datos/partidas.json`) se puede traer con _Restaurar copia_.
+
 ## [0.0.27] - 2026-12-24
 
 ### Added
