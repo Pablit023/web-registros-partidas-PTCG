@@ -7,6 +7,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.31] - 2026-12-24
+
+### Added
+
+- **Buscar cartas**: todas las cartas en papel, por nombre (en tu idioma o en inglés), número o expansión, con filtros por expansión, tipo y rareza.
+- La ficha de cada carta, con la foto grande, sus datos, el precio de Cardmarket con su fecha y un enlace a la carta en Cardmarket.
+
+### Changed
+
+- Las fotos y las traducciones de los mazos usan el mismo acceso a TCGdex que la búsqueda, y piden cada expansión una sola vez.
+
 ## [0.0.30] - 2026-12-24
 
 ### Added
