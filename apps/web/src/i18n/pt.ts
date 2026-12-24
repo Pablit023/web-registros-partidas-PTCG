@@ -609,6 +609,7 @@ export const pt: Messages = {
     parts: {
       history: 'Histórico de partidas',
       deck: 'Baralho atual',
+      wants: 'Wants',
     },
     visibilities: {
       private: 'Só eu',
@@ -728,5 +729,22 @@ export const pt: Messages = {
       ko: 'Coreano',
       zh: 'Chinês',
     },
+  },
+  wants: {
+    help: 'As cartas que procura. Quem puder ver a lista no seu perfil também vê a nota.',
+    empty: 'Ainda não procura nenhuma carta. Carregue em ♡ nas que quer.',
+    none: 'Ainda não há cartas na lista.',
+    cards: (n: number) => `${n} ${n === 1 ? 'carta' : 'cartas'}`,
+    inYours: 'Nos seus wants',
+    add: 'Adicionar aos wants',
+    want: (name: string) => `Procuro-a: ${name}`,
+    notes: 'Nota (idioma, estado…)',
+    offer: (name: string) => `Já tem ${name}, que estava nos seus wants.`,
+    remove: 'Remover dos wants',
+    leave: (n: number) => `Procurar só mais ${n}`,
+    keep: 'Deixar como está',
+    addMissing: 'Adicionar as que faltam aos wants',
+    allWanted: 'Todas as que faltam estão nos seus',
+    whoSees: 'Quem vê esta lista',
   },
 };

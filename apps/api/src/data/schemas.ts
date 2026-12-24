@@ -18,6 +18,7 @@ import {
   type TableName,
 } from '@pokehub/domain/sync';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
+import { type Want, WANT_NOTES_MAX } from '@pokehub/domain/wants';
 import { z } from 'zod';
 import { MAX_ROWS } from './store';
 
@@ -116,6 +117,13 @@ export const collectionSchema = z
   })
   .refine((item) => item.id === collectionId(item)) satisfies z.ZodType<CollectionItem>;
 
+export const wantSchema = z.object({
+  id: cardIdSchema,
+  quantity: z.number().int().min(1).max(MAX_QUANTITY),
+  notes: text(WANT_NOTES_MAX),
+  addedAt: date,
+}) satisfies z.ZodType<Want>;
+
 export const settingsSchema = z.object({
   playerName: text(50).min(1),
   activeTournamentId: z.uuid().nullish(),
@@ -134,6 +142,7 @@ export const TABLE_SCHEMAS = {
   games: gameSchema,
   profiles: profileSchema,
   collection: collectionSchema,
+  wants: wantSchema,
 };
 
 const put = z.discriminatedUnion('table', [
@@ -143,6 +152,7 @@ const put = z.discriminatedUnion('table', [
   z.object({ op: z.literal('put'), table: z.literal('games'), value: gameSchema }),
   z.object({ op: z.literal('put'), table: z.literal('profiles'), value: profileSchema }),
   z.object({ op: z.literal('put'), table: z.literal('collection'), value: collectionSchema }),
+  z.object({ op: z.literal('put'), table: z.literal('wants'), value: wantSchema }),
 ]);
 
 export const tableName = z.enum(TABLE_NAMES);
@@ -173,6 +183,7 @@ export const importSchema = z.object({
     tournaments: list(tournamentSchema, 'tournaments').default([]),
     profiles: list(profileSchema, 'profiles').default([]),
     collection: list(collectionSchema, 'collection').default([]),
+    wants: list(wantSchema, 'wants').default([]),
     settings: z.array(settingsSchema).max(1).default([]),
   }),
 });

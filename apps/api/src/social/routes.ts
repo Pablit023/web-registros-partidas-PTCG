@@ -34,6 +34,7 @@ const privacySchema = z.object({
   searchable: z.boolean(),
   history: visibility,
   deck: visibility,
+  wants: visibility,
 });
 const people = z.object({
   friends: usernames,

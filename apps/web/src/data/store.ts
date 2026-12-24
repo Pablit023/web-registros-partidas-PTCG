@@ -14,6 +14,7 @@ import {
   type TableName,
 } from '@pokehub/domain/sync';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
+import type { Want } from '@pokehub/domain/wants';
 import type { EntityTable } from 'dexie';
 import { getMessages } from '../i18n';
 import { api } from './api';
@@ -371,11 +372,48 @@ export function addToCollection(key: CollectionKey, copies: number): Promise<voi
   });
 }
 
+// Wants
+
+/** Pone una carta en los wants, o cambia lo que se diga de ella. Con 0 copias se quita. */
+export function setWant(
+  id: string,
+  changes: Partial<Pick<Want, 'quantity' | 'notes'>>,
+): Promise<void> {
+  return change(async () => {
+    const known = await db.wants.get(id);
+    const addedAt = known?.addedAt ?? new Date().toISOString();
+    const value: Want = { id, quantity: 1, notes: '', addedAt, ...known, ...changes };
+    if (value.quantity <= 0) return known ? [{ op: 'delete', table: 'wants', id }] : [];
+    return [
+      {
+        op: 'put',
+        table: 'wants',
+        value: { ...value, quantity: Math.min(value.quantity, MAX_QUANTITY) },
+      },
+    ];
+  });
+}
+
+/** Pone varias cartas en los wants. De las que ya estaban solo se sube la cantidad, si hace falta. */
+export function wantCards(cards: { id: string; quantity: number }[]): Promise<void> {
+  return change(async () => {
+    const known = await db.wants.bulkGet(cards.map((card) => card.id));
+    const addedAt = new Date().toISOString();
+    return cards.flatMap(({ id, quantity }, index): Change[] => {
+      const before = known[index];
+      if (before && before.quantity >= quantity) return [];
+      return [
+        { op: 'put', table: 'wants', value: { notes: '', addedAt, ...before, id, quantity } },
+      ];
+    });
+  });
+}
+
 // Copia de seguridad: un JSON con todo, para guardarlo o traerlo a otra cuenta.
 
 export async function exportBackup(): Promise<Backup> {
-  const [decks, games, archetypes, settings, tournaments, profiles, collection] = await Promise.all(
-    [
+  const [decks, games, archetypes, settings, tournaments, profiles, collection, wants] =
+    await Promise.all([
       db.decks.toArray(),
       db.games.toArray(),
       db.archetypes.toArray(),
@@ -383,8 +421,8 @@ export async function exportBackup(): Promise<Backup> {
       db.tournaments.toArray(),
       db.profiles.toArray(),
       db.collection.toArray(),
-    ],
-  );
+      db.wants.toArray(),
+    ]);
   return {
     app: 'registro-partidas-ptcg',
     version: 1,
@@ -396,6 +434,7 @@ export async function exportBackup(): Promise<Backup> {
     tournaments,
     profiles,
     collection,
+    wants,
   };
 }
 

@@ -6,6 +6,7 @@ import { withSeedIcons } from '@pokehub/domain/metaSeed';
 import { profileId, profilesFromGames } from '@pokehub/domain/profiles';
 import type { AccountSettings, AccountTables, TableName } from '@pokehub/domain/sync';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
+import type { Want } from '@pokehub/domain/wants';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import * as schema from '../db/schema';
@@ -18,6 +19,7 @@ export interface ImportedData {
   tournaments: Tournament[];
   profiles: Profile[];
   collection: CollectionItem[];
+  wants: Want[];
   settings: AccountSettings[];
 }
 
@@ -92,6 +94,7 @@ async function bringIn(tx: Tx, owner: string, data: ImportedData, mode: ImportMo
   });
   await replaceRows(tx, owner, 'games', games);
   await replaceRows(tx, owner, 'collection', byId(data.collection));
+  await replaceRows(tx, owner, 'wants', byId(data.wants));
 
   const settings = await bringSettings(tx, owner, data.settings[0], tournamentIds);
   await replaceRows(tx, owner, 'profiles', byId(data.profiles));

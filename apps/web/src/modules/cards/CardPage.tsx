@@ -17,6 +17,7 @@ import { TcgdexError } from '../../data/tcgdex';
 import { useLanguage, useT } from '../../i18n';
 import { formatMoney } from './money';
 import { OwnedCard } from './OwnedCard';
+import { WantedCard } from './WantedCard';
 
 /** La ficha de una carta: foto grande, datos, precio y enlace a Cardmarket. */
 export function CardPage() {
@@ -81,6 +82,7 @@ function Details({ card, known }: { card: TcgdexCard; known: CatalogCard | undef
         {englishName !== card.name && <p className="muted">{englishName}</p>}
         <Market card={card} englishName={englishName} />
         <OwnedCard card={card} />
+        <WantedCard cardId={card.id} name={card.name} />
         <section className="card">
           <dl className="facts">
             {facts.map(

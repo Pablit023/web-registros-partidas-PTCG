@@ -612,6 +612,7 @@ export const es = {
     parts: {
       history: 'Historial de partidas',
       deck: 'Mazo actual',
+      wants: 'Wants',
     },
     visibilities: {
       private: 'Solo yo',
@@ -732,6 +733,23 @@ export const es = {
       ko: 'Coreano',
       zh: 'Chino',
     },
+  },
+  wants: {
+    help: 'Las cartas que buscas. La nota también la ve quien pueda ver la lista en tu perfil.',
+    empty: 'Aún no buscas ninguna carta. Pulsa ♡ en las que quieras conseguir.',
+    none: 'Aún no hay cartas en la lista.',
+    cards: (n: number) => `${n} ${n === 1 ? 'carta' : 'cartas'}`,
+    inYours: 'En tus wants',
+    add: 'Añadir a wants',
+    want: (name: string) => `La busco: ${name}`,
+    notes: 'Nota (idioma, estado…)',
+    offer: (name: string) => `Ya tienes ${name}, que estaba en tus wants.`,
+    remove: 'Quitar de wants',
+    leave: (n: number) => `Buscar solo ${n} más`,
+    keep: 'Dejarlo como está',
+    addMissing: 'Añadir las que faltan a wants',
+    allWanted: 'Todas las que faltan están en tus',
+    whoSees: 'Quién ve esta lista',
   },
 };
 

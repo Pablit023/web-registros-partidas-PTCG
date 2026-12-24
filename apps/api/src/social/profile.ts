@@ -3,18 +3,20 @@
 
 import { guessDeckIcons } from '@pokehub/domain/pokemonIcons';
 import {
+  PROFILE_PARTS,
   type ProfilePart,
   type ProfileViewer,
   type PublicProfile,
   SHARED_GAMES,
   type SharedDeck,
   type SharedHistory,
+  type SharedWant,
   type Visibility,
 } from '@pokehub/domain/social';
 import type { Archetype } from '@pokehub/domain/types';
-import { and, count, desc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { archetypes, decks, games, user } from '../db/schema';
+import { archetypes, decks, games, user, wants } from '../db/schema';
 import { notFound } from '../http/errors';
 import { readPrivacy, readRelation } from './people';
 
@@ -50,17 +52,19 @@ export async function readProfile(
   const sees = (part: ProfilePart) => CAN_SEE[viewer].includes(privacy[part]);
   const known = isMe || (link !== null && link.relation !== 'none');
   // Quien no quiere que lo encuentren y no enseña nada tampoco se descubre probando nombres.
-  if (!privacy.searchable && !known && !sees('history') && !sees('deck')) throw notFound();
+  if (!privacy.searchable && !known && !PROFILE_PARTS.some(sees)) throw notFound();
 
-  const [history, deck] = await Promise.all([
+  const [history, deck, wanted] = await Promise.all([
     sees('history') ? sharedHistory(db, owner.id) : null,
     sees('deck') ? sharedDeck(db, owner.id) : null,
+    sees('wants') ? sharedWants(db, owner.id) : null,
   ]);
   return {
     username: owner.username,
     relation: isMe ? 'me' : (link?.relation ?? null),
     history,
     deck,
+    wants: wanted,
   };
 }
 
@@ -155,6 +159,14 @@ async function sharedDeck(db: Db, ownerId: string): Promise<SharedDeck | null> {
       category,
     })),
   };
+}
+
+function sharedWants(db: Db, ownerId: string): Promise<SharedWant[]> {
+  return db
+    .select({ id: wants.id, quantity: wants.quantity, notes: wants.notes })
+    .from(wants)
+    .where(eq(wants.ownerId, ownerId))
+    .orderBy(desc(wants.addedAt), asc(wants.id));
 }
 
 function deckIcons(

@@ -1,6 +1,7 @@
 // Lo que comparten la API y la web sobre las relaciones entre cuentas.
 
 import type { DeckCard, GameResult } from './types';
+import type { Want } from './wants';
 
 /** Qué es la otra persona para ti: nada, te ha mandado una solicitud, se la has mandado tú o amigos. */
 export type Relation = 'none' | 'received' | 'sent' | 'friends';
@@ -15,7 +16,7 @@ export const VISIBILITIES = ['private', 'friends', 'public'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
 /** Las partes del perfil que se pueden enseñar. Todas empiezan en privado. */
-export const PROFILE_PARTS = ['history', 'deck'] as const;
+export const PROFILE_PARTS = ['history', 'deck', 'wants'] as const;
 export type ProfilePart = (typeof PROFILE_PARTS)[number];
 
 export type Privacy = Record<ProfilePart, Visibility> & {
@@ -23,7 +24,12 @@ export type Privacy = Record<ProfilePart, Visibility> & {
   searchable: boolean;
 };
 
-export const DEFAULT_PRIVACY: Privacy = { searchable: true, history: 'private', deck: 'private' };
+export const DEFAULT_PRIVACY: Privacy = {
+  searchable: true,
+  history: 'private',
+  deck: 'private',
+  wants: 'private',
+};
 
 /** Una partida del historial compartido: ni el nombre del rival, ni el log, ni las notas. */
 export interface SharedGame {
@@ -51,6 +57,8 @@ export interface SharedDeck {
   cards: Pick<DeckCard, 'count' | 'name' | 'set' | 'number' | 'category'>[];
 }
 
+export type SharedWant = Pick<Want, 'id' | 'quantity' | 'notes'>;
+
 export const SHARED_GAMES = 50;
 
 /**
@@ -63,6 +71,8 @@ export interface PublicProfile {
   relation: Relation | 'me' | null;
   history: SharedHistory | null;
   deck: SharedDeck | null;
+  /** Las cartas que busca, las últimas primero. */
+  wants: SharedWant[] | null;
 }
 
 /** Como quién mirar tu propio perfil. */

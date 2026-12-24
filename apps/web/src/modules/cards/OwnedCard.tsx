@@ -2,7 +2,7 @@ import type { TcgdexCard } from '@pokehub/domain/catalog';
 import { CARD_CONDITIONS, CARD_LANGUAGES, type CollectionKey } from '@pokehub/domain/collection';
 import { type FormEvent, useState } from 'react';
 import { useOwnedPiles } from '../../data/hooks';
-import { addToCollection } from '../../data/store';
+import { gotCopies } from '../../data/wantOffer';
 import { useT } from '../../i18n';
 import { Pile } from './Pile';
 import { usualKey, variantsOf } from './variants';
@@ -17,7 +17,7 @@ export function OwnedCard({ card }: { card: TcgdexCard }) {
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    void addToCollection(key, copies).then(() => setCopies(1));
+    void gotCopies(key, copies).then(() => setCopies(1));
   }
 
   return (

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { collectionId, type CollectionItem } from '@pokehub/domain/collection';
 import type { Archetype, Deck, Game, Tournament } from '@pokehub/domain/types';
+import type { Want } from '@pokehub/domain/wants';
 
 export const DATE = '2026-12-01T18:00:00.000Z';
 
@@ -54,6 +55,10 @@ export function game(overrides: Partial<Game> = {}): Game {
     round: null,
     ...overrides,
   };
+}
+
+export function want(overrides: Partial<Want> = {}): Want {
+  return { id: 'sv06-130', quantity: 2, notes: 'En español', addedAt: DATE, ...overrides };
 }
 
 export function owned(overrides: Partial<CollectionItem> = {}): CollectionItem {

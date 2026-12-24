@@ -4,6 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { type CollectionItem, countByCard } from '@pokehub/domain/collection';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
+import type { Want } from '@pokehub/domain/wants';
 import { db } from './db';
 
 export function useDecks(): Deck[] | undefined {
@@ -63,6 +64,19 @@ export function useOwned(): Map<string, number> {
 /** Los montones que tienes de una carta. */
 export function useOwnedPiles(cardId: string): CollectionItem[] | undefined {
   return useLiveQuery(() => db.collection.where('cardId').equals(cardId).toArray(), [cardId]);
+}
+
+/** Las cartas que buscas, las últimas primero. */
+export function useWants(): Want[] | undefined {
+  return useLiveQuery(async () => {
+    const wants = await db.wants.toArray();
+    return wants.sort((a, b) => b.addedAt.localeCompare(a.addedAt) || a.id.localeCompare(b.id));
+  }, []);
+}
+
+/** Lo que buscas de una carta: null si no está en tus wants. */
+export function useWant(cardId: string): Want | null | undefined {
+  return useLiveQuery(async () => (await db.wants.get(cardId)) ?? null, [cardId]);
 }
 
 export function useTournaments(): Tournament[] | undefined {

@@ -4,6 +4,7 @@
 import type { CollectionItem } from './collection';
 import type { Settings } from './settings';
 import type { Archetype, Deck, Game, Profile, Tournament } from './types';
+import type { Want } from './wants';
 
 /** Lo que se guarda de cada tabla. `profiles` son las fichas privadas de las personas con las que juegas. */
 export interface AccountTables {
@@ -13,6 +14,7 @@ export interface AccountTables {
   tournaments: Tournament;
   profiles: Profile;
   collection: CollectionItem;
+  wants: Want;
 }
 
 export type TableName = keyof AccountTables;
@@ -24,6 +26,7 @@ export const TABLE_NAMES = [
   'games',
   'profiles',
   'collection',
+  'wants',
 ] as const satisfies readonly TableName[];
 
 /** Los ajustes de la cuenta, sin la clave con la que se guardan en el navegador. */
@@ -40,7 +43,7 @@ export type Change =
   | { op: 'settings'; value: Partial<AccountSettings> };
 
 /** Las tablas cuyo id no es un UUID, sino algo que sale de los propios datos. */
-export const TEXT_ID_TABLES: readonly TableName[] = ['profiles', 'collection'];
+export const TEXT_ID_TABLES: readonly TableName[] = ['profiles', 'collection', 'wants'];
 
 /** Cuántos cambios caben en una petición. */
 export const MAX_CHANGES = 500;
@@ -60,4 +63,6 @@ export interface Backup {
   profiles?: Profile[];
   /** Las copias anteriores a la colección no la traen. */
   collection?: CollectionItem[];
+  /** Las copias anteriores a los wants no los traen. */
+  wants?: Want[];
 }

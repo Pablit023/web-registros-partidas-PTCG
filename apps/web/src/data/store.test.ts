@@ -21,8 +21,10 @@ import {
   savePlayerName,
   setCurrentDeck,
   setFriend,
+  setWant,
   startTournament,
   updateDeck,
+  wantCards,
 } from './store';
 
 /** Una API de mentira: guarda el número de revisión, los cambios que llegan y lo que se descarga. */
@@ -255,6 +257,36 @@ describe('colección', () => {
     await addToCollection(card, 5);
     expect((await exportBackup()).collection).toEqual([
       expect.objectContaining({ id, quantity: MAX_QUANTITY }),
+    ]);
+  });
+});
+
+describe('wants', () => {
+  it('añade, cambia y quita una carta', async () => {
+    await setWant('sv06-130', {});
+    await setWant('sv06-130', { notes: 'En español' });
+    await setWant('sv06-130', { quantity: 3 });
+    expect(await db.wants.toArray()).toEqual([
+      expect.objectContaining({ id: 'sv06-130', quantity: 3, notes: 'En español' }),
+    ]);
+    expect((await exportBackup()).wants).toHaveLength(1);
+    await setWant('sv06-130', { quantity: 0 });
+    expect(await db.wants.count()).toBe(0);
+  });
+
+  it('las que faltan en un mazo no bajan lo que ya pedías ni borran la nota', async () => {
+    await setWant('a', { quantity: 4, notes: 'nota' });
+    await setWant('b', { quantity: 1, notes: 'nota' });
+    await wantCards([
+      { id: 'a', quantity: 2 },
+      { id: 'b', quantity: 2 },
+      { id: 'c', quantity: 1 },
+    ]);
+    const wants = await db.wants.toArray();
+    expect(wants.map(({ id, quantity, notes }) => [id, quantity, notes])).toEqual([
+      ['a', 4, 'nota'],
+      ['b', 2, 'nota'],
+      ['c', 1, ''],
     ]);
   });
 });

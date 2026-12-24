@@ -4,6 +4,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { CollectionItem } from '@pokehub/domain/collection';
 import type { Archetype, Deck, Game, Profile, Settings, Tournament } from '@pokehub/domain/types';
+import type { Want } from '@pokehub/domain/wants';
 
 /** La foto de una carta, descargada de TCGdex. No va en la copia de seguridad: se vuelve a bajar. */
 export interface StoredCardImage {
@@ -28,6 +29,7 @@ export class AccountDatabase extends Dexie {
   tournaments!: EntityTable<Tournament, 'id'>;
   profiles!: EntityTable<Profile, 'id'>;
   collection!: EntityTable<CollectionItem, 'id'>;
+  wants!: EntityTable<Want, 'id'>;
   cardImages!: EntityTable<StoredCardImage, 'key'>;
   sync!: EntityTable<SyncState, 'id'>;
 
@@ -44,6 +46,7 @@ export class AccountDatabase extends Dexie {
       sync: 'id',
     });
     this.version(2).stores({ collection: 'id, cardId' });
+    this.version(3).stores({ wants: 'id' });
   }
 }
 

@@ -4,6 +4,7 @@ import {
   type PublicProfile,
   type SharedDeck,
   type SharedHistory,
+  type SharedWant,
   SHARED_GAMES,
   VISIBILITIES,
 } from '@pokehub/domain/social';
@@ -16,6 +17,7 @@ import { api, type ApiErrorCode, errorCode } from '../../data/api';
 import { savePrivacy, usePeople } from '../../data/people';
 import { useSession } from '../../data/session';
 import { useT } from '../../i18n';
+import { WantGrid } from '../cards/WantGrid';
 import { FriendActions } from './FriendsPage';
 import { Segmented } from '../../components/Segmented';
 
@@ -70,7 +72,7 @@ function Profile({
   }
   if (!profile) return null;
 
-  const { history, deck, relation } = profile;
+  const { history, deck, wants, relation } = profile;
   return (
     <div className="profile">
       <header className="profile-head">
@@ -100,8 +102,9 @@ function Profile({
         </section>
       )}
       {deck && <DeckSection deck={deck} />}
+      {wants && (wants.length > 0 || isMe) && <WantsSection wants={wants} />}
       {history && <HistorySection history={history} />}
-      {!deck && !history && (
+      {!deck && !history && !wants?.length && (
         <Empty>{isMe ? t.profile.emptyPreview : t.profile.empty(profile.username)}</Empty>
       )}
     </div>
@@ -158,6 +161,19 @@ function DeckSection({ deck }: { deck: SharedDeck }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+function WantsSection({ wants }: { wants: SharedWant[] }) {
+  const t = useT();
+  return (
+    <section className="card">
+      <div className="card-title-row">
+        <h2>{t.profile.parts.wants}</h2>
+        {wants.length > 0 && <span className="muted">{t.wants.cards(wants.length)}</span>}
+      </div>
+      {wants.length === 0 ? <p className="muted">{t.wants.none}</p> : <WantGrid wants={wants} />}
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import type { PublicProfile } from '@pokehub/domain/social';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { archetype, deck, game } from './fixtures';
+import { archetype, deck, game, want } from './fixtures';
 import { Client, signedIn, testApp, type TestApp } from './helpers';
 
 describe('perfil', () => {
@@ -31,6 +31,11 @@ describe('perfil', () => {
     await ana.post('/me/changes', {
       changes: [
         put('archetypes', meta),
+        put('wants', want()),
+        put(
+          'wants',
+          want({ id: 'me01-114', quantity: 1, notes: '', addedAt: '2026-12-02T18:00:00Z' }),
+        ),
         put('decks', current),
         put('decks', deck({ name: 'Mazo secreto' })),
         put('games', game({ deckId: current.id, archetypeId: meta.id })),
@@ -39,15 +44,17 @@ describe('perfil', () => {
       ],
     });
   });
-  beforeEach(() => ana.patch('/me/people/privacy', { history: 'private', deck: 'private' }));
+  beforeEach(() =>
+    ana.patch('/me/people/privacy', { history: 'private', deck: 'private', wants: 'private' }),
+  );
   afterAll(() => t.close());
 
   const profile = async (client: Client, query = ''): Promise<PublicProfile> =>
     (await client.get(`/users/ana${query}`)).json();
   /** Qué partes ve cada uno. */
   const parts = async (client: Client) => {
-    const { history, deck: shown } = await profile(client);
-    return [history && 'history', shown && 'deck'].filter(Boolean);
+    const { history, deck: shown, wants } = await profile(client);
+    return [history && 'history', shown && 'deck', wants && 'wants'].filter(Boolean);
   };
 
   it('una cuenta nueva no enseña nada', async () => {
@@ -56,9 +63,15 @@ describe('perfil', () => {
       searchable: true,
       history: 'private',
       deck: 'private',
+      wants: 'private',
     });
     for (const client of [visitor, stranger, friend]) {
-      expect(await profile(client)).toMatchObject({ username: 'Ana', history: null, deck: null });
+      expect(await profile(client)).toMatchObject({
+        username: 'Ana',
+        history: null,
+        deck: null,
+        wants: null,
+      });
     }
   });
 
@@ -68,15 +81,28 @@ describe('perfil', () => {
     expect(await parts(visitor)).toEqual(['deck']);
     expect(await parts(stranger)).toEqual(['deck']);
     expect(await parts(friend)).toEqual(['history', 'deck']);
-    expect(await parts(ana)).toEqual(['history', 'deck']);
+    expect(await parts(ana)).toEqual(['history', 'deck', 'wants']);
     expect((await profile(visitor)).relation).toBeNull();
     expect((await profile(stranger)).relation).toBe('sent');
     expect((await profile(friend)).relation).toBe('friends');
     expect((await profile(ana)).relation).toBe('me');
   });
 
+  it('los wants los ve quien toca, sin la fecha y con los últimos primero', async () => {
+    await ana.patch('/me/people/privacy', { wants: 'friends' });
+    expect(await parts(visitor)).toEqual([]);
+    expect(await parts(stranger)).toEqual([]);
+    expect(await parts(friend)).toEqual(['wants']);
+    expect(await parts(ana)).toContain('wants');
+    await ana.patch('/me/people/privacy', { wants: 'public' });
+    expect((await profile(visitor)).wants).toEqual([
+      { id: 'me01-114', quantity: 1, notes: '' },
+      { id: 'sv06-130', quantity: 2, notes: 'En español' },
+    ]);
+  });
+
   it('para quien está bloqueado el perfil no existe', async () => {
-    await ana.patch('/me/people/privacy', { history: 'public', deck: 'public' });
+    await ana.patch('/me/people/privacy', { history: 'public', deck: 'public', wants: 'public' });
     const [hidden, unknown] = [
       await blocked.get('/users/ana'),
       await blocked.get('/users/no_existe'),

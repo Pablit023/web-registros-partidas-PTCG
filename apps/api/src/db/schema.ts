@@ -210,6 +210,19 @@ export const collection = pgTable(
   (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
 );
 
+export const wants = pgTable(
+  'wants',
+  {
+    ownerId,
+    /** El de la carta en el catálogo. */
+    id: text('id').notNull(),
+    quantity: integer('quantity').notNull(),
+    notes: text('notes').notNull(),
+    addedAt: moment('added_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.ownerId, t.id] })],
+);
+
 // Relaciones entre cuentas.
 
 /** Una fila por pareja, sea quien sea quien la pidió: `userA` es siempre el id menor. */
@@ -261,4 +274,5 @@ export const privacy = pgTable('privacy', {
   searchable: boolean('searchable').notNull().default(true),
   history: text('history').$type<Visibility>().notNull().default('private'),
   deck: text('deck').$type<Visibility>().notNull().default('private'),
+  wants: text('wants').$type<Visibility>().notNull().default('private'),
 });

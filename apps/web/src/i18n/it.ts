@@ -615,6 +615,7 @@ export const it: Messages = {
     parts: {
       history: 'Cronologia partite',
       deck: 'Mazzo attuale',
+      wants: 'Wants',
     },
     visibilities: {
       private: 'Solo io',
@@ -735,5 +736,22 @@ export const it: Messages = {
       ko: 'Coreano',
       zh: 'Cinese',
     },
+  },
+  wants: {
+    help: 'Le carte che cerchi. Chi può vedere la lista nel tuo profilo vede anche la nota.',
+    empty: 'Non cerchi ancora nessuna carta. Premi ♡ su quelle che vuoi.',
+    none: 'Non ci sono ancora carte nella lista.',
+    cards: (n: number) => `${n} ${n === 1 ? 'carta' : 'carte'}`,
+    inYours: 'Nei tuoi wants',
+    add: 'Aggiungi ai wants',
+    want: (name: string) => `La cerco: ${name}`,
+    notes: 'Nota (lingua, condizione…)',
+    offer: (name: string) => `Ora hai ${name}, che era nei tuoi wants.`,
+    remove: 'Togli dai wants',
+    leave: (n: number) => `Cercane solo altre ${n}`,
+    keep: 'Lascia così',
+    addMissing: 'Aggiungi quelle mancanti ai wants',
+    allWanted: 'Tutte quelle mancanti sono nei tuoi',
+    whoSees: 'Chi vede questa lista',
   },
 };

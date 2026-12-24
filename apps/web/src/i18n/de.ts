@@ -609,6 +609,7 @@ export const de: Messages = {
     parts: {
       history: 'Partienverlauf',
       deck: 'Aktuelles Deck',
+      wants: 'Wants',
     },
     visibilities: {
       private: 'Nur ich',
@@ -729,5 +730,22 @@ export const de: Messages = {
       ko: 'Koreanisch',
       zh: 'Chinesisch',
     },
+  },
+  wants: {
+    help: 'Die Karten, die du suchst. Wer die Liste in deinem Profil sehen darf, sieht auch die Notiz.',
+    empty: 'Du suchst noch keine Karten. Drücke ♡ bei denen, die du haben willst.',
+    none: 'Es sind noch keine Karten auf der Liste.',
+    cards: (n: number) => `${n} ${n === 1 ? 'Karte' : 'Karten'}`,
+    inYours: 'In deinen Wants',
+    add: 'Zu den Wants hinzufügen',
+    want: (name: string) => `Suche ich: ${name}`,
+    notes: 'Notiz (Sprache, Zustand …)',
+    offer: (name: string) => `Du hast jetzt ${name}, das in deinen Wants war.`,
+    remove: 'Aus den Wants entfernen',
+    leave: (n: number) => `Nur noch ${n} suchen`,
+    keep: 'So lassen',
+    addMissing: 'Fehlende zu den Wants hinzufügen',
+    allWanted: 'Alle fehlenden sind in deinen',
+    whoSees: 'Wer diese Liste sieht',
   },
 };

@@ -5,7 +5,8 @@ import type { Deck, DeckCard } from '@pokehub/domain/types';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { loadSetIds, useCatalog } from '../../data/catalog';
-import { useOwned } from '../../data/hooks';
+import { useOwned, useWants } from '../../data/hooks';
+import { wantCards } from '../../data/store';
 import { useAsync } from '../../data/useAsync';
 import { useT } from '../../i18n';
 
@@ -17,6 +18,33 @@ export function DeckNeeds({ deck }: { deck: Deck }) {
   // Sin TCGdex no se puede emparejar el mazo con la colección, y el mazo se ve igual.
   if (!catalog.data || !setIds.data) return null;
   return <Needs deck={deck} catalog={catalog.data} setIds={setIds.data} />;
+}
+
+/** Apunta en los wants todas las que faltan. */
+function WantMissing({
+  missing,
+}: {
+  missing: { cardId: string | null; needed: number; owned: number }[];
+}) {
+  const t = useT();
+  const wants = useWants();
+  const cards = missing.flatMap(({ cardId, needed, owned }) =>
+    cardId ? [{ id: cardId, quantity: needed - owned }] : [],
+  );
+  if (!wants || cards.length === 0) return null;
+  const wanted = new Map(wants.map((want) => [want.id, want.quantity]));
+  if (cards.every(({ id, quantity }) => (wanted.get(id) ?? 0) >= quantity)) {
+    return (
+      <p className="ok" role="status">
+        {t.wants.allWanted} <Link to="/wants">{t.nav.wants}</Link>
+      </p>
+    );
+  }
+  return (
+    <p>
+      <button onClick={() => void wantCards(cards)}>{t.wants.addMissing}</button>
+    </p>
+  );
 }
 
 function Needs({
@@ -60,6 +88,7 @@ function Needs({
       ) : (
         <>
           <p className="muted">{t.collection.missingHelp(total)}</p>
+          <WantMissing missing={missing} />
           <ul className="shared-cards">
             {missing.map(({ card, cardId, needed, owned: have, similar }) => {
               const name = logNameOf(card);

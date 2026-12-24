@@ -181,6 +181,24 @@ export async function loadSetIds(codes: string): Promise<Map<string, string>> {
 export interface CardValue {
   normal: number | null;
   reverse: number | null;
+  /** Su número de producto en Cardmarket. */
+  productId: number | null;
+}
+
+function loadValue(cardId: string): Promise<CardValue> {
+  return saved('prices', cardId, PRICE_AGE, async () => {
+    const market = readMarket(await tcgdex<TcgdexCard>(`en/cards/${encodeURIComponent(cardId)}`));
+    return {
+      normal: priceValue(market?.normal),
+      reverse: priceValue(market?.reverse),
+      productId: market?.productId ?? null,
+    };
+  });
+}
+
+/** El precio de una carta, sin el resto de su ficha. */
+export function useCardValue(cardId: string): Async<CardValue> {
+  return useAsync(loadValue, cardId);
 }
 
 /** Cuántas fichas se piden a la vez al valorar una colección. */
@@ -199,14 +217,10 @@ export async function loadValues(
   const pending = [...cardIds];
   let done = 0;
   const work = async () => {
-    for (let id = pending.shift(); id !== undefined && !signal.aborted; id = pending.shift()) {
-      const cardId = id;
-      const value = await saved('prices', cardId, PRICE_AGE, async (): Promise<CardValue> => {
-        const market = readMarket(
-          await tcgdex<TcgdexCard>(`en/cards/${encodeURIComponent(cardId)}`),
-        );
-        return { normal: priceValue(market?.normal), reverse: priceValue(market?.reverse) };
-      }).catch(() => null);
+    while (!signal.aborted) {
+      const cardId = pending.shift();
+      if (cardId === undefined) return;
+      const value = await loadValue(cardId).catch(() => null);
       if (value) values.set(cardId, value);
       done += 1;
       onProgress(done);

@@ -36,6 +36,13 @@
       "when": 1798139440358,
       "tag": "0004_coleccion",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798139776048,
+      "tag": "0005_wants",
+      "breakpoints": true
     }
   ]
 }

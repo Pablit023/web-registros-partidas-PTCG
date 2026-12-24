@@ -1,5 +1,6 @@
 import type { CollectionItem } from '@pokehub/domain/collection';
 import { addToCollection } from '../../data/store';
+import { gotCopies } from '../../data/wantOffer';
 import { useT } from '../../i18n';
 
 /** Un montón de copias iguales, con botones para sumar y quitar. */
@@ -23,10 +24,7 @@ export function Pile({ pile }: { pile: CollectionItem }) {
           −
         </button>
         <span role="status">{pile.quantity}</span>
-        <button
-          onClick={() => void addToCollection(pile, 1)}
-          aria-label={t.collection.addOne(label)}
-        >
+        <button onClick={() => void gotCopies(pile, 1)} aria-label={t.collection.addOne(label)}>
           +
         </button>
       </span>

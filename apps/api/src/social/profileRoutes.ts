@@ -49,6 +49,7 @@ const profileSchema = z.object({
       ),
     })
     .nullable(),
+  wants: z.array(z.object({ id: z.string(), quantity: z.number(), notes: z.string() })).nullable(),
 });
 
 export async function profileRoutes(

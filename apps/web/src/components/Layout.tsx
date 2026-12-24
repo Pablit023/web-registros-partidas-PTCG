@@ -11,6 +11,7 @@ import { applySound } from '../sound';
 import { applyTheme } from '../theme';
 import { applyFont, applyFontSize } from '../typography';
 import { ErrorNotice } from './ErrorNotice';
+import { WantOffer } from './WantOffer';
 
 export function Layout() {
   const t = useT();
@@ -100,6 +101,7 @@ export function Layout() {
       </nav>
       <main className="content">
         <ErrorNotice />
+        <WantOffer />
         <Outlet />
       </main>
     </div>

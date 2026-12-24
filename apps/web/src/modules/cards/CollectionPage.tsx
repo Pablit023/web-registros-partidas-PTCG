@@ -11,6 +11,7 @@ import { useT } from '../../i18n';
 import { cardPath } from './cardPath';
 import { formatMoney } from './money';
 import { Pile } from './Pile';
+import { WantButton } from './WantButton';
 
 const PAGE_SIZE = 48;
 
@@ -149,6 +150,7 @@ function Collection({ items, catalog }: { items: CollectionItem[]; catalog: Cata
             {piles.get(card.id)?.map((pile) => (
               <Pile key={pile.id} pile={pile} />
             ))}
+            <WantButton cardId={card.id} name={card.name} />
           </div>
         ))}
         {found.length <= limit &&
