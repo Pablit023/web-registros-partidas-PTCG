@@ -1,0 +1,5 @@
+# Consigue y renueva solo el certificado de https. Con DOMAIN=localhost usa uno propio, para probar.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3001
+}

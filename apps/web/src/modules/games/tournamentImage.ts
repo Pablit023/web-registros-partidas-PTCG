@@ -39,13 +39,13 @@ const ICON = 64;
 
 /**
  * Un icono que se pueda dibujar sin «manchar» el canvas (si no, no se podría exportar el PNG):
- * primero de Limitless con CORS y, si no lo permite, de la copia que sirve la app en /api/icono.
+ * primero de Limitless con CORS y, si no lo permite, de la copia que sirve la app en /api/v1/icons.
  * Si las dos fallan (por ejemplo, sin conexión), null: la tarjeta escribe el nombre del mazo.
  */
 async function loadIcon(slug: string): Promise<HTMLImageElement | null> {
   return (
     (await loadImage(pokemonIconUrl(slug), true)) ??
-    (await loadImage(`/api/icono/${encodeURIComponent(slug)}`, false))
+    (await loadImage(`/api/v1/icons/${encodeURIComponent(slug)}`, false))
   );
 }
 

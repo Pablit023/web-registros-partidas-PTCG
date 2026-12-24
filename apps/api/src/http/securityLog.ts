@@ -21,9 +21,14 @@ declare module 'fastify' {
   }
 }
 
-export function registerSecurityLog(app: FastifyInstance, secret: string): void {
+export function registerSecurityLog(
+  app: FastifyInstance,
+  secret: string,
+  onEvent?: (event: SecurityEvent) => void,
+): void {
   app.decorate('securityLog', (request: FastifyRequest, event: SecurityEvent) => {
     const from = createHmac('sha256', secret).update(clientKey(request)).digest('hex').slice(0, 12);
     request.log.warn({ security: event, from, route: request.routeOptions.url }, 'seguridad');
+    onEvent?.(event);
   });
 }

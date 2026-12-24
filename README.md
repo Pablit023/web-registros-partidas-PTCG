@@ -12,6 +12,7 @@ Tu sitio para todo lo de Pokémon TCG. Registra y analiza tus partidas de **Pok�
 - **[Detección del mazo rival](#-detección-del-mazo-rival)**
 - **[Tecnología](#-tecnología)**
 - **[Puesta en marcha](#-puesta-en-marcha)**
+- **[Alojamiento](#️-alojamiento)**
 - **[Tests y comprobaciones](#-tests-y-comprobaciones)**
 - **[Idiomas](#-idiomas)**
 - **[Estructura del proyecto](#-estructura-del-proyecto)**
@@ -66,7 +67,7 @@ Cada mazo del meta tiene unas **cartas clave con peso**: 3 para la carta princip
 
 Los nombres se comparan sin acentos, mayúsculas, guiones ni dueño, así que `Zoroark ex` encuentra _Zoroark ex de N_ y _N's Zoroark ex_, y `Kangaskhan ex` encuentra _Mega-Kangaskhan ex_. Por eso conviene usar como cartas clave nombres de Pokémon, que casi siempre se escriben igual en español y en inglés.
 
-Cuando salga un mazo nuevo, añádelo en _Meta_ con sus iconos: hasta 2 Pokémon en inglés, como los nombra Limitless (`dragapult`, `kangaskhan-mega`). Los iconos de tus mazos se eligen solos (los del mazo del meta que encaja o, si no, tu Pokémon ex con más copias) y se cambian en _Editar_. Las imágenes se cargan de Limitless: sin conexión se ve el nombre. Para la imagen del resumen de un torneo, si Limitless no deja usarlas en ella, la app las pide a través de su propio servidor (`/api/icono/<nombre>`, solo con `pnpm dev` o `pnpm preview`). Si borras un mazo del meta, sus partidas pasan a _Desconocido_.
+Cuando salga un mazo nuevo, añádelo en _Meta_ con sus iconos: hasta 2 Pokémon en inglés, como los nombra Limitless (`dragapult`, `kangaskhan-mega`). Los iconos de tus mazos se eligen solos (los del mazo del meta que encaja o, si no, tu Pokémon ex con más copias) y se cambian en _Editar_. Las imágenes se cargan de Limitless: sin conexión se ve el nombre. Para la imagen del resumen de un torneo, si Limitless no deja usarlas en ella, la app las pide a través de su propio servidor (`/api/v1/icons/<nombre>`). Si borras un mazo del meta, sus partidas pasan a _Desconocido_.
 
 ## 💾 Tus datos
 
@@ -113,6 +114,10 @@ Arranca la web en <http://localhost:5173> y la API en el puerto 3001. No hace fa
 
 Si prefieres un PostgreSQL de verdad, con Docker abierto ejecuta `pnpm db:up`, copia `.env.example` a `apps/api/.env` y pon ahí `DATABASE_URL`. Las migraciones se aplican solas al arrancar. La descripción de la API (OpenAPI) está en <http://localhost:5173/api/v1/openapi.json>.
 
+## ☁️ Alojamiento
+
+Todavía no está en internet. En producción va en una imagen de Docker en la que la API sirve también la web, con PostgreSQL, https y copias diarias. Cómo se monta, cuánto cuesta y qué falta por decidir está en [docs/alojamiento.md](docs/alojamiento.md). Desde el menú del navegador se puede instalar como una aplicación, en el PC y en el móvil.
+
 ## 🧪 Tests y comprobaciones
 
 ```powershell
@@ -141,14 +146,14 @@ Para añadir un texto, ponlo en `apps/web/src/i18n/es.ts` y en el archivo de cad
 apps/
 ├── api/              # La API: Fastify y PostgreSQL. Las migraciones están en drizzle/
 └── web/              # La app de React
-    ├── src/
-    │   ├── modules/  # Una carpeta por sección: games, decks, profiles, settings
-    │   ├── components/ # Menú y piezas que usan varias secciones
-    │   ├── data/     # Llamadas a la API, copia local (Dexie), cambios (store.ts) y hooks de lectura
-    │   └── i18n/     # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
-    └── server/       # Plugin de Vite: iconos de los Pokémon
+    └── src/
+        ├── modules/  # Una carpeta por sección: games, decks, cards, create, people, account…
+        ├── components/ # Menú y piezas que usan varias secciones
+        ├── data/     # Llamadas a la API, copia local (Dexie), cambios (store.ts) y hooks de lectura
+        └── i18n/     # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
 packages/
 └── domain/           # Lógica pura y tipos compartidos: log, mazos, detección, premios, estadísticas
+deploy/               # Montaje del servidor con Docker, copias y publicación de versiones
 ```
 
 ## 🔒 Seguridad

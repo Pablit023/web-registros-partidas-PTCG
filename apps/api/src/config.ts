@@ -15,17 +15,24 @@ const envSchema = z.object({
   /** PostgreSQL. Sin ella, en desarrollo se usa una base de datos incrustada en DATA_DIR. */
   DATABASE_URL: z.string().optional(),
   DATA_DIR: z.string().default(resolve(import.meta.dirname, '../../../datos')),
+  /** La web compilada, para servirla desde la API. En producción, la de apps/web/dist. */
+  WEB_DIR: z.string().optional(),
   /** Firma las sesiones y los enlaces de los correos. Al menos 32 caracteres al azar. */
   AUTH_SECRET: z.string().min(32).optional(),
   /** Servidor de correo, como smtps://usuario:clave@servidor:465. Sin él, salen por la consola. */
   SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
   MAIL_FROM: z.string().default('PokeHub <no-reply@localhost>'),
+  /** A quién avisar de errores del servidor y de muchos intentos sospechosos. */
+  ALERT_EMAIL: z.email().optional(),
   /**
    * Cuántos proxies de confianza hay delante de la API. De X-Forwarded-For solo se cree lo que ponen
    * ellos: lo demás lo escribe quien llama, y le serviría para saltarse los límites de intentos.
    */
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
 });
+
+/** Igual de lejos desde src/ que desde dist/. */
+const WEB_DIST = resolve(import.meta.dirname, '../../web/dist');
 
 export interface Config {
   env: 'development' | 'test' | 'production';
@@ -34,10 +41,12 @@ export interface Config {
   appUrl: string;
   databaseUrl: string | null;
   dataDir: string;
+  webDir: string | null;
   trustedProxies: number;
   authSecret: string;
   smtpUrl: string | null;
   mailFrom: string;
+  alertEmail: string | null;
 }
 
 export class ConfigError extends Error {}
@@ -66,10 +75,12 @@ export function loadConfig(source: Record<string, string | undefined> = process.
     appUrl: new URL(values.APP_URL).origin,
     databaseUrl: values.DATABASE_URL ?? null,
     dataDir: values.DATA_DIR,
+    webDir: values.WEB_DIR ?? (values.NODE_ENV === 'production' ? WEB_DIST : null),
     trustedProxies: values.TRUST_PROXY,
     authSecret: values.AUTH_SECRET ?? developmentSecret(values.NODE_ENV, values.DATA_DIR),
     smtpUrl: values.SMTP_URL ?? null,
     mailFrom: values.MAIL_FROM,
+    alertEmail: values.ALERT_EMAIL ?? null,
   };
 }
 

@@ -22,9 +22,14 @@ import { dataRoutes } from './data/routes';
 import { profileRoutes } from './social/profileRoutes';
 import { peopleRoutes } from './social/routes';
 import { type Db, ping } from './db/client';
+import { createAlerts } from './http/alerts';
 import { registerErrorHandlers } from './http/errors';
+import { iconRoutes } from './http/icons';
 import { registerSecurity } from './http/security';
 import { registerSecurityLog } from './http/securityLog';
+import { registerWeb } from './http/web';
+
+const CHECK_ALERTS_EVERY = 5 * 60 * 1000;
 
 export interface AppOptions {
   config: Config;
@@ -55,9 +60,20 @@ export async function buildApp({
   });
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
-  registerSecurityLog(app, config.authSecret);
-  registerErrorHandlers(app);
+  const alerts = config.alertEmail ? createAlerts(config.alertEmail, sendMail) : null;
+  registerSecurityLog(app, config.authSecret, alerts?.count);
+  registerErrorHandlers(app, {
+    servesWeb: config.webDir !== null,
+    onServerError: () => alerts?.count('server_error'),
+  });
+  if (alerts) {
+    const check = () =>
+      alerts.check().catch(() => app.log.error('no se pudo mandar el aviso de que algo va mal'));
+    const timer = setInterval(() => void check(), CHECK_ALERTS_EVERY);
+    app.addHook('onClose', () => clearInterval(timer));
+  }
   await registerSecurity(app, config, requestsPerMinute);
+  if (config.webDir) await registerWeb(app, config.webDir);
   await app.register(swagger, {
     openapi: { info: { title: 'API de PokeHub', version: '1' } },
     transform: jsonSchemaTransform,
@@ -90,6 +106,7 @@ export async function buildApp({
         { prefix: '/me' },
       );
       await api.register(profileRoutes, { db, auth, limitFactor });
+      await api.register(iconRoutes, { limitFactor });
       const routes = api.withTypeProvider<ZodTypeProvider>();
       routes.get(
         '/health',

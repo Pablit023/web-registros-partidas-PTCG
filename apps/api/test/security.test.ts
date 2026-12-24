@@ -11,6 +11,7 @@ import { APP_URL, Client, lastToken, PASSWORD, signedIn, testApp, type TestApp }
 const PUBLIC = [
   'GET /api/v1/auth/session',
   'GET /api/v1/health',
+  'GET /api/v1/icons/{name}',
   'GET /api/v1/users/{username}',
   'POST /api/v1/auth/request-password-reset',
   'POST /api/v1/auth/resend-verification',

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createIconLoader, iconSourceUrl, isIconName } from './pokemonIcons';
+import { createIconLoader, iconSourceUrl, isIconName } from '../src/http/icons';
 
 const png = (bytes = 4) =>
   new Response(new Uint8Array(bytes), { headers: { 'content-type': 'image/png' } });

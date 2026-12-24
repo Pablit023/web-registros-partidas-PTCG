@@ -49,3 +49,12 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  imagen:
+    name: imagen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # La imagen de producción se tiene que poder construir. No se publica en ningún sitio.
+      - run: docker build --tag pokehub .

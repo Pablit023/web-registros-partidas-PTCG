@@ -14,3 +14,7 @@ yarn.lock
 
 # La base de datos de desarrollo y lo que guarda la API en este equipo.
 datos/
+
+# Lo que guarda el servidor junto a deploy/compose.yaml.
+deploy/copias/
+deploy/.version

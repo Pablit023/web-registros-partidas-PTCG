@@ -12,6 +12,16 @@ export interface Mail {
 
 export type SendMail = (mail: Mail) => Promise<void>;
 
+/**
+ * Con smtp:// (puerto 587) la conexión empieza sin cifrar y se cifra después. Si hay contraseña, se
+ * exige: sin esto, quien estuviera en medio podría quitar el cifrado y leerla.
+ */
+export function requireTls(smtpUrl: string): string {
+  const url = new URL(smtpUrl);
+  if (url.protocol === 'smtp:' && url.password) url.searchParams.set('requireTLS', 'true');
+  return url.href;
+}
+
 /** Por SMTP o, sin servidor de correo (solo en desarrollo), por la consola. */
 export function createMailer(config: Config): SendMail {
   if (!config.smtpUrl) {
@@ -20,7 +30,7 @@ export function createMailer(config: Config): SendMail {
         console.log(`\n--- Correo para ${mail.to} ---\n${mail.subject}\n\n${mail.text}\n---\n`);
     };
   }
-  const transport = nodemailer.createTransport(config.smtpUrl);
+  const transport = nodemailer.createTransport(requireTls(config.smtpUrl));
   return async (mail) => {
     await transport.sendMail({ from: config.mailFrom, ...mail });
   };

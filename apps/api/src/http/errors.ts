@@ -2,6 +2,7 @@
 // sin detalles.
 
 import type { FastifyInstance } from 'fastify';
+import { isPage } from './web';
 import type { SecurityEvent } from './securityLog';
 import { hasZodFastifySchemaValidationErrors } from 'fastify-type-provider-zod';
 
@@ -44,8 +45,12 @@ const SUSPICIOUS = [
 const isSuspicious = (code: string): code is (typeof SUSPICIOUS)[number] =>
   (SUSPICIOUS as readonly string[]).includes(code);
 
-export function registerErrorHandlers(app: FastifyInstance): void {
-  app.setNotFoundHandler((_request, reply) => {
+export function registerErrorHandlers(
+  app: FastifyInstance,
+  { servesWeb, onServerError }: { servesWeb: boolean; onServerError?: () => void },
+): void {
+  app.setNotFoundHandler((request, reply) => {
+    if (servesWeb && isPage(request.method, request.url)) return reply.sendFile('index.html');
     void reply.status(404).send({ error: { code: 'not_found' } });
   });
 
@@ -69,6 +74,7 @@ export function registerErrorHandlers(app: FastifyInstance): void {
       return reply.status(status).send({ error: { code: 'invalid_data' } });
     }
     request.log.error({ err: error }, 'error no controlado');
+    onServerError?.();
     return reply.status(500).send({ error: { code: 'internal' } });
   });
 }
