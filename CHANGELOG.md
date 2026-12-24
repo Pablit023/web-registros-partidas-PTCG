@@ -7,6 +7,17 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.26] - 2026-12-24
+
+### Added
+
+- Cuentas: registro con correo confirmado, entrada, salida, recuperación de la contraseña y, en _Ajustes > Cuenta_, cambio de contraseña y cierre de todas las sesiones. De momento son opcionales.
+
+### Security
+
+- Límite de intentos al entrar, registrarse y recuperar la contraseña, y las mismas respuestas exista o no la cuenta.
+- No se aceptan contraseñas que han salido en filtraciones conocidas (se comprueba sin mandar la contraseña).
+
 ## [0.0.25] - 2026-12-24
 
 ### Added
