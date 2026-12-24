@@ -9,7 +9,7 @@ import {
   ResetPasswordPage,
   VerifyEmailPage,
 } from './modules/account/RecoveryPages';
-import { RequireAccount } from './modules/account/RequireAccount';
+import { MaybeAccount, RequireAccount } from './modules/account/RequireAccount';
 import { SignInPage } from './modules/account/SignInPage';
 import { SignUpPage } from './modules/account/SignUpPage';
 import { HomePage } from './modules/home/HomePage';
@@ -21,6 +21,7 @@ import { NewGamePage } from './modules/games/NewGamePage';
 import { ProfilePage } from './modules/profiles/ProfilePage';
 import { ProfilesPage } from './modules/profiles/ProfilesPage';
 import { FriendsPage } from './modules/people/FriendsPage';
+import { PublicProfilePage } from './modules/people/PublicProfilePage';
 import { SettingsPage } from './modules/settings/SettingsPage';
 import { StatsPage } from './modules/games/StatsPage';
 import { TournamentPage } from './modules/games/TournamentPage';
@@ -44,6 +45,10 @@ const router = createBrowserRouter([
     ],
   },
   {
+    element: <MaybeAccount />,
+    children: [{ path: '/u/:usuario', element: <PublicProfilePage /> }],
+  },
+  {
     element: <RequireAccount />,
     children: [
       {
@@ -58,6 +63,7 @@ const router = createBrowserRouter([
           { path: '/estadisticas', element: <StatsPage /> },
           { path: '/torneos', element: <TournamentsPage /> },
           { path: '/torneos/:id', element: <TournamentPage /> },
+          { path: '/perfil', element: <PublicProfilePage /> },
           { path: '/amigos', element: <FriendsPage /> },
           { path: '/perfiles', element: <ProfilesPage /> },
           { path: '/perfiles/:usuario', element: <ProfilePage /> },

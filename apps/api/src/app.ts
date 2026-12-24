@@ -18,6 +18,7 @@ import { authRoutes } from './auth/routes';
 import { requireUser } from './auth/session';
 import type { Config } from './config';
 import { dataRoutes } from './data/routes';
+import { profileRoutes } from './social/profileRoutes';
 import { peopleRoutes } from './social/routes';
 import { type Db, ping } from './db/client';
 import { registerErrorHandlers } from './http/errors';
@@ -75,6 +76,7 @@ export async function buildApp({
         },
         { prefix: '/me' },
       );
+      await api.register(profileRoutes, { db, auth, limitFactor });
       const routes = api.withTypeProvider<ZodTypeProvider>();
       routes.get(
         '/health',

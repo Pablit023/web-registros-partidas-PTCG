@@ -1,7 +1,7 @@
 // Tus amigos y solicitudes. Los comparten la pantalla de amigos y la barra, que avisa de las que tienes
 // sin contestar.
 
-import type { People, Person } from '@pokehub/domain/social';
+import type { People, Person, Privacy } from '@pokehub/domain/social';
 import { useEffect, useSyncExternalStore } from 'react';
 import { api } from './api';
 import { getSession, subscribeSession } from './session';
@@ -19,7 +19,9 @@ subscribeSession(() => {
 });
 
 export async function refreshPeople(): Promise<void> {
-  set(await api<People>('GET', '/me/people'));
+  const next = await api<People>('GET', '/me/people');
+  // Si todo sigue igual, las pantallas que dependen de esto no tienen que hacer nada.
+  if (JSON.stringify(next) !== JSON.stringify(people)) set(next);
 }
 
 /** Tus relaciones, o null mientras llegan. */
@@ -27,7 +29,8 @@ export function usePeople(): People | null {
   useEffect(() => {
     // Si ahora no hay conexión, se vuelve a pedir al volver a la app.
     const load = () => {
-      if (document.visibilityState === 'visible') void refreshPeople().catch(() => undefined);
+      if (getSession().state !== 'signed-in' || document.visibilityState !== 'visible') return;
+      void refreshPeople().catch(() => undefined);
     };
     load();
     document.addEventListener('visibilitychange', load);
@@ -70,6 +73,6 @@ export async function unblockPerson(username: string): Promise<void> {
   set(await api<People>('DELETE', `/me/blocks/${username}`));
 }
 
-export async function setSearchable(searchable: boolean): Promise<void> {
-  set(await api<People>('PUT', '/me/people/settings', { searchable }));
+export async function savePrivacy(changes: Partial<Privacy>): Promise<void> {
+  set(await api<People>('PATCH', '/me/people/privacy', changes));
 }

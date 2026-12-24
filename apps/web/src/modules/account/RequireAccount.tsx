@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
+import { Layout } from '../../components/Layout';
+import { PublicLayout } from '../../components/PublicLayout';
 import { type ApiErrorCode, errorCode } from '../../data/api';
 import { refreshSession, useSession } from '../../data/session';
 import { openAccount, refreshAccount } from '../../data/store';
@@ -7,7 +9,7 @@ import { useT } from '../../i18n';
 import { AccountPage } from './AccountForm';
 
 /** Las pantallas que cuelgan de aquí solo salen con la cuenta abierta y sus datos cargados. */
-export function RequireAccount() {
+export function RequireAccount({ children = <Outlet /> }: { children?: ReactNode }) {
   const t = useT();
   const session = useSession();
   const { pathname, search } = useLocation();
@@ -21,10 +23,23 @@ export function RequireAccount() {
     case 'signed-in':
       return (
         <AccountData key={session.user.id} userId={session.user.id}>
-          <Outlet />
+          {children}
         </AccountData>
       );
   }
+}
+
+/** Una pantalla que puede ver cualquiera: con el menú si se ha entrado, y sin él si no. */
+export function MaybeAccount() {
+  const t = useT();
+  const session = useSession();
+  if (session.state === 'loading') return <Loading text={t.common.loading} />;
+  if (session.state !== 'signed-in') return <PublicLayout />;
+  return (
+    <RequireAccount>
+      <Layout />
+    </RequireAccount>
+  );
 }
 
 function AccountData({ userId, children }: { userId: string; children: ReactNode }) {

@@ -71,6 +71,7 @@ export const en: Messages = {
     images: 'Images',
     proxies: 'Proxies',
     friends: 'Friends',
+    myProfile: 'My profile',
   },
   history: {
     title: 'History',
@@ -587,5 +588,34 @@ export const en: Messages = {
     confirmBlock: (name: string) =>
       `Block ${name}? You will no longer be friends, and they won’t be able to find you or see your profile.`,
     pending: (n: number) => (n === 1 ? '1 pending request' : `${n} pending requests`),
+  },
+  profile: {
+    visibility: 'What your profile shows',
+    visibilityHelp:
+      'Everything starts private. The history never shows the opponent’s name, the log or your notes.',
+    link: 'Your profile is at',
+    previewLabel: 'See the profile as',
+    empty: (name: string) => `${name} isn’t sharing anything with you.`,
+    emptyPreview: 'Nothing of your profile is visible this way.',
+    notFound: 'This profile doesn’t exist.',
+    noDeck: 'There is no current deck yet.',
+    noGames: 'No finished games yet.',
+    theirDeck: 'Deck',
+    latest: (n: number) => `The last ${n} games.`,
+    signInToAdd: 'Sign in to add friends',
+    parts: {
+      history: 'Game history',
+      deck: 'Current deck',
+    },
+    visibilities: {
+      private: 'Only me',
+      friends: 'My friends',
+      public: 'Anyone',
+    },
+    viewers: {
+      me: 'Me',
+      friends: 'A friend',
+      public: 'Anyone',
+    },
   },
 };

@@ -35,6 +35,7 @@ export const SECTIONS: Section[] = [
   {
     id: 'people',
     links: [
+      { to: '/perfil', label: 'myProfile' },
       { to: '/amigos', label: 'friends' },
       { to: '/perfiles', label: 'profiles' },
     ],

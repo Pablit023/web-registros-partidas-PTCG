@@ -1,7 +1,7 @@
 // Amigos y búsqueda de personas, bajo /me: todas las rutas son de quien ha entrado.
 
 import { USERNAME_MAX, USERNAME_MIN, USERNAME_PATTERN } from '@pokehub/domain/account';
-import { SEARCH_MIN } from '@pokehub/domain/social';
+import { SEARCH_MIN, VISIBILITIES } from '@pokehub/domain/social';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
@@ -14,7 +14,7 @@ import {
   removeFriend,
   requestFriend,
   searchPeople,
-  setSearchable,
+  savePrivacy,
   unblockPerson,
 } from './people';
 
@@ -29,12 +29,18 @@ const person = z.object({
   username: z.string(),
   relation: z.enum(['none', 'received', 'sent', 'friends']),
 });
+const visibility = z.enum(VISIBILITIES);
+const privacySchema = z.object({
+  searchable: z.boolean(),
+  history: visibility,
+  deck: visibility,
+});
 const people = z.object({
   friends: usernames,
   received: usernames,
   sent: usernames,
   blocked: usernames,
-  searchable: z.boolean(),
+  privacy: privacySchema,
 });
 
 const byUser = (request: FastifyRequest) => request.user.id;
@@ -69,11 +75,11 @@ export async function peopleRoutes(
     async (request) => ({ people: await searchPeople(db, request.user.id, request.query.q) }),
   );
 
-  routes.put(
-    '/people/settings',
-    { schema: { body: z.object({ searchable: z.boolean() }), response } },
+  routes.patch(
+    '/people/privacy',
+    { schema: { body: privacySchema.partial(), response } },
     async (request) => {
-      await setSearchable(db, request.user.id, request.body.searchable);
+      await savePrivacy(db, request.user.id, request.body);
       return listPeople(db, request.user.id);
     },
   );

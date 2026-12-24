@@ -1,5 +1,6 @@
 import { type Person, type Relation, SEARCH_MIN } from '@pokehub/domain/social';
 import { type ReactNode, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { Empty, PageHeader } from '../../components/ui';
 import { type ApiErrorCode, errorCode } from '../../data/api';
 import {
@@ -7,8 +8,8 @@ import {
   blockPerson,
   removeFriend,
   requestFriend,
+  savePrivacy,
   searchPeople,
-  setSearchable,
   unblockPerson,
   usePeople,
 } from '../../data/people';
@@ -21,7 +22,7 @@ export function FriendsPage() {
   const t = useT();
   const people = usePeople();
   if (!people) return null;
-  const { friends, received, sent, blocked, searchable } = people;
+  const { friends, received, sent, blocked, privacy } = people;
 
   return (
     <>
@@ -38,8 +39,8 @@ export function FriendsPage() {
           <input
             type="checkbox"
             role="switch"
-            checked={searchable}
-            onChange={() => void setSearchable(!searchable)}
+            checked={privacy.searchable}
+            onChange={() => void savePrivacy({ searchable: !privacy.searchable })}
           />
           <span className="toggle-track" aria-hidden="true" />
           {t.friends.searchable}
@@ -104,7 +105,9 @@ function PeopleList({
 function PersonRow({ name, relation }: { name: string; relation: Relation }) {
   return (
     <li>
-      <span className="person-name">{name}</span>
+      <Link to={`/u/${name}`} className="person-name">
+        {name}
+      </Link>
       <FriendActions name={name} relation={relation} />
     </li>
   );

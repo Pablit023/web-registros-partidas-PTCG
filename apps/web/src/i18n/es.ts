@@ -73,6 +73,7 @@ export const es = {
     images: 'Imágenes',
     proxies: 'Proxies',
     friends: 'Amigos',
+    myProfile: 'Mi perfil',
   },
   history: {
     title: 'Historial',
@@ -593,6 +594,35 @@ export const es = {
     confirmBlock: (name: string) =>
       `¿Bloquear a ${name}? Dejaréis de ser amigos y no podrá encontrarte ni ver tu perfil.`,
     pending: (n: number) => (n === 1 ? '1 solicitud pendiente' : `${n} solicitudes pendientes`),
+  },
+  profile: {
+    visibility: 'Qué enseña tu perfil',
+    visibilityHelp:
+      'Todo empieza en privado. En el historial nunca salen el nombre del rival, el log ni tus notas.',
+    link: 'Tu perfil está en',
+    previewLabel: 'Ver el perfil como',
+    empty: (name: string) => `${name} no comparte nada contigo.`,
+    emptyPreview: 'Así no se ve nada de tu perfil.',
+    notFound: 'Este perfil no existe.',
+    noDeck: 'Aún no hay un mazo actual.',
+    noGames: 'Aún no hay partidas terminadas.',
+    theirDeck: 'Mazo',
+    latest: (n: number) => `Las últimas ${n} partidas.`,
+    signInToAdd: 'Entra para añadir amigos',
+    parts: {
+      history: 'Historial de partidas',
+      deck: 'Mazo actual',
+    },
+    visibilities: {
+      private: 'Solo yo',
+      friends: 'Mis amigos',
+      public: 'Cualquiera',
+    },
+    viewers: {
+      me: 'Yo',
+      friends: 'Un amigo',
+      public: 'Cualquiera',
+    },
   },
 };
 

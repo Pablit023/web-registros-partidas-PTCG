@@ -2,7 +2,14 @@
 // se la nombra por su usuario. Si no existe, si no quiere que la encuentren o si te ha bloqueado, la
 // respuesta es la misma: no está.
 
-import { type People, type Person, SEARCH_RESULTS } from '@pokehub/domain/social';
+import {
+  DEFAULT_PRIVACY,
+  type People,
+  type Person,
+  type Privacy,
+  type Relation,
+  SEARCH_RESULTS,
+} from '@pokehub/domain/social';
 import { and, asc, count, eq, ne, notExists, or, sql } from 'drizzle-orm';
 import type { Tx } from '../data/store';
 import type { Db } from '../db/client';
@@ -92,14 +99,14 @@ export async function searchPeople(db: Db, me: string, query: string): Promise<P
   }));
 }
 
-function relationOf(me: string, requestedBy: string | null, accepted: boolean | null) {
+function relationOf(me: string, requestedBy: string | null, accepted: boolean | null): Relation {
   if (requestedBy === null) return 'none';
   if (accepted) return 'friends';
   return requestedBy === me ? 'sent' : 'received';
 }
 
 export async function listPeople(db: Db, me: string): Promise<People> {
-  const [relations, blocked, [settings]] = await Promise.all([
+  const [relations, blocked, settings] = await Promise.all([
     db
       .select({
         username: user.displayUsername,
@@ -119,7 +126,7 @@ export async function listPeople(db: Db, me: string): Promise<People> {
       .innerJoin(user, eq(user.id, blocks.blockedId))
       .where(eq(blocks.blockerId, me))
       .orderBy(asc(user.username)),
-    db.select({ searchable: privacy.searchable }).from(privacy).where(eq(privacy.userId, me)),
+    readPrivacy(db, me),
   ]);
   const named = (relation: Person['relation']) =>
     relations
@@ -130,7 +137,7 @@ export async function listPeople(db: Db, me: string): Promise<People> {
     received: named('received'),
     sent: named('sent'),
     blocked: blocked.map((row) => row.username),
-    searchable: settings?.searchable ?? true,
+    privacy: settings,
   };
 }
 
@@ -206,9 +213,42 @@ export async function unblockPerson(db: Db, me: string, username: string): Promi
   await db.delete(blocks).where(and(eq(blocks.blockerId, me), eq(blocks.blockedId, other)));
 }
 
-export async function setSearchable(db: Db, me: string, searchable: boolean): Promise<void> {
+/** Lo que deja ver una cuenta. */
+export async function readPrivacy(db: Tx, userId: string): Promise<Privacy> {
+  const [row] = await db.select().from(privacy).where(eq(privacy.userId, userId));
+  if (!row) return DEFAULT_PRIVACY;
+  const { userId: _, ...saved } = row;
+  return saved;
+}
+
+export async function savePrivacy(db: Db, me: string, changes: Partial<Privacy>): Promise<void> {
   await db
     .insert(privacy)
-    .values({ userId: me, searchable })
-    .onConflictDoUpdate({ target: privacy.userId, set: { searchable } });
+    .values({ ...DEFAULT_PRIVACY, ...changes, userId: me })
+    .onConflictDoUpdate({ target: privacy.userId, set: { ...changes, userId: me } });
+}
+
+/** Qué es una persona para otra, y si hay algún bloqueo entre las dos. */
+export async function readRelation(
+  db: Tx,
+  me: string,
+  other: string,
+): Promise<{ relation: Relation; blocked: boolean }> {
+  const [[row], [block]] = await Promise.all([
+    db.select().from(friendships).where(pairIs(me, other)),
+    db
+      .select({ one: sql`1` })
+      .from(blocks)
+      .where(
+        or(
+          and(eq(blocks.blockerId, me), eq(blocks.blockedId, other)),
+          and(eq(blocks.blockerId, other), eq(blocks.blockedId, me)),
+        ),
+      )
+      .limit(1),
+  ]);
+  return {
+    relation: relationOf(me, row?.requestedBy ?? null, row?.accepted ?? null),
+    blocked: block !== undefined,
+  };
 }

@@ -71,6 +71,7 @@ export const it: Messages = {
     images: 'Immagini',
     proxies: 'Proxy',
     friends: 'Amici',
+    myProfile: 'Il mio profilo',
   },
   history: {
     title: 'Cronologia',
@@ -596,5 +597,34 @@ export const it: Messages = {
     confirmBlock: (name: string) =>
       `Bloccare ${name}? Non sarete più amici e non potrà trovarti né vedere il tuo profilo.`,
     pending: (n: number) => (n === 1 ? '1 richiesta in sospeso' : `${n} richieste in sospeso`),
+  },
+  profile: {
+    visibility: 'Cosa mostra il tuo profilo',
+    visibilityHelp:
+      'All’inizio tutto è privato. La cronologia non mostra mai il nome dell’avversario, il log o le tue note.',
+    link: 'Il tuo profilo è su',
+    previewLabel: 'Vedi il profilo come',
+    empty: (name: string) => `${name} non condivide nulla con te.`,
+    emptyPreview: 'Così non si vede nulla del tuo profilo.',
+    notFound: 'Questo profilo non esiste.',
+    noDeck: 'Non c’è ancora un mazzo attuale.',
+    noGames: 'Ancora nessuna partita conclusa.',
+    theirDeck: 'Mazzo',
+    latest: (n: number) => `Le ultime ${n} partite.`,
+    signInToAdd: 'Accedi per aggiungere amici',
+    parts: {
+      history: 'Cronologia partite',
+      deck: 'Mazzo attuale',
+    },
+    visibilities: {
+      private: 'Solo io',
+      friends: 'I miei amici',
+      public: 'Chiunque',
+    },
+    viewers: {
+      me: 'Io',
+      friends: 'Un amico',
+      public: 'Chiunque',
+    },
   },
 };

@@ -1,5 +1,6 @@
 // Tablas de la base de datos. Al cambiarlas, crea la migración con `pnpm db:generate`.
 
+import type { Visibility } from '@pokehub/domain/social';
 import type { AccountSettings } from '@pokehub/domain/sync';
 import type { DeckCard, GameResult, GameStatus, KeyCard, PrizeCard } from '@pokehub/domain/types';
 import { sql } from 'drizzle-orm';
@@ -241,4 +242,6 @@ export const privacy = pgTable('privacy', {
     .primaryKey()
     .references(() => user.id, { onDelete: 'cascade' }),
   searchable: boolean('searchable').notNull().default(true),
+  history: text('history').$type<Visibility>().notNull().default('private'),
+  deck: text('deck').$type<Visibility>().notNull().default('private'),
 });

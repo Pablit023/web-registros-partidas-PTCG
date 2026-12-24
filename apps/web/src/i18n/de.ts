@@ -71,6 +71,7 @@ export const de: Messages = {
     images: 'Bilder',
     proxies: 'Proxys',
     friends: 'Freunde',
+    myProfile: 'Mein Profil',
   },
   history: {
     title: 'Verlauf',
@@ -590,5 +591,34 @@ export const de: Messages = {
     confirmBlock: (name: string) =>
       `${name} blockieren? Ihr seid dann keine Freunde mehr und die Person kann dich nicht finden und dein Profil nicht sehen.`,
     pending: (n: number) => (n === 1 ? '1 offene Anfrage' : `${n} offene Anfragen`),
+  },
+  profile: {
+    visibility: 'Was dein Profil zeigt',
+    visibilityHelp:
+      'Am Anfang ist alles privat. Der Verlauf zeigt nie den Namen des Gegners, das Log oder deine Notizen.',
+    link: 'Dein Profil ist unter',
+    previewLabel: 'Profil ansehen als',
+    empty: (name: string) => `${name} teilt nichts mit dir.`,
+    emptyPreview: 'So ist nichts von deinem Profil zu sehen.',
+    notFound: 'Dieses Profil gibt es nicht.',
+    noDeck: 'Noch kein aktuelles Deck.',
+    noGames: 'Noch keine beendeten Partien.',
+    theirDeck: 'Deck',
+    latest: (n: number) => `Die letzten ${n} Partien.`,
+    signInToAdd: 'Melde dich an, um Freunde hinzuzufügen',
+    parts: {
+      history: 'Partienverlauf',
+      deck: 'Aktuelles Deck',
+    },
+    visibilities: {
+      private: 'Nur ich',
+      friends: 'Meine Freunde',
+      public: 'Alle',
+    },
+    viewers: {
+      me: 'Ich',
+      friends: 'Freund',
+      public: 'Alle',
+    },
   },
 };

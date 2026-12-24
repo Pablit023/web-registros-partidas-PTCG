@@ -93,9 +93,8 @@ describe('amigos', () => {
   });
 
   it('quien no quiere aparecer no sale ni recibe solicitudes, pero puede mandarlas', async () => {
-    expect((await bea.put('/me/people/settings', { searchable: false })).json().searchable).toBe(
-      false,
-    );
+    const saved = await bea.patch('/me/people/privacy', { searchable: false });
+    expect(saved.json().privacy.searchable).toBe(false);
     expect(await search(ana, 'bea')).toEqual([]);
     expect((await ana.put('/me/friends/bea', {})).statusCode).toBe(404);
     await bea.put('/me/friends/ana', {});
@@ -107,7 +106,7 @@ describe('amigos', () => {
     const responses = await Promise.all([
       nobody.get('/me/people'),
       nobody.get('/me/people/search?q=ana'),
-      nobody.put('/me/people/settings', { searchable: false }),
+      nobody.patch('/me/people/privacy', { searchable: false }),
       nobody.put('/me/friends/ana', {}),
       nobody.post('/me/friends/ana/accept', {}),
       nobody.delete('/me/friends/ana'),
