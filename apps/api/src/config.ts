@@ -2,7 +2,7 @@
 // o no vale, la API no arranca. Los secretos solo entran por aquí.
 
 import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
 
@@ -78,8 +78,13 @@ function developmentSecret(env: string, dataDir: string): string {
   const secret = randomBytes(32).toString('hex');
   if (env === 'test') return secret;
   const file = join(dataDir, 'secreto-desarrollo');
-  if (existsSync(file)) return readFileSync(file, 'utf8');
   mkdirSync(dataDir, { recursive: true });
-  writeFileSync(file, secret, { mode: 0o600 });
-  return secret;
+  try {
+    // Con «wx» solo se escribe si no existe.
+    writeFileSync(file, secret, { mode: 0o600, flag: 'wx' });
+    return secret;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+    return readFileSync(file, 'utf8');
+  }
 }

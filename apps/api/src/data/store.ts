@@ -82,7 +82,9 @@ const FROM_ROW = {
 } satisfies { [T in TableName]: (row: never) => AccountTables[T] };
 
 function fromRow<T extends TableName>(table: T, row: unknown): AccountTables[T] {
-  return FROM_ROW[table](row as never) as unknown as AccountTables[T];
+  const convert = Object.hasOwn(FROM_ROW, table) ? FROM_ROW[table] : undefined;
+  if (typeof convert !== 'function') throw invalidData();
+  return convert(row as never) as unknown as AccountTables[T];
 }
 
 /** De lo que manda la web a columnas: lo que no viene se guarda como vacío, no se queda lo de antes. */
