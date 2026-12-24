@@ -2,7 +2,9 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
-.env*.local
+.env
+.env.*
+!.env.example
 .DS_Store
 .vscode/
 .idea
@@ -10,5 +12,5 @@ coverage/
 package-lock.json
 yarn.lock
 
-# Datos de la app guardados en el ordenador (Ajustes > Guardar en el ordenador).
+# La base de datos de desarrollo y lo que guarda la API en este equipo.
 datos/
