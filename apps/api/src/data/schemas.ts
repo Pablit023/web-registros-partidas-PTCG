@@ -3,9 +3,15 @@
 
 import { profileId } from '@pokehub/domain/profiles';
 import { FONT_SIZES, FONTS, LANGUAGES, THEMES } from '@pokehub/domain/settings';
-import { type AccountSettings, MAX_CHANGES, TABLE_NAMES } from '@pokehub/domain/sync';
+import {
+  type AccountSettings,
+  MAX_CHANGES,
+  TABLE_NAMES,
+  type TableName,
+} from '@pokehub/domain/sync';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
 import { z } from 'zod';
+import { MAX_ROWS } from './store';
 
 // PostgreSQL no admite el carácter nulo dentro de un texto.
 const text = (max: number) =>
@@ -124,3 +130,20 @@ export const changesSchema = z
   )
   .min(1)
   .max(MAX_CHANGES);
+
+const list = <T extends z.ZodType>(schema: T, table: TableName) =>
+  z.array(schema).max(MAX_ROWS[table]);
+
+export const importSchema = z.object({
+  mode: z.enum(['replace', 'merge']),
+  backup: z.object({
+    app: z.literal('registro-partidas-ptcg'),
+    version: z.literal(1),
+    decks: list(deckSchema, 'decks'),
+    games: list(gameSchema, 'games'),
+    archetypes: list(archetypeSchema, 'archetypes'),
+    tournaments: list(tournamentSchema, 'tournaments').default([]),
+    profiles: list(profileSchema, 'profiles').default([]),
+    settings: z.array(settingsSchema).max(1).default([]),
+  }),
+});

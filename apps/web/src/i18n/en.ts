@@ -37,6 +37,9 @@ export const en: Messages = {
     translating: 'Translating…',
     cardsSummary: (distinct: number, total: number) =>
       `${distinct} different cards, ${total} in total.`,
+    close: 'Close',
+    retry: 'Try again',
+    loading: 'Loading…',
   },
   categories: { pokemon: 'Pokémon', trainer: 'Trainer', energy: 'Energy' },
   results: { win: 'Win', loss: 'Loss', tie: 'Tie', pending: 'In progress' },
@@ -67,14 +70,6 @@ export const en: Messages = {
     wants: 'Wants',
     images: 'Images',
     proxies: 'Proxies',
-    signIn: 'Sign in',
-  },
-  disk: {
-    loading: 'Loading from your computer…',
-    saving: 'Saving to your computer…',
-    saved: (time: string) => `Saved to your computer · ${time}`,
-    error: 'Could not save to your computer',
-    unreachable: 'Cannot reach the local server. Open the app with "pnpm dev" or "pnpm preview".',
   },
   history: {
     title: 'History',
@@ -473,22 +468,11 @@ export const en: Messages = {
     soundTest: 'Test',
     playerName: 'Your TCG Live name',
     playerNameHelp: 'It tells which player in the log is you and which is the opponent.',
-    disk: 'Save to your computer',
-    diskHelp: {
-      before: 'Also saves your data in the file ',
-      middle:
-        " in the project folder, updated with every change. That way it doesn't depend on the browser: if you switch browsers or clear its history, turning this on again loads it from the file. The previous version is kept in ",
-      after: '.',
-    },
     on: 'On',
     off: 'Off',
-    lastSaved: (date: string) => `Last saved: ${date}.`,
-    confirmDisk: (date: string, diskGames: number, browserGames: number) =>
-      `Your computer already has data saved on ${date} with ${games(diskGames)}, and this browser has ${browserGames}.\n\n` +
-      "OK: use the computer's data.\nCancel: replace it with this browser's data.",
     backup: 'Backup',
     backupHelp:
-      'Download all your data to a file to keep wherever you like or take to another computer, and restore it when you need it.',
+      'Download all your data in a file to keep wherever you want or take to another account, and restore it when you need it.',
     download: 'Download backup',
     restore: 'Restore backup',
     downloaded: (count: number) => `Backup downloaded with ${games(count)}.`,
@@ -528,6 +512,7 @@ export const en: Messages = {
     password_breached: 'That password has appeared in data breaches. Choose another one.',
     invalid_token: 'The link is invalid or has expired. Ask for a new one.',
     internal: 'Something went wrong. Try again.',
+    notSaved: 'Not saved.',
   },
   account: {
     title: 'Account',
@@ -535,7 +520,6 @@ export const en: Messages = {
     signUp: 'Create account',
     signOut: 'Sign out',
     signOutEverywhere: 'Sign out everywhere',
-    signedOut: 'You are not signed in.',
     email: 'Email',
     username: 'Username',
     usernameHelp: (min: number, max: number) =>
@@ -565,5 +549,15 @@ export const en: Messages = {
     verifyIntro: 'Press the button to finish creating your account.',
     verifyButton: 'Confirm',
     verified: 'Account confirmed. You can sign in now.',
+    loadingData: 'Loading your data…',
+    cannotOpen: 'Your account can’t be opened',
+  },
+  legacy: {
+    title: 'Bring your games',
+    found: (count: number, decks: number) =>
+      `This browser has data saved without an account: ${games(count)} and ${decks} ${decks === 1 ? 'deck' : 'decks'}.`,
+    help: 'They are added to what is already in your account. The ones in the browser stay where they are.',
+    bring: 'Bring to my account',
+    done: 'Done: they are now in your account.',
   },
 };

@@ -1,13 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { type KeyboardEvent, type ReactNode, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { formatDate, PageHeader } from '../../components/ui';
-import { db, exportBackup, importBackup, savePlayerName, saveSettings } from '../../data/db';
-import { disableDiskSync, enableDiskSync, fetchDiskData, useDiskStatus } from '../../data/diskSync';
+import { PageHeader } from '../../components/ui';
+import { ApiError } from '../../data/api';
+import { db } from '../../data/db';
 import { usePlayerName } from '../../data/hooks';
+import { exportBackup, importBackup, savePlayerName, saveSettings } from '../../data/store';
 import {
   applyLanguage,
-  getMessages,
   isLanguage,
   LANGUAGE_NAMES,
   LANGUAGES,
@@ -15,6 +15,7 @@ import {
   useT,
 } from '../../i18n';
 import { AccountSettings } from '../account/AccountSettings';
+import { LegacyImport } from '../account/LegacyImport';
 import { DEFAULT_VOLUME, playSound } from '../../sound';
 import { applyTheme, type Theme } from '../../theme';
 import {
@@ -81,7 +82,7 @@ export function SettingsPage() {
     sound: <SoundSection />,
     data: (
       <>
-        <DiskSection />
+        <LegacyImport />
         <BackupSection />
       </>
     ),
@@ -119,7 +120,7 @@ export function SettingsPage() {
   );
 }
 
-/** Idioma de la app: el del navegador, o uno elegido. Se guarda en la base local. */
+/** Idioma de la app: el del navegador, o uno elegido. Se guarda en la cuenta. */
 function LanguageSection() {
   const t = useT();
   const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.language ?? null);
@@ -153,7 +154,7 @@ function LanguageSection() {
   );
 }
 
-/** Tema claro u oscuro, o el del sistema. Se guarda en la base local. */
+/** Tema claro u oscuro, o el del sistema. Se guarda en la cuenta. */
 function ThemeSection() {
   const t = useT();
   const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.theme ?? null);
@@ -191,7 +192,7 @@ function ThemeSection() {
   );
 }
 
-/** Tipo de letra: la del sistema o una pensada para leer mejor. Se guarda en la base local. */
+/** Tipo de letra: la del sistema o una pensada para leer mejor. Se guarda en la cuenta. */
 function FontSection() {
   const t = useT();
   const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.font ?? null);
@@ -229,7 +230,7 @@ function FontSection() {
   );
 }
 
-/** Tamaño de toda la letra de la app. Se guarda en la base local. */
+/** Tamaño de toda la letra de la app. Se guarda en la cuenta. */
 function FontSizeSection() {
   const t = useT();
   const choice = useLiveQuery(async () => (await db.settings.get('settings'))?.fontSize ?? null);
@@ -267,7 +268,7 @@ function FontSizeSection() {
   );
 }
 
-/** Efectos de sonido: activados o no, y su volumen. Se guarda en la base local. */
+/** Efectos de sonido: activados o no, y su volumen. Se guarda en la cuenta. */
 function SoundSection() {
   const t = useT();
   const settings = useLiveQuery(async () => (await db.settings.get('settings')) ?? null);
@@ -359,76 +360,6 @@ function PlayerNameForm({ initial }: { initial: string }) {
   );
 }
 
-function DiskSection() {
-  const t = useT();
-  const enabled = useLiveQuery(
-    async () => (await db.settings.get('settings'))?.saveToDisk ?? false,
-  );
-  const status = useDiskStatus();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function toggle() {
-    setBusy(true);
-    setError(null);
-    try {
-      if (enabled) {
-        await disableDiskSync();
-        return;
-      }
-      const disk = await fetchDiskData();
-      const browserGames = await db.games.count();
-      let keep: 'disk' | 'browser' = disk ? 'disk' : 'browser';
-      if (disk && browserGames > 0) {
-        keep = window.confirm(
-          getMessages().settings.confirmDisk(
-            formatDate(disk.exportedAt),
-            disk.games.length,
-            browserGames,
-          ),
-        )
-          ? 'disk'
-          : 'browser';
-      }
-      await enableDiskSync(keep);
-    } catch (e) {
-      setError((e as Error).message);
-      playSound('error');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className="card">
-      <h2>{t.settings.disk}</h2>
-      <p className="muted">
-        {t.settings.diskHelp.before}
-        <code>datos/partidas.json</code>
-        {t.settings.diskHelp.middle}
-        <code>datos/partidas.anterior.json</code>
-        {t.settings.diskHelp.after}
-      </p>
-      <label className="toggle">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={enabled ?? false}
-          disabled={busy || enabled === undefined}
-          onChange={() => void toggle()}
-        />
-        <span className="toggle-track" aria-hidden="true" />
-        {enabled ? t.settings.on : t.settings.off}
-      </label>
-      {enabled && status.state === 'saved' && (
-        <p className="ok">{t.settings.lastSaved(formatDate(status.at))}</p>
-      )}
-      {enabled && status.state === 'error' && <p className="warning">{status.message}</p>}
-      {error && <p className="warning">{error}</p>}
-    </section>
-  );
-}
-
 function BackupSection() {
   const t = useT();
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
@@ -448,11 +379,13 @@ function BackupSection() {
   async function restore(file: File) {
     if (!window.confirm(t.settings.confirmRestore)) return;
     try {
-      await importBackup(JSON.parse(await file.text()));
+      await importBackup(JSON.parse(await file.text()), 'replace');
       setMessage({ ok: true, text: t.settings.restored });
     } catch (error) {
-      const text = error instanceof SyntaxError ? t.settings.invalidJson : String(error);
-      setMessage({ ok: false, text: text.replace(/^Error: /, '') });
+      let text = (error as Error).message;
+      if (error instanceof SyntaxError) text = t.settings.invalidJson;
+      if (error instanceof ApiError) text = t.errors[error.code];
+      setMessage({ ok: false, text });
       playSound('error');
     }
   }

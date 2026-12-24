@@ -6,7 +6,8 @@ import { WinRateChart } from '../../components/WinRateChart';
 import { Empty, PageHeader } from '../../components/ui';
 import { cardImageKeys, saveCardImages } from '../../data/cardImages';
 import { translateDeckCards, type TranslationResult } from '../../data/cardTranslation';
-import { db, newId, setCurrentDeck } from '../../data/db';
+import { db } from '../../data/db';
+import { addDeck, deleteDeck, setCurrentDeck, updateDeck } from '../../data/store';
 import { useArchetypes, useDecks, useGames } from '../../data/hooks';
 import { cardKey, logNameOf } from '@pokehub/domain/cardNames';
 import { parseDeckList } from '@pokehub/domain/deckParser';
@@ -71,7 +72,7 @@ export function DecksPage() {
                 >
                   {t.common.edit}
                 </button>
-                <button className="danger" onClick={() => void deleteDeck(deck)}>
+                <button className="danger" onClick={() => void confirmDelete(deck)}>
                   {t.common.delete}
                 </button>
               </div>
@@ -103,23 +104,23 @@ function ImportDeck({ isFirst }: { isFirst: boolean }) {
 
   async function save() {
     setSaving(true);
-    const translation = await translateDeckCards(parsed.cards);
-    const id = newId();
-    await db.decks.add({
-      id,
-      name: name.trim() || guessDeckName(parsed.cards.map((c) => c.name)),
-      cards: translation.cards,
-      isCurrent: false,
-      createdAt: new Date().toISOString(),
-      rawText: text,
-    });
-    if (makeCurrent || isFirst) await setCurrentDeck(id);
-    // Las fotos de las cartas se bajan en segundo plano, para tenerlas sin conexión.
-    void saveCardImages(translation.cards);
-    setName('');
-    setText('');
-    setLastImport(translation);
-    setSaving(false);
+    try {
+      const translation = await translateDeckCards(parsed.cards);
+      await addDeck({
+        name: name.trim() || guessDeckName(parsed.cards.map((c) => c.name)),
+        cards: translation.cards,
+        isCurrent: makeCurrent || isFirst,
+        createdAt: new Date().toISOString(),
+        rawText: text,
+      });
+      // Las fotos de las cartas se bajan en segundo plano, para tenerlas sin conexión.
+      void saveCardImages(translation.cards);
+      setName('');
+      setText('');
+      setLastImport(translation);
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -290,7 +291,7 @@ function DeckEditor({ deck, onClose }: { deck: Deck; onClose: () => void }) {
   }
 
   async function save() {
-    await db.decks.update(deck.id, {
+    await updateDeck(deck.id, {
       name: name.trim() || deck.name,
       icons: parseIcons(iconsText),
       cards: withTranslations(parsed.cards),
@@ -393,13 +394,8 @@ function formatDeckList(cards: DeckCard[]): string {
     .join('\n\n');
 }
 
-async function deleteDeck(deck: Deck) {
-  if (!window.confirm(getMessages().decks.confirmDelete(deck.name))) return;
-  await db.decks.delete(deck.id);
-  if (deck.isCurrent) {
-    const next = await db.decks.toCollection().first();
-    if (next) await setCurrentDeck(next.id);
-  }
+async function confirmDelete(deck: Deck) {
+  if (window.confirm(getMessages().decks.confirmDelete(deck.name))) await deleteDeck(deck);
 }
 
 /** Cuántas fotos de las cartas de los mazos hay guardadas, y un botón para bajar las que falten. */

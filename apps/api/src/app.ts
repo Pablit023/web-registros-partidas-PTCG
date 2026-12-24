@@ -69,7 +69,7 @@ export async function buildApp({
       await api.register(
         async (me) => {
           requireUser(me, auth);
-          await me.register(dataRoutes, { db });
+          await me.register(dataRoutes, { db, limitFactor });
         },
         { prefix: '/me' },
       );

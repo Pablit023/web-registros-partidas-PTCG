@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Empty, formatDate, fromLocalInput, PageHeader, toLocalInput } from '../../components/ui';
-import { finishTournament, resumeTournament, startTournament } from '../../data/db';
+import { finishTournament, resumeTournament, startTournament } from '../../data/store';
 import { useActiveTournament, useGames, useTournaments } from '../../data/hooks';
 import { formatPercent, overall } from '@pokehub/domain/stats';
 import { gamesInScope } from '@pokehub/domain/tournaments';

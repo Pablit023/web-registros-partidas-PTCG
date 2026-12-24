@@ -5,6 +5,7 @@ import { SectionIcon } from '../../components/SectionIcon';
 import { Empty } from '../../components/ui';
 import { useGames, usePlayerName } from '../../data/hooks';
 import { useT } from '../../i18n';
+import { LegacyImport } from '../account/LegacyImport';
 import { type Section, SECTIONS } from '../../sections';
 
 const RECENT_GAMES = 5;
@@ -13,6 +14,7 @@ const RECENT_GAMES = 5;
 export function HomePage() {
   const t = useT();
   const playerName = usePlayerName();
+  const isEmpty = useGames()?.length === 0;
   return (
     <>
       <header className="home-header">
@@ -24,6 +26,7 @@ export function HomePage() {
           <SectionCard key={section.id} section={section} />
         ))}
       </section>
+      {isEmpty && <LegacyImport />}
       <RecentGames />
     </>
   );

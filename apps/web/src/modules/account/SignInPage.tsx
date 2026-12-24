@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { api, errorCode } from '../../data/api';
 import { signIn, useSession } from '../../data/session';
 import { useT } from '../../i18n';
@@ -7,14 +7,15 @@ import { AccountForm, AccountPage, EmailField, PasswordField } from './AccountFo
 
 export function SignInPage() {
   const t = useT();
-  const navigate = useNavigate();
+  // La pantalla que se quería abrir antes de pedir la cuenta.
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
   const session = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [unverified, setUnverified] = useState(false);
   const [resent, setResent] = useState(false);
 
-  if (session.state === 'signed-in') return <Navigate to="/" replace />;
+  if (session.state === 'signed-in') return <Navigate to={from} replace />;
 
   async function submit() {
     setUnverified(false);
@@ -25,7 +26,6 @@ export function SignInPage() {
       setUnverified(errorCode(error) === 'email_not_verified');
       throw error;
     }
-    navigate('/');
   }
 
   return (

@@ -37,6 +37,9 @@ export const de: Messages = {
     translating: 'Wird übersetzt…',
     cardsSummary: (distinct: number, total: number) =>
       `${distinct} verschiedene Karten, ${total} insgesamt.`,
+    close: 'Schließen',
+    retry: 'Erneut versuchen',
+    loading: 'Wird geladen…',
   },
   categories: { pokemon: 'Pokémon', trainer: 'Trainer', energy: 'Energie' },
   results: { win: 'Sieg', loss: 'Niederlage', tie: 'Unentschieden', pending: 'Läuft' },
@@ -67,15 +70,6 @@ export const de: Messages = {
     wants: 'Wants',
     images: 'Bilder',
     proxies: 'Proxys',
-    signIn: 'Anmelden',
-  },
-  disk: {
-    loading: 'Wird vom Computer geladen…',
-    saving: 'Wird auf dem Computer gespeichert…',
-    saved: (time: string) => `Auf dem Computer gespeichert · ${time}`,
-    error: 'Speichern auf dem Computer fehlgeschlagen',
-    unreachable:
-      'Der lokale Server ist nicht erreichbar. Öffne die App mit "pnpm dev" oder "pnpm preview".',
   },
   history: {
     title: 'Verlauf',
@@ -476,22 +470,11 @@ export const de: Messages = {
     playerName: 'Dein Name in TCG Live',
     playerNameHelp:
       'Damit erkennt die App im Protokoll, welcher Spieler du bist und wer der Gegner ist.',
-    disk: 'Auf dem Computer speichern',
-    diskHelp: {
-      before: 'Speichert deine Daten zusätzlich in der Datei ',
-      middle:
-        ' im Projektordner, die bei jeder Änderung aktualisiert wird. So hängen sie nicht vom Browser ab: Wechselst du den Browser oder löschst seinen Verlauf, werden sie beim erneuten Aktivieren aus der Datei geladen. Die vorherige Version bleibt in ',
-      after: '.',
-    },
     on: 'An',
     off: 'Aus',
-    lastSaved: (date: string) => `Zuletzt gespeichert: ${date}.`,
-    confirmDisk: (date: string, diskGames: number, browserGames: number) =>
-      `Auf dem Computer sind bereits Daten vom ${date} mit ${games(diskGames)} gespeichert, und in diesem Browser sind es ${browserGames}.\n\n` +
-      'OK: die vom Computer verwenden.\nAbbrechen: sie durch die dieses Browsers ersetzen.',
     backup: 'Sicherung',
     backupHelp:
-      'Lade alle deine Daten als Datei herunter, um sie aufzubewahren oder auf einen anderen Computer mitzunehmen, und stelle sie wieder her, wenn du sie brauchst.',
+      'Lade alle deine Daten als Datei herunter, um sie aufzubewahren oder in ein anderes Konto mitzunehmen, und stelle sie bei Bedarf wieder her.',
     download: 'Sicherung herunterladen',
     restore: 'Sicherung wiederherstellen',
     downloaded: (count: number) => `Sicherung mit ${games(count)} heruntergeladen.`,
@@ -532,6 +515,7 @@ export const de: Messages = {
     password_breached: 'Dieses Passwort ist in Datenlecks aufgetaucht. Wähle ein anderes.',
     invalid_token: 'Der Link ist ungültig oder abgelaufen. Fordere einen neuen an.',
     internal: 'Etwas ist schiefgelaufen. Versuche es erneut.',
+    notSaved: 'Nicht gespeichert.',
   },
   account: {
     title: 'Konto',
@@ -539,7 +523,6 @@ export const de: Messages = {
     signUp: 'Konto erstellen',
     signOut: 'Abmelden',
     signOutEverywhere: 'Überall abmelden',
-    signedOut: 'Du bist nicht angemeldet.',
     email: 'E-Mail',
     username: 'Benutzername',
     usernameHelp: (min: number, max: number) =>
@@ -570,5 +553,15 @@ export const de: Messages = {
     verifyIntro: 'Klicke auf den Button, um dein Konto fertig anzulegen.',
     verifyButton: 'Bestätigen',
     verified: 'Konto bestätigt. Du kannst dich jetzt anmelden.',
+    loadingData: 'Deine Daten werden geladen…',
+    cannotOpen: 'Dein Konto kann nicht geöffnet werden',
+  },
+  legacy: {
+    title: 'Hol deine Partien',
+    found: (count: number, decks: number) =>
+      `In diesem Browser gibt es Daten ohne Konto: ${games(count)} und ${decks} ${decks === 1 ? 'Deck' : 'Decks'}.`,
+    help: 'Sie werden zu den Daten in deinem Konto hinzugefügt. Die im Browser bleiben, wo sie sind.',
+    bring: 'In mein Konto übernehmen',
+    done: 'Fertig: Sie sind jetzt in deinem Konto.',
   },
 };

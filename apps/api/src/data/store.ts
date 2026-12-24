@@ -14,11 +14,11 @@ import * as schema from '../db/schema';
 import { conflict, HttpError, invalidData } from '../http/errors';
 
 /** Una conexión, o una transacción abierta en ella. */
-export type Tx = Pick<Db, 'select' | 'insert' | 'update' | 'delete'>;
+export type Tx = Pick<Db, 'select' | 'selectDistinct' | 'insert' | 'update' | 'delete'>;
 
 type OwnedTable = PgTable & { ownerId: PgColumn; id: PgColumn };
 
-const TABLES: Record<TableName, OwnedTable> = {
+export const TABLES: Record<TableName, OwnedTable> = {
   decks: schema.decks,
   archetypes: schema.archetypes,
   tournaments: schema.tournaments,
@@ -27,13 +27,15 @@ const TABLES: Record<TableName, OwnedTable> = {
 };
 
 /** Cuántas filas puede guardar una cuenta en cada tabla: de sobra para usarla, no para abusar. */
-const MAX_ROWS: Record<TableName, number> = {
+export const MAX_ROWS: Record<TableName, number> = {
   decks: 2_000,
   archetypes: 2_000,
   tournaments: 5_000,
   games: 50_000,
   profiles: 50_000,
 };
+
+const INSERT_BATCH = 500;
 
 const isoDate = (value: string) => new Date(value).toISOString();
 
@@ -212,6 +214,22 @@ export async function putRow(
     .insert(target)
     .values({ ...row, ownerId: owner } as never)
     .onConflictDoUpdate({ target: [target.ownerId, target.id], set: row as never });
+}
+
+/** Guarda filas nuevas, por tandas para no mandar una consulta enorme. */
+export async function insertRows(
+  tx: Tx,
+  owner: string,
+  table: TableName,
+  rows: { id: string }[],
+): Promise<void> {
+  for (let i = 0; i < rows.length; i += INSERT_BATCH) {
+    const batch = rows.slice(i, i + INSERT_BATCH).map((row) => ({
+      ...toRow(table, row),
+      ownerId: owner,
+    }));
+    await tx.insert(TABLES[table]).values(batch as never);
+  }
 }
 
 export async function checkQuotas(

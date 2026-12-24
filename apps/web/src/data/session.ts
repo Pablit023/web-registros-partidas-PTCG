@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { api, onUnauthorized } from './api';
+import { deleteDatabases } from './db';
 
 export interface SessionUser {
   id: string;
@@ -40,9 +41,11 @@ export async function signIn(email: string, password: string): Promise<void> {
   await refreshSession();
 }
 
+/** Sale de la cuenta y borra su copia de este navegador. */
 export async function signOut(everywhere = false): Promise<void> {
   await api('POST', everywhere ? '/auth/sign-out-everywhere' : '/auth/sign-out', {});
   set({ state: 'signed-out' });
+  await deleteDatabases();
 }
 
 export function getSession(): Session {

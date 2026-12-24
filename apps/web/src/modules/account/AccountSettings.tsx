@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { api } from '../../data/api';
 import { signOut, useSession } from '../../data/session';
 import { useT } from '../../i18n';
@@ -9,35 +8,15 @@ import { AccountForm, PasswordField } from './AccountForm';
 export function AccountSettings() {
   const t = useT();
   const session = useSession();
-  if (session.state === 'loading') return null;
-  if (session.state !== 'signed-in') {
-    return (
-      <section className="card">
-        <h2>{t.account.title}</h2>
-        <p className="muted">
-          {session.state === 'offline' ? t.errors.offline : t.account.signedOut}
-        </p>
-        <div className="form-actions start">
-          <Link className="button primary" to="/entrar">
-            {t.account.signIn}
-          </Link>
-          <Link className="button" to="/registro">
-            {t.account.signUp}
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  if (session.state !== 'signed-in') return null;
   return (
     <>
       <section className="card">
         <h2>{session.user.username}</h2>
         <p className="muted">{session.user.email}</p>
         <div className="form-actions start">
-          <button onClick={() => void signOut().catch(() => undefined)}>{t.account.signOut}</button>
-          <button onClick={() => void signOut(true).catch(() => undefined)}>
-            {t.account.signOutEverywhere}
-          </button>
+          <button onClick={() => void signOut()}>{t.account.signOut}</button>
+          <button onClick={() => void signOut(true)}>{t.account.signOutEverywhere}</button>
         </div>
       </section>
       <ChangePassword />

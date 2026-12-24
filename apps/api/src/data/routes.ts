@@ -6,15 +6,23 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { Db } from '../db/client';
 import { notFound } from '../http/errors';
-import { changesSchema, rowId, settingsSchema, tableName } from './schemas';
+import { limitAttempts } from '../http/limiter';
+import { importData } from './import';
+import { changesSchema, importSchema, rowId, settingsSchema, tableName } from './schemas';
 import { applyChanges, ensureAccount, listRows, readRow, readState } from './store';
 
 /** Una partida con su log puede ser grande, y en una petición caben varias. */
 const CHANGES_LIMIT = 5 * 1024 * 1024;
 
+/** Una copia con miles de partidas y sus logs. */
+const IMPORT_LIMIT = 50 * 1024 * 1024;
+
 const isUuid = (value: string) => z.uuid().safeParse(value).success;
 
-export async function dataRoutes(app: FastifyInstance, { db }: { db: Db }): Promise<void> {
+export async function dataRoutes(
+  app: FastifyInstance,
+  { db, limitFactor = 1 }: { db: Db; limitFactor?: number },
+): Promise<void> {
   const routes = app.withTypeProvider<ZodTypeProvider>();
   app.addHook('preHandler', (request) => ensureAccount(db, request.user));
 
@@ -75,5 +83,19 @@ export async function dataRoutes(app: FastifyInstance, { db }: { db: Db }): Prom
     async (request) => ({
       revision: await applyChanges(db, request.user.id, request.body.changes as Change[]),
     }),
+  );
+
+  routes.post(
+    '/import',
+    {
+      bodyLimit: IMPORT_LIMIT,
+      // Antes de leer el cuerpo, que puede ser muy grande.
+      onRequest: limitAttempts(20 * limitFactor, 60, (request) => request.user.id),
+      schema: { body: importSchema, response: { 200: z.object({ revision: z.number() }) } },
+    },
+    async (request) => {
+      const { backup, mode } = request.body;
+      return { revision: await importData(db, request.user.id, backup, mode) };
+    },
   );
 }

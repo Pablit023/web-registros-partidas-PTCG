@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router';
 import { PRIZE_COUNT, PrizePicker } from './PrizePicker';
 import { TournamentFields } from './TournamentFields';
 import { Empty, PageHeader, ResultPicker } from '../../components/ui';
-import { newId, saveGame } from '../../data/db';
+import { newId } from '../../data/db';
+import { saveGame } from '../../data/store';
 import {
   useActiveTournament,
   useArchetypes,

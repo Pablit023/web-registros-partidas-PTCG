@@ -24,7 +24,7 @@ export const TABLE_NAMES = [
 ] as const satisfies readonly TableName[];
 
 /** Los ajustes de la cuenta, sin la clave con la que se guardan en el navegador. */
-export type AccountSettings = Omit<Settings, 'id' | 'saveToDisk'>;
+export type AccountSettings = Omit<Settings, 'id'>;
 
 /**
  * Un cambio. Al borrar un mazo del meta o un torneo, sus partidas dejan de apuntar a él; al marcar un

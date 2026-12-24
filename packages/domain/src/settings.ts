@@ -21,8 +21,6 @@ export type FontSize = (typeof FONT_SIZES)[number];
 export interface Settings {
   id: 'settings';
   playerName: string;
-  /** Si es true, los datos se guardan también en un archivo del ordenador (ver server/dataFile.ts). */
-  saveToDisk?: boolean;
   /** Torneo en curso: las partidas nuevas se guardan en él. */
   activeTournamentId?: string | null;
   /** Idioma de la app. Sin él, o null, se usa el del navegador. */

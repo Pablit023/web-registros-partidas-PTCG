@@ -3,7 +3,7 @@
 Tu sitio para todo lo de Pokémon TCG. Registra y analiza tus partidas de **Pokémon TCG Live**: importas tu mazo, eliges tus premios al empezar, pegas el log al terminar y la app detecta contra qué mazo has jugado y te enseña tus porcentajes de victoria.
 
 > [!NOTE]
-> Todo se guarda en tu navegador (IndexedDB), sin cuenta ni conexión a internet. Activa **Ajustes > Datos > Guardar en el ordenador** para que además se guarde en el archivo `datos/partidas.json` del proyecto.
+> Tus datos van en tu cuenta, así que los tienes en cualquier dispositivo. En cada navegador queda además una copia para que vaya rápido, que se borra al salir de la cuenta.
 
 ## 📑 Contenido
 
@@ -29,7 +29,7 @@ Tu sitio para todo lo de Pokémon TCG. Registra y analiza tus partidas de **Pok�
 | Torneos       | Creas un torneo y se activa el modo torneo: las partidas nuevas se guardan en él con su ronda. Cada torneo tiene su resultado, su puesto final, un resumen por rondas (un 2-1 en un Bo3 es una ronda ganada) que se puede compartir como imagen y sus partidas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | Mis mazos     | Importas la lista que exporta TCG Live (las cartas se traducen solas al español), guardas varios mazos, los editas, marcas uno como actual y ves la gráfica de % de victorias de cada uno                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | Meta          | Los mazos populares con sus cartas clave y sus iconos, editables. Empieza con los 20 más jugados en Limitless TCG (noviembre de 2026)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Ajustes       | En cuatro pestañas. _General_: el idioma de la app (español, inglés, alemán, francés, italiano o portugués) y tu nombre en TCG Live. _Apariencia_: el tema (claro, oscuro o el del sistema), el tipo de letra (la del sistema, Atkinson Hyperlegible u OpenDyslexic, pensada para la dislexia) y el tamaño de la letra. _Sonido_: activar o silenciar y volumen. _Datos_: guardar en el ordenador y la copia de seguridad (descargar y restaurar un JSON)                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Ajustes       | En pestañas. _General_: el idioma de la app (español, inglés, alemán, francés, italiano o portugués) y tu nombre en TCG Live. _Cuenta_: la contraseña y las sesiones. _Apariencia_: el tema (claro, oscuro o el del sistema), el tipo de letra (la del sistema, Atkinson Hyperlegible u OpenDyslexic, pensada para la dislexia) y el tamaño de la letra. _Sonido_: activar o silenciar y volumen. _Datos_: la copia de seguridad (descargar y restaurar un JSON)                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## 🔄 Cómo funciona una partida
 
@@ -42,7 +42,7 @@ Tu sitio para todo lo de Pokémon TCG. Registra y analiza tus partidas de **Pok�
    - las cartas de Premio que fueron a tu mano, que se marcan como cogidas.
 4. **Revisa y guarda.** Una partida sin resultado se queda _En curso_ hasta que lo tenga.
 
-Tu nombre en el juego (por defecto `Pablolo23`) sirve para saber qué jugador del log eres tú. Cámbialo en _Ajustes_ si hace falta.
+Tu nombre en el juego sirve para saber qué jugador del log eres tú. Al empezar es tu nombre de usuario: cámbialo en _Ajustes_ si en TCG Live te llamas de otra forma.
 
 ## 🏆 Modo torneo
 
@@ -60,24 +60,16 @@ Los nombres se comparan sin acentos, mayúsculas, guiones ni dueño, así que `Z
 
 Cuando salga un mazo nuevo, añádelo en _Meta_ con sus iconos: hasta 2 Pokémon en inglés, como los nombra Limitless (`dragapult`, `kangaskhan-mega`). Los iconos de tus mazos se eligen solos (los del mazo del meta que encaja o, si no, tu Pokémon ex con más copias) y se cambian en _Editar_. Las imágenes se cargan de Limitless: sin conexión se ve el nombre. Para la imagen del resumen de un torneo, si Limitless no deja usarlas en ella, la app las pide a través de su propio servidor (`/api/icono/<nombre>`, solo con `pnpm dev` o `pnpm preview`). Si borras un mazo del meta, sus partidas pasan a _Desconocido_.
 
-## 💾 Guardar en el ordenador
+## 💾 Tus datos
 
-Con el interruptor de _Ajustes > Datos > Guardar en el ordenador_ activado:
-
-- Cada cambio se escribe, medio segundo después, en `datos/partidas.json` dentro de la carpeta del proyecto. La versión anterior queda en `datos/partidas.anterior.json`.
-- Al abrir la app se cargan los datos de ese archivo, así que no dependen del navegador: en otro navegador, o después de borrar su historial, basta con activarlo otra vez.
-- Si al activarlo ya hay datos en el archivo y en el navegador, la app pregunta cuáles quedarse.
-- La barra lateral dice cuándo se guardó por última vez, o si no se pudo.
-
-Lo escribe el propio servidor de Vite (`pnpm dev` o `pnpm preview`) en `/api/datos`, que solo escucha en este equipo. La carpeta `datos/` no se sube a Git. Para guardar el archivo en otro sitio, por ejemplo en una carpeta de OneDrive, arranca la app con la variable `PTCG_DATA_FILE`:
-
-```powershell
-$env:PTCG_DATA_FILE = "$HOME\OneDrive\partidas-ptcg.json"; pnpm dev
-```
+- **Dónde están**: en la base de datos de la API, cada cosa unida a su cuenta. La web guarda una copia en el navegador para leer rápido, y cada cambio pasa primero por la API: si no se ha podido guardar, sale un aviso y no cambia nada.
+- **Si ya usabas la app sin cuenta**: al entrar por primera vez, el _Inicio_ ofrece llevar a tu cuenta las partidas que había en ese navegador (también en _Ajustes > Datos_). No se borra nada de lo que había.
+- **Si usabas _Guardar en el ordenador_**: ese archivo (`datos/partidas.json`) es una copia de seguridad normal. Tráelo con _Ajustes > Datos > Restaurar copia_.
+- **Copia de seguridad**: _Descargar copia_ guarda todo en un archivo JSON, y _Restaurar copia_ sustituye lo que haya en la cuenta por lo del archivo.
 
 ## 👤 Cuentas
 
-En _Entrar_ puedes crear una cuenta con un nombre de usuario, un correo y una contraseña. Hay que confirmar el correo con un enlace que vale 1 hora. En _Ajustes > Cuenta_ se cambia la contraseña y se cierran las sesiones.
+Para usar la app hace falta una cuenta, con un nombre de usuario, un correo y una contraseña. Al crearla hay que confirmar el correo con un enlace que vale 1 hora. En _Ajustes > Cuenta_ se cambia la contraseña y se cierran las sesiones.
 
 En desarrollo no se manda ningún correo: el enlace sale en la terminal donde has ejecutado `pnpm dev`. Para mandarlos de verdad, pon `SMTP_URL` (ver `.env.example`).
 
@@ -85,12 +77,12 @@ Las cuentas usan [Better Auth](https://better-auth.com): se guarda en esta base 
 
 ## 🧰 Tecnología
 
-| Parte    | Con qué                                                                                                                           |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Interfaz | TypeScript, React 19, React Router y Vite                                                                                         |
-| Datos    | IndexedDB con Dexie, con consultas en vivo (`dexie-react-hooks`), y un archivo JSON en el ordenador escrito por un plugin de Vite |
-| API      | Node, Fastify, Zod, Drizzle y PostgreSQL                                                                                          |
-| Calidad  | Vitest, ESLint, Prettier y GitHub Actions                                                                                         |
+| Parte    | Con qué                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------- |
+| Interfaz | TypeScript, React 19, React Router y Vite                                                               |
+| Datos    | En la API, con una copia en el navegador (IndexedDB con Dexie y consultas en vivo, `dexie-react-hooks`) |
+| API      | Node, Fastify, Zod, Drizzle y PostgreSQL                                                                |
+| Calidad  | Vitest, ESLint, Prettier y GitHub Actions                                                               |
 
 La lectura del log, de los mazos, la detección y las estadísticas son funciones puras en `packages/domain/`, sin React ni base de datos, y tienen sus tests al lado.
 
@@ -106,9 +98,6 @@ pnpm dev
 Arranca la web en <http://localhost:5173> y la API en el puerto 3001. No hace falta instalar una base de datos: en desarrollo la API usa un PostgreSQL incrustado ([PGlite](https://pglite.dev)) que se guarda en `datos/pokehub-db`.
 
 Si prefieres un PostgreSQL de verdad, con Docker abierto ejecuta `pnpm db:up`, copia `.env.example` a `apps/api/.env` y pon ahí `DATABASE_URL`. Las migraciones se aplican solas al arrancar. La descripción de la API (OpenAPI) está en <http://localhost:5173/api/v1/openapi.json>.
-
-> [!IMPORTANT]
-> Sin _Guardar en el ordenador_, los datos van unidos a la dirección y al navegador: usa siempre el mismo puerto y el mismo navegador, o pasa tus datos con _Descargar copia_ y _Restaurar copia_.
 
 ## 🧪 Tests y comprobaciones
 
@@ -126,7 +115,7 @@ Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, 
 
 ## 🌍 Idiomas
 
-La app está en **español**, **inglés**, **alemán**, **francés**, **italiano** y **portugués** (de Portugal). Al abrirla usa el idioma del navegador (si no es ninguno de ellos, inglés), y en _Ajustes_ se puede elegir otro; la elección se guarda en la base de datos local y en la copia de seguridad. Las fechas siguen el formato del idioma elegido.
+La app está en **español**, **inglés**, **alemán**, **francés**, **italiano** y **portugués** (de Portugal). Al abrirla usa el idioma del navegador (si no es ninguno de ellos, inglés), y en _Ajustes_ se puede elegir otro; la elección se guarda en tu cuenta. Las fechas siguen el formato del idioma elegido.
 
 Los nombres de las cartas y el log no cambian: TCG Live escribe el log en español y la app lo lee así, sea cual sea el idioma de la pantalla.
 
@@ -141,9 +130,9 @@ apps/
     ├── src/
     │   ├── modules/  # Una carpeta por sección: games, decks, profiles, settings
     │   ├── components/ # Menú y piezas que usan varias secciones
-    │   ├── data/     # Base de datos local (Dexie), copia de seguridad y hooks de lectura
+    │   ├── data/     # Llamadas a la API, copia local (Dexie), cambios (store.ts) y hooks de lectura
     │   └── i18n/     # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
-    └── server/       # Plugins de Vite: archivo datos/partidas.json e iconos
+    └── server/       # Plugin de Vite: iconos de los Pokémon
 packages/
 └── domain/           # Lógica pura y tipos compartidos: log, mazos, detección, premios, estadísticas
 ```

@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { db } from '../data/db';
-import { startDiskSync, stopDiskSync, useDiskStatus } from '../data/diskSync';
 import { useSession } from '../data/session';
 import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, useT } from '../i18n';
@@ -10,7 +9,7 @@ import { SECTIONS } from '../sections';
 import { applySound } from '../sound';
 import { applyTheme } from '../theme';
 import { applyFont, applyFontSize } from '../typography';
-import { formatTime } from './ui';
+import { ErrorNotice } from './ErrorNotice';
 
 export function Layout() {
   const t = useT();
@@ -19,11 +18,10 @@ export function Layout() {
   const [openAt, setOpenAt] = useState<string | null>(null);
   const menuOpen = openAt === pathname;
   const settings = useLiveQuery(() => db.settings.get('settings'));
-  const saveToDisk = settings?.saveToDisk;
   const language = settings?.language;
   const loaded = settings !== undefined;
 
-  // El idioma guardado manda; también cuando llega de una copia restaurada o del ordenador.
+  // El idioma guardado manda; también cuando llega de una copia o de otro dispositivo.
   useEffect(() => {
     if (loaded) applyLanguage(language ?? null);
   }, [loaded, language]);
@@ -50,12 +48,6 @@ export function Layout() {
   useEffect(() => {
     applySound(sound, soundVolume);
   }, [sound, soundVolume]);
-
-  useEffect(() => {
-    if (!saveToDisk) return;
-    void startDiskSync();
-    return stopDiskSync;
-  }, [saveToDisk]);
 
   return (
     <div className="app">
@@ -102,35 +94,13 @@ export function Layout() {
           </NavLink>
           <AccountLink />
           <ActiveTournament />
-          <DiskIndicator />
         </div>
       </nav>
       <main className="content">
+        <ErrorNotice />
         <Outlet />
       </main>
     </div>
-  );
-}
-
-function DiskIndicator() {
-  const t = useT();
-  const status = useDiskStatus();
-  if (status.state === 'off') return null;
-  const text = {
-    loading: t.disk.loading,
-    saving: t.disk.saving,
-    saved: status.state === 'saved' ? t.disk.saved(formatTime(status.at)) : '',
-    error: t.disk.error,
-  }[status.state];
-  return (
-    <Link
-      to="/ajustes"
-      className={status.state === 'error' ? 'disk-status error' : 'disk-status'}
-      title={status.state === 'error' ? status.message : undefined}
-      role="status"
-    >
-      {text}
-    </Link>
   );
 }
 
@@ -147,21 +117,13 @@ function ActiveTournament() {
   );
 }
 
-/** Tu cuenta, o el enlace para entrar en ella. */
+/** Tu cuenta, con el nombre con el que has entrado. */
 function AccountLink() {
-  const t = useT();
   const session = useSession();
-  if (session.state === 'loading') return null;
-  if (session.state === 'signed-in') {
-    return (
-      <NavLink to="/ajustes?seccion=account" className="nav-account">
-        {session.user.username}
-      </NavLink>
-    );
-  }
+  if (session.state !== 'signed-in') return null;
   return (
-    <NavLink to="/entrar" className="nav-link">
-      {t.nav.signIn}
+    <NavLink to="/ajustes?seccion=account" className="nav-account">
+      {session.user.username}
     </NavLink>
   );
 }

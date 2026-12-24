@@ -39,6 +39,9 @@ export const es = {
     translating: 'Traduciendo…',
     cardsSummary: (distinct: number, total: number) =>
       `${distinct} cartas distintas, ${total} en total.`,
+    close: 'Cerrar',
+    retry: 'Reintentar',
+    loading: 'Cargando…',
   },
   categories: { pokemon: 'Pokémon', trainer: 'Entrenador', energy: 'Energía' },
   results: { win: 'Victoria', loss: 'Derrota', tie: 'Empate', pending: 'En curso' },
@@ -69,15 +72,6 @@ export const es = {
     wants: 'Wants',
     images: 'Imágenes',
     proxies: 'Proxies',
-    signIn: 'Entrar',
-  },
-  disk: {
-    loading: 'Cargando del ordenador…',
-    saving: 'Guardando en el ordenador…',
-    saved: (time: string) => `Guardado en el ordenador · ${time}`,
-    error: 'No se pudo guardar en el ordenador',
-    unreachable:
-      'No se puede hablar con el servidor local. Abre la app con "pnpm dev" o "pnpm preview".',
   },
   history: {
     title: 'Historial',
@@ -482,22 +476,11 @@ export const es = {
     soundTest: 'Probar',
     playerName: 'Tu nombre en TCG Live',
     playerNameHelp: 'Con él se sabe en el log qué jugador eres tú y cuál es el rival.',
-    disk: 'Guardar en el ordenador',
-    diskHelp: {
-      before: 'Guarda también tus datos en el archivo ',
-      middle:
-        ' de la carpeta del proyecto, que se actualiza solo con cada cambio. Así no dependen del navegador: si cambias de navegador o borras su historial, al activarlo otra vez se cargan del archivo. La versión anterior queda en ',
-      after: '.',
-    },
     on: 'Activado',
     off: 'Desactivado',
-    lastSaved: (date: string) => `Último guardado: ${date}.`,
-    confirmDisk: (date: string, diskGames: number, browserGames: number) =>
-      `En el ordenador ya hay datos guardados el ${date} con ${partidas(diskGames)}, y en este navegador hay ${browserGames}.\n\n` +
-      'Aceptar: usar los del ordenador.\nCancelar: sustituirlos por los de este navegador.',
     backup: 'Copia de seguridad',
     backupHelp:
-      'Descarga todos tus datos en un archivo para guardarlo donde quieras o llevarlo a otro ordenador, y restáuralo cuando lo necesites.',
+      'Descarga todos tus datos en un archivo para guardarlo donde quieras o llevarlo a otra cuenta, y restáuralo cuando lo necesites.',
     download: 'Descargar copia',
     restore: 'Restaurar copia',
     downloaded: (games: number) => `Copia descargada con ${partidas(games)}.`,
@@ -537,6 +520,7 @@ export const es = {
     password_breached: 'Esa contraseña ha salido en filtraciones de otras páginas. Elige otra.',
     invalid_token: 'El enlace no vale o ha caducado. Pide otro.',
     internal: 'Algo ha fallado. Inténtalo otra vez.',
+    notSaved: 'No se ha guardado.',
   },
   account: {
     title: 'Cuenta',
@@ -544,7 +528,6 @@ export const es = {
     signUp: 'Crear cuenta',
     signOut: 'Salir',
     signOutEverywhere: 'Cerrar todas las sesiones',
-    signedOut: 'No has entrado en ninguna cuenta.',
     email: 'Correo',
     username: 'Nombre de usuario',
     usernameHelp: (min: number, max: number) =>
@@ -574,6 +557,16 @@ export const es = {
     verifyIntro: 'Pulsa el botón para terminar de crear tu cuenta.',
     verifyButton: 'Confirmar',
     verified: 'Cuenta confirmada. Ya puedes entrar.',
+    loadingData: 'Cargando tus datos…',
+    cannotOpen: 'No se puede abrir tu cuenta',
+  },
+  legacy: {
+    title: 'Trae tus partidas',
+    found: (games: number, decks: number) =>
+      `En este navegador hay datos guardados sin cuenta: ${partidas(games)} y ${decks} ${decks === 1 ? 'mazo' : 'mazos'}.`,
+    help: 'Se suman a lo que ya tengas en la cuenta. Los del navegador se quedan donde están.',
+    bring: 'Llevar a mi cuenta',
+    done: 'Hecho: ya están en tu cuenta.',
   },
 };
 

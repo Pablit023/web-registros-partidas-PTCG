@@ -11,7 +11,12 @@ import {
   ProfileLink,
   ResultBadge,
 } from '../../components/ui';
-import { db, deleteTournament, finishTournament, resumeTournament } from '../../data/db';
+import {
+  deleteTournament,
+  finishTournament,
+  resumeTournament,
+  updateTournament,
+} from '../../data/store';
 import {
   useActiveTournament,
   useArchetypes,
@@ -193,13 +198,11 @@ function TournamentDetail({ tournament }: { tournament: Tournament }) {
               className="primary"
               disabled={!dirty}
               onClick={() =>
-                void db.tournaments
-                  .update(tournament.id, {
-                    name: name.trim() || tournament.name,
-                    notes,
-                    placement: parsePlacement(placement),
-                  })
-                  .then(() => setEditing(false))
+                void updateTournament(tournament.id, {
+                  name: name.trim() || tournament.name,
+                  notes,
+                  placement: parsePlacement(placement),
+                }).then(() => setEditing(false))
               }
             >
               {t.common.save}

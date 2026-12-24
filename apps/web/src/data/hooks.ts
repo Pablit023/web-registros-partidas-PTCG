@@ -3,7 +3,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import type { Archetype, Deck, Game, Profile, Tournament } from '@pokehub/domain/types';
-import { db, DEFAULT_PLAYER_NAME } from './db';
+import { db } from './db';
 
 export function useDecks(): Deck[] | undefined {
   return useLiveQuery(() => db.decks.orderBy('name').toArray(), []);
@@ -29,10 +29,7 @@ export function useArchetypes(): Archetype[] | undefined {
 }
 
 export function usePlayerName(): string {
-  return (
-    useLiveQuery(async () => (await db.settings.get('settings'))?.playerName, []) ??
-    DEFAULT_PLAYER_NAME
-  );
+  return useLiveQuery(async () => (await db.settings.get('settings'))?.playerName, []) ?? '';
 }
 
 export function useProfiles(): Profile[] | undefined {

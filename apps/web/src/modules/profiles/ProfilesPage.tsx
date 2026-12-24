@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { DeckIcons } from '../../components/DeckIcons';
 import { Empty, formatDay, FriendStar, PageHeader, profilePath } from '../../components/ui';
-import { addFriend } from '../../data/db';
+import { addFriend } from '../../data/store';
 import { useArchetypes, useGames, usePlayerName, useProfiles } from '../../data/hooks';
 import {
   archetypesSeen,

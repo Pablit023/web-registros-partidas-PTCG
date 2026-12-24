@@ -12,7 +12,7 @@ import {
   toLocalInput,
 } from '../../components/ui';
 import { TournamentFields } from './TournamentFields';
-import { db, saveGame } from '../../data/db';
+import { deleteGame, saveGame } from '../../data/store';
 import { CardImage } from '../../components/CardImage';
 import { PrizePicker } from './PrizePicker';
 import { imageOf, useCardImages } from '../../data/cardImages';
@@ -101,7 +101,7 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
 
   async function remove() {
     if (!window.confirm(getMessages().game.confirmDelete)) return;
-    await db.games.delete(game.id);
+    await deleteGame(game.id);
     navigate('/partidas');
   }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Empty, PageHeader } from '../../components/ui';
-import { db, newId } from '../../data/db';
+import { db } from '../../data/db';
+import { addArchetypes, deleteArchetype, updateArchetype } from '../../data/store';
 import { useArchetypes } from '../../data/hooks';
 import { DeckIcons } from '../../components/DeckIcons';
 import { formatKeyCards, parseKeyCards } from '@pokehub/domain/keyCards';
@@ -23,12 +24,12 @@ export function MetaPage() {
   );
 
   async function add() {
-    await db.archetypes.add({ id: newId(), name: t.meta.newDeck, keyCards: [] });
+    await addArchetypes([{ name: t.meta.newDeck, keyCards: [] }]);
     setFilter(t.meta.newDeck);
   }
 
   async function restoreSeed() {
-    await db.archetypes.bulkAdd(missingSeed.map((seed) => ({ ...seed, id: newId() })));
+    await addArchetypes(missingSeed);
   }
 
   return (
@@ -79,7 +80,7 @@ function ArchetypeCard({ archetype }: { archetype: Archetype }) {
   async function save() {
     const keyCards = parseKeyCards(cardsText);
     const icons = parseIcons(iconsText);
-    await db.archetypes.update(archetype.id, {
+    await updateArchetype(archetype.id, {
       name: name.trim() || archetype.name,
       keyCards,
       icons,
@@ -91,10 +92,7 @@ function ArchetypeCard({ archetype }: { archetype: Archetype }) {
   async function remove() {
     const games = await db.games.where('archetypeId').equals(archetype.id).count();
     if (!window.confirm(getMessages().meta.confirmDelete(archetype.name, games))) return;
-    await db.transaction('rw', db.archetypes, db.games, async () => {
-      await db.games.where('archetypeId').equals(archetype.id).modify({ archetypeId: null });
-      await db.archetypes.delete(archetype.id);
-    });
+    await deleteArchetype(archetype.id);
   }
 
   return (

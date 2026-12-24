@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 import { DeckIcons } from '../../components/DeckIcons';
 import { GamesTable } from '../../components/GamesTable';
 import { Empty, formatDay, FriendStar, PageHeader, STREAK_ICONS, Tile } from '../../components/ui';
-import { setFriend } from '../../data/db';
+import { setFriend } from '../../data/store';
 import { useArchetypes, useDecks, useGames, usePlayerName, useProfile } from '../../data/hooks';
 import { guessDeckIcons } from '@pokehub/domain/pokemonIcons';
 import { isFriendProfile, profileId, profileSummary } from '@pokehub/domain/profiles';

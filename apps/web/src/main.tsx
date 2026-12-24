@@ -2,12 +2,14 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { Layout } from './components/Layout';
+import { PublicLayout } from './components/PublicLayout';
 import { refreshSession } from './data/session';
 import {
   ForgotPasswordPage,
   ResetPasswordPage,
   VerifyEmailPage,
 } from './modules/account/RecoveryPages';
+import { RequireAccount } from './modules/account/RequireAccount';
 import { SignInPage } from './modules/account/SignInPage';
 import { SignUpPage } from './modules/account/SignUpPage';
 import { HomePage } from './modules/home/HomePage';
@@ -31,25 +33,35 @@ import './styles.css';
 
 const router = createBrowserRouter([
   {
-    element: <Layout />,
+    element: <PublicLayout />,
     children: [
-      { path: '/', element: <HomePage /> },
-      { path: '/partidas', element: <HistoryPage /> },
-      { path: '/partidas/nueva', element: <NewGamePage /> },
-      { path: '/partidas/:id', element: <GamePage /> },
-      { path: '/mazos', element: <DecksPage /> },
-      { path: '/meta', element: <MetaPage /> },
-      { path: '/estadisticas', element: <StatsPage /> },
-      { path: '/torneos', element: <TournamentsPage /> },
-      { path: '/torneos/:id', element: <TournamentPage /> },
-      { path: '/perfiles', element: <ProfilesPage /> },
-      { path: '/perfiles/:usuario', element: <ProfilePage /> },
       { path: '/entrar', element: <SignInPage /> },
       { path: '/registro', element: <SignUpPage /> },
       { path: '/verificar', element: <VerifyEmailPage /> },
       { path: '/recuperar', element: <ForgotPasswordPage /> },
       { path: '/restablecer', element: <ResetPasswordPage /> },
-      { path: '/ajustes', element: <SettingsPage /> },
+    ],
+  },
+  {
+    element: <RequireAccount />,
+    children: [
+      {
+        element: <Layout />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          { path: '/partidas', element: <HistoryPage /> },
+          { path: '/partidas/nueva', element: <NewGamePage /> },
+          { path: '/partidas/:id', element: <GamePage /> },
+          { path: '/mazos', element: <DecksPage /> },
+          { path: '/meta', element: <MetaPage /> },
+          { path: '/estadisticas', element: <StatsPage /> },
+          { path: '/torneos', element: <TournamentsPage /> },
+          { path: '/torneos/:id', element: <TournamentPage /> },
+          { path: '/perfiles', element: <ProfilesPage /> },
+          { path: '/perfiles/:usuario', element: <ProfilePage /> },
+          { path: '/ajustes', element: <SettingsPage /> },
+        ],
+      },
     ],
   },
 ]);

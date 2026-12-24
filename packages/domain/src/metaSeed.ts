@@ -121,3 +121,10 @@ export const META_SEED: SeedArchetype[] = [
     keyCards: keys(['Greninja ex', 3], ['Frogadier', 2], ['Froakie', 1]),
   },
 ];
+
+/** Un mazo del meta sin iconos (de una copia antigua) recibe los de la lista inicial, si está en ella. */
+export function withSeedIcons(archetype: Archetype): Archetype {
+  if (archetype.icons?.length) return archetype;
+  const seed = META_SEED.find((s) => s.name === archetype.name);
+  return seed?.icons ? { ...archetype, icons: seed.icons } : archetype;
+}
