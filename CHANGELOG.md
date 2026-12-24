@@ -7,6 +7,23 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.38] - 2026-12-24
+
+### Added
+
+- PokeHub se puede instalar como una aplicación desde el navegador, en el PC y en el móvil.
+- Todo lo necesario para ponerla en internet: una imagen de Docker, `deploy/` con PostgreSQL, https y copias diarias, y scripts para publicar una versión, volver a la anterior y restaurar una copia. Aún no está publicada.
+- `docs/alojamiento.md`, con las opciones, sus precios y lo que falta por decidir.
+- Con `ALERT_EMAIL`, un correo avisa de errores del servidor o de muchos intentos sospechosos.
+
+### Changed
+
+- En producción la API sirve también la web. Los iconos de Pokémon para la imagen de un torneo pasan a `/api/v1/icons/<nombre>`, así que salen también fuera de desarrollo.
+
+### Security
+
+- La contraseña del servidor de correo no se manda si la conexión no se puede cifrar.
+
 ## [0.0.37] - 2026-12-24
 
 ### Added
