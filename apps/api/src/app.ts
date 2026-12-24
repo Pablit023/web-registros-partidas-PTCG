@@ -1,0 +1,113 @@
+import swagger from '@fastify/swagger';
+import Fastify, {
+  type FastifyError,
+  type FastifyInstance,
+  type FastifyServerOptions,
+} from 'fastify';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+  type ZodTypeProvider,
+} from 'fastify-type-provider-zod';
+import { z } from 'zod';
+import { createAuth } from './auth/auth';
+import { createMailer, type SendMail } from './auth/mailer';
+import { createBreachCheck, type IsBreached } from './auth/passwords';
+import { authRoutes } from './auth/routes';
+import { requireUser } from './auth/session';
+import type { Config } from './config';
+import { dataRoutes } from './data/routes';
+import { type Db, ping } from './db/client';
+import { registerErrorHandlers } from './http/errors';
+import { registerSecurity } from './http/security';
+
+export interface AppOptions {
+  config: Config;
+  db: Db;
+  requestsPerMinute?: number;
+  /** Multiplica los límites de intentos de las cuentas. */
+  limitFactor?: number;
+  sendMail?: SendMail;
+  isBreached?: IsBreached;
+}
+
+/** Monta la API sin ponerla a escuchar, para poder probarla entera en los tests. */
+export async function buildApp({
+  config,
+  db,
+  requestsPerMinute,
+  limitFactor = 1,
+  sendMail = createMailer(config),
+  isBreached = createBreachCheck(),
+}: AppOptions): Promise<FastifyInstance> {
+  const app = Fastify({
+    trustProxy: config.trustProxy,
+    bodyLimit: 1024 * 1024,
+    logger: loggerOptions(config),
+  });
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  registerErrorHandlers(app);
+  await registerSecurity(app, config, requestsPerMinute);
+  await app.register(swagger, {
+    openapi: { info: { title: 'API de PokeHub', version: '1' } },
+    transform: jsonSchemaTransform,
+  });
+
+  const auth = createAuth({
+    config,
+    db,
+    sendMail,
+    onMailError: () => app.log.error('no se pudo mandar un correo'),
+  });
+
+  await app.register(
+    async (api) => {
+      await api.register(authRoutes, { prefix: '/auth', auth, config, isBreached, limitFactor });
+      // Todo lo que cuelga de aquí exige haber entrado.
+      await api.register(
+        async (me) => {
+          requireUser(me, auth);
+          await me.register(dataRoutes, { db });
+        },
+        { prefix: '/me' },
+      );
+      const routes = api.withTypeProvider<ZodTypeProvider>();
+      routes.get(
+        '/health',
+        { schema: { response: { 200: z.object({ ok: z.literal(true) }) } } },
+        async () => {
+          await ping(db);
+          return { ok: true as const };
+        },
+      );
+      // La descripción de la API solo hace falta para desarrollar.
+      if (config.env !== 'production')
+        api.get('/openapi.json', { schema: { hide: true } }, () => app.swagger());
+    },
+    { prefix: '/api/v1' },
+  );
+  return app;
+}
+
+/** El registro interno, sin contraseñas, tokens ni datos personales. */
+function loggerOptions(config: Config): FastifyServerOptions['logger'] {
+  if (config.env === 'test') return false;
+  return {
+    level: config.env === 'production' ? 'info' : 'warn',
+    serializers: {
+      // Ni las cabeceras ni la dirección completa, que puede llevar un token o una búsqueda.
+      req: (request) => ({ method: request.method, path: request.url.split('?')[0] ?? '' }),
+      // El mensaje de una consulta fallida lleva sus datos: solo se guarda qué falló y dónde.
+      err: (error: FastifyError) => ({
+        type: error.name,
+        message: error.code ?? error.name,
+        stack: (error.stack ?? '')
+          .split('\n')
+          .filter((line) => /^\s+at /.test(line))
+          .join('\n'),
+      }),
+    },
+  };
+}

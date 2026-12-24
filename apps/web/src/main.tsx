@@ -1,0 +1,66 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { Layout } from './components/Layout';
+import { refreshSession } from './data/session';
+import {
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from './modules/account/RecoveryPages';
+import { SignInPage } from './modules/account/SignInPage';
+import { SignUpPage } from './modules/account/SignUpPage';
+import { HomePage } from './modules/home/HomePage';
+import { DecksPage } from './modules/decks/DecksPage';
+import { GamePage } from './modules/games/GamePage';
+import { HistoryPage } from './modules/games/HistoryPage';
+import { MetaPage } from './modules/games/MetaPage';
+import { NewGamePage } from './modules/games/NewGamePage';
+import { ProfilePage } from './modules/profiles/ProfilePage';
+import { ProfilesPage } from './modules/profiles/ProfilesPage';
+import { SettingsPage } from './modules/settings/SettingsPage';
+import { StatsPage } from './modules/games/StatsPage';
+import { TournamentPage } from './modules/games/TournamentPage';
+import { TournamentsPage } from './modules/games/TournamentsPage';
+// Letras para leer mejor, servidas con la app (ver src/typography.ts).
+import '@fontsource/atkinson-hyperlegible/400.css';
+import '@fontsource/atkinson-hyperlegible/700.css';
+import '@fontsource/opendyslexic/400.css';
+import '@fontsource/opendyslexic/700.css';
+import './styles.css';
+
+const router = createBrowserRouter([
+  {
+    element: <Layout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: '/partidas', element: <HistoryPage /> },
+      { path: '/partidas/nueva', element: <NewGamePage /> },
+      { path: '/partidas/:id', element: <GamePage /> },
+      { path: '/mazos', element: <DecksPage /> },
+      { path: '/meta', element: <MetaPage /> },
+      { path: '/estadisticas', element: <StatsPage /> },
+      { path: '/torneos', element: <TournamentsPage /> },
+      { path: '/torneos/:id', element: <TournamentPage /> },
+      { path: '/perfiles', element: <ProfilesPage /> },
+      { path: '/perfiles/:usuario', element: <ProfilePage /> },
+      { path: '/entrar', element: <SignInPage /> },
+      { path: '/registro', element: <SignUpPage /> },
+      { path: '/verificar', element: <VerifyEmailPage /> },
+      { path: '/recuperar', element: <ForgotPasswordPage /> },
+      { path: '/restablecer', element: <ResetPasswordPage /> },
+      { path: '/ajustes', element: <SettingsPage /> },
+    ],
+  },
+]);
+
+const root = document.getElementById('root');
+if (!root) throw new Error('Falta el elemento #root en index.html');
+
+void refreshSession();
+
+createRoot(root).render(
+  <StrictMode>
+    <RouterProvider router={router} />
+  </StrictMode>,
+);

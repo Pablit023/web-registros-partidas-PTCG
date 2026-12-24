@@ -1,6 +1,6 @@
-# 🃏 Registro de partidas PTCG
+# 🃏 PokeHub
 
-App web local para registrar y analizar tus partidas de **Pokémon TCG Live**: importas tu mazo, eliges tus premios al empezar, pegas el log al terminar y la app detecta contra qué mazo has jugado y te enseña tus porcentajes de victoria.
+Tu sitio para todo lo de Pokémon TCG. Registra y analiza tus partidas de **Pokémon TCG Live**: importas tu mazo, eliges tus premios al empezar, pegas el log al terminar y la app detecta contra qué mazo has jugado y te enseña tus porcentajes de victoria.
 
 > [!NOTE]
 > Todo se guarda en tu navegador (IndexedDB), sin cuenta ni conexión a internet. Activa **Ajustes > Datos > Guardar en el ordenador** para que además se guarde en el archivo `datos/partidas.json` del proyecto.
@@ -20,6 +20,7 @@ App web local para registrar y analizar tus partidas de **Pokémon TCG Live**: i
 
 | Pantalla      | Para qué                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inicio        | Menú con todas las secciones de la app y tus últimas partidas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Historial     | Tus partidas normales (o las de torneo, o todas), con los Pokémon principales de tu mazo y del rival como iconos (los de Limitless), filtros por resultado, por tu mazo y por mazo rival y búsqueda por rival, mazo o notas                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Nueva partida | Eliges el mazo (el actual por defecto) y tus 6 cartas de Premio                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | Partida       | Pegas el log y se rellenan el resultado, el rival, su mazo, quién empezó, los turnos, cómo terminó y los premios que cogiste. Todo se puede corregir, y añadir notas y fecha                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
@@ -74,15 +75,24 @@ Lo escribe el propio servidor de Vite (`pnpm dev` o `pnpm preview`) en `/api/dat
 $env:PTCG_DATA_FILE = "$HOME\OneDrive\partidas-ptcg.json"; pnpm dev
 ```
 
+## 👤 Cuentas
+
+En _Entrar_ puedes crear una cuenta con un nombre de usuario, un correo y una contraseña. Hay que confirmar el correo con un enlace que vale 1 hora. En _Ajustes > Cuenta_ se cambia la contraseña y se cierran las sesiones.
+
+En desarrollo no se manda ningún correo: el enlace sale en la terminal donde has ejecutado `pnpm dev`. Para mandarlos de verdad, pon `SMTP_URL` (ver `.env.example`).
+
+Las cuentas usan [Better Auth](https://better-auth.com): se guarda en esta base de datos, sin depender de otro servicio, funciona con Fastify, Drizzle y PostgreSQL y trae resueltas las contraseñas (scrypt) y las sesiones. Solo están abiertas las rutas que usa la web.
+
 ## 🧰 Tecnología
 
 | Parte    | Con qué                                                                                                                           |
 | -------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | Interfaz | TypeScript, React 19, React Router y Vite                                                                                         |
 | Datos    | IndexedDB con Dexie, con consultas en vivo (`dexie-react-hooks`), y un archivo JSON en el ordenador escrito por un plugin de Vite |
+| API      | Node, Fastify, Zod, Drizzle y PostgreSQL                                                                                          |
 | Calidad  | Vitest, ESLint, Prettier y GitHub Actions                                                                                         |
 
-La lectura del log, de los mazos, la detección y las estadísticas son funciones puras en `src/domain/`, sin React ni base de datos, y tienen sus tests al lado.
+La lectura del log, de los mazos, la detección y las estadísticas son funciones puras en `packages/domain/`, sin React ni base de datos, y tienen sus tests al lado.
 
 ## ⚡ Puesta en marcha
 
@@ -93,12 +103,9 @@ pnpm install
 pnpm dev
 ```
 
-Se abre en <http://localhost:5173>. Para usarla sin el servidor de desarrollo:
+Arranca la web en <http://localhost:5173> y la API en el puerto 3001. No hace falta instalar una base de datos: en desarrollo la API usa un PostgreSQL incrustado ([PGlite](https://pglite.dev)) que se guarda en `datos/pokehub-db`.
 
-```powershell
-pnpm build
-pnpm preview
-```
+Si prefieres un PostgreSQL de verdad, con Docker abierto ejecuta `pnpm db:up`, copia `.env.example` a `apps/api/.env` y pon ahí `DATABASE_URL`. Las migraciones se aplican solas al arrancar. La descripción de la API (OpenAPI) está en <http://localhost:5173/api/v1/openapi.json>.
 
 > [!IMPORTANT]
 > Sin _Guardar en el ordenador_, los datos van unidos a la dirección y al navegador: usa siempre el mismo puerto y el mismo navegador, o pasa tus datos con _Descargar copia_ y _Restaurar copia_.
@@ -113,7 +120,9 @@ pnpm format:check
 pnpm build
 ```
 
-Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, en `src/domain/__fixtures__/`.
+Los tests de la API crean su propia base de datos vacía: PGlite en memoria o, con la variable `TEST_DATABASE_URL`, un PostgreSQL de verdad, como en la CI.
+
+Los tests del log usan un log real de ejemplo con el nombre del rival cambiado, en `packages/domain/src/__fixtures__/`.
 
 ## 🌍 Idiomas
 
@@ -121,19 +130,22 @@ La app está en **español**, **inglés**, **alemán**, **francés**, **italiano
 
 Los nombres de las cartas y el log no cambian: TCG Live escribe el log en español y la app lo lee así, sea cual sea el idioma de la pantalla.
 
-Para añadir un texto, ponlo en `src/i18n/es.ts` y en el archivo de cada idioma (`en.ts`, `de.ts`, `fr.ts`, `it.ts`, `pt.ts`); TypeScript avisa si falta en alguno. Para añadir un idioma, crea su archivo con las mismas claves y súmalo a `LANGUAGES` en `src/i18n/index.ts`.
+Para añadir un texto, ponlo en `apps/web/src/i18n/es.ts` y en el archivo de cada idioma (`en.ts`, `de.ts`, `fr.ts`, `it.ts`, `pt.ts`); TypeScript avisa si falta en alguno. Para añadir un idioma, crea su archivo con las mismas claves y súmalo a `LANGUAGES` en `packages/domain/src/settings.ts` y a los textos de `apps/web/src/i18n/index.ts`.
 
 ## 🗂️ Estructura del proyecto
 
 ```text
-src/
-├── domain/       # Lógica pura: lectura de log y mazos, detección, premios, estadísticas
-├── data/         # Base de datos local (Dexie), copia de seguridad y hooks de lectura
-├── components/   # Menú, selector de premios y piezas comunes
-├── pages/        # Una pantalla por archivo
-├── i18n/         # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
-└── styles.css
-server/           # Plugin de Vite que lee y escribe datos/partidas.json
+apps/
+├── api/              # La API: Fastify y PostgreSQL. Las migraciones están en drizzle/
+└── web/              # La app de React
+    ├── src/
+    │   ├── modules/  # Una carpeta por sección: games, decks, profiles, settings
+    │   ├── components/ # Menú y piezas que usan varias secciones
+    │   ├── data/     # Base de datos local (Dexie), copia de seguridad y hooks de lectura
+    │   └── i18n/     # Textos de la app en cada idioma (es.ts manda) y el idioma elegido
+    └── server/       # Plugins de Vite: archivo datos/partidas.json e iconos
+packages/
+└── domain/           # Lógica pura y tipos compartidos: log, mazos, detección, premios, estadísticas
 ```
 
 ## 🤝 Contribuir
