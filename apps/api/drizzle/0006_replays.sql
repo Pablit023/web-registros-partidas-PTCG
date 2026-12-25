@@ -1,0 +1,1 @@
+ALTER TABLE "privacy" ADD COLUMN "replays" text DEFAULT 'private' NOT NULL;
