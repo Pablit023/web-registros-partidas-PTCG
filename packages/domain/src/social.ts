@@ -16,7 +16,7 @@ export const VISIBILITIES = ['private', 'friends', 'public'] as const;
 export type Visibility = (typeof VISIBILITIES)[number];
 
 /** Las partes del perfil que se pueden enseñar. Todas empiezan en privado. */
-export const PROFILE_PARTS = ['history', 'deck', 'wants'] as const;
+export const PROFILE_PARTS = ['history', 'replays', 'deck', 'wants'] as const;
 export type ProfilePart = (typeof PROFILE_PARTS)[number];
 
 export type Privacy = Record<ProfilePart, Visibility> & {
@@ -29,6 +29,7 @@ export const DEFAULT_PRIVACY: Privacy = {
   history: 'private',
   deck: 'private',
   wants: 'private',
+  replays: 'private',
 };
 
 /** Una partida del historial compartido: ni el nombre del rival, ni el log, ni las notas. */
@@ -61,6 +62,18 @@ export type SharedWant = Pick<Want, 'id' | 'quantity' | 'notes'>;
 
 export const SHARED_GAMES = 50;
 
+/** Una partida que otra persona deja ver jugada a jugada, sin su log. */
+export interface SharedReplay extends SharedGame {
+  id: string;
+  /** De quién es: su nombre de usuario. */
+  owner: string;
+}
+
+/** La misma con su log, donde el rival no sale por su nombre (ver shareableLog). */
+export interface SharedReplayLog extends SharedReplay {
+  log: string;
+}
+
 /**
  * El perfil de una cuenta tal como lo ve quien pregunta. Una parte que no se comparte llega como null,
  * igual que si no hubiera nada que enseñar.
@@ -70,6 +83,8 @@ export interface PublicProfile {
   /** Qué eres para esa persona, `me` si es tu perfil o null si no has entrado. */
   relation: Relation | 'me' | null;
   history: SharedHistory | null;
+  /** Las últimas partidas que se pueden ver jugada a jugada. */
+  replays: SharedReplay[] | null;
   deck: SharedDeck | null;
   /** Las cartas que busca, las últimas primero. */
   wants: SharedWant[] | null;
