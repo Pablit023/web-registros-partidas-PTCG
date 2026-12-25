@@ -112,12 +112,8 @@
           "name": "accounts_user_id_users_id_fk",
           "tableFrom": "accounts",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -158,12 +154,8 @@
           "name": "account_state_owner_id_users_id_fk",
           "tableFrom": "account_state",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -215,12 +207,8 @@
           "name": "archetypes_owner_id_users_id_fk",
           "tableFrom": "archetypes",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -228,10 +216,7 @@
       "compositePrimaryKeys": {
         "archetypes_owner_id_id_pk": {
           "name": "archetypes_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -285,12 +270,8 @@
           "name": "blocks_blocker_id_users_id_fk",
           "tableFrom": "blocks",
           "tableTo": "users",
-          "columnsFrom": [
-            "blocker_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["blocker_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -298,12 +279,8 @@
           "name": "blocks_blocked_id_users_id_fk",
           "tableFrom": "blocks",
           "tableTo": "users",
-          "columnsFrom": [
-            "blocked_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["blocked_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -311,10 +288,7 @@
       "compositePrimaryKeys": {
         "blocks_blocker_id_blocked_id_pk": {
           "name": "blocks_blocker_id_blocked_id_pk",
-          "columns": [
-            "blocker_id",
-            "blocked_id"
-          ]
+          "columns": ["blocker_id", "blocked_id"]
         }
       },
       "uniqueConstraints": {},
@@ -381,12 +355,8 @@
           "name": "collection_owner_id_users_id_fk",
           "tableFrom": "collection",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -394,10 +364,7 @@
       "compositePrimaryKeys": {
         "collection_owner_id_id_pk": {
           "name": "collection_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -464,12 +431,8 @@
           "name": "decks_owner_id_users_id_fk",
           "tableFrom": "decks",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -477,10 +440,7 @@
       "compositePrimaryKeys": {
         "decks_owner_id_id_pk": {
           "name": "decks_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -547,12 +507,8 @@
           "name": "friendships_user_a_users_id_fk",
           "tableFrom": "friendships",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_a"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_a"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -560,12 +516,8 @@
           "name": "friendships_user_b_users_id_fk",
           "tableFrom": "friendships",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_b"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_b"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -573,12 +525,8 @@
           "name": "friendships_requested_by_users_id_fk",
           "tableFrom": "friendships",
           "tableTo": "users",
-          "columnsFrom": [
-            "requested_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["requested_by"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -586,10 +534,7 @@
       "compositePrimaryKeys": {
         "friendships_user_a_user_b_pk": {
           "name": "friendships_user_a_user_b_pk",
-          "columns": [
-            "user_a",
-            "user_b"
-          ]
+          "columns": ["user_a", "user_b"]
         }
       },
       "uniqueConstraints": {},
@@ -753,12 +698,8 @@
           "name": "games_owner_id_users_id_fk",
           "tableFrom": "games",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -766,10 +707,7 @@
       "compositePrimaryKeys": {
         "games_owner_id_id_pk": {
           "name": "games_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -829,12 +767,8 @@
           "name": "privacy_user_id_users_id_fk",
           "tableFrom": "privacy",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -892,12 +826,8 @@
           "name": "profiles_owner_id_users_id_fk",
           "tableFrom": "profiles",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -905,10 +835,7 @@
       "compositePrimaryKeys": {
         "profiles_owner_id_id_pk": {
           "name": "profiles_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -994,12 +921,8 @@
           "name": "sessions_user_id_users_id_fk",
           "tableFrom": "sessions",
           "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1009,9 +932,7 @@
         "sessions_token_unique": {
           "name": "sessions_token_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "token"
-          ]
+          "columns": ["token"]
         }
       },
       "policies": {},
@@ -1071,12 +992,8 @@
           "name": "tournaments_owner_id_users_id_fk",
           "tableFrom": "tournaments",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1084,10 +1001,7 @@
       "compositePrimaryKeys": {
         "tournaments_owner_id_id_pk": {
           "name": "tournaments_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},
@@ -1165,16 +1079,12 @@
         "users_email_unique": {
           "name": "users_email_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "email"
-          ]
+          "columns": ["email"]
         },
         "users_username_unique": {
           "name": "users_username_unique",
           "nullsNotDistinct": false,
-          "columns": [
-            "username"
-          ]
+          "columns": ["username"]
         }
       },
       "policies": {},
@@ -1290,12 +1200,8 @@
           "name": "wants_owner_id_users_id_fk",
           "tableFrom": "wants",
           "tableTo": "users",
-          "columnsFrom": [
-            "owner_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["owner_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1303,10 +1209,7 @@
       "compositePrimaryKeys": {
         "wants_owner_id_id_pk": {
           "name": "wants_owner_id_id_pk",
-          "columns": [
-            "owner_id",
-            "id"
-          ]
+          "columns": ["owner_id", "id"]
         }
       },
       "uniqueConstraints": {},

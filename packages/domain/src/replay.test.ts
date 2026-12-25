@@ -374,6 +374,41 @@ describe('buildReplay', () => {
     expect(replay.unread).toEqual([]);
   });
 
+  it('un Estadio de dos cartas gasta las dos', () => {
+    const replay = game(
+      'Turno de Leo',
+      'Leo ha unido Piroducto Legendario a Piroducto Legendario.',
+      'Leo ha puesto en juego la carta de Estadio Piroducto Legendario.',
+      'Turno de Ana',
+      'Ana ha puesto en juego la carta de Estadio Pueblo Yarda.',
+      '- Leo ha descartado Piroducto Legendario.',
+    );
+    const [, theirs] = last(replay).board.sides;
+    expect(theirs.hand).toHaveLength(4);
+    expect(theirs.discard).toEqual(['Piroducto Legendario', 'Piroducto Legendario']);
+  });
+
+  it('dos bajas iguales en el mismo ataque son de dos Pokémon distintos', () => {
+    const replay = game(
+      'Turno de Ana',
+      'Ana ha unido Energía Fuego Básica al Dreepy en el Puesto Activo.',
+      'Turno de Leo',
+      'El Mew ex de Leo ha infligido 200 puntos de daño usando Picado contra el Dreepy de Ana.',
+      '- El Dreepy de Leo ha recibido 6 contadores de daño de Leo.',
+      '¡El Dreepy de Ana ha quedado Fuera de Combate!',
+      'Se ha descartado Energía Fuego Básica del Dreepy de Ana.',
+      '¡El Dreepy de Ana ha quedado Fuera de Combate!',
+      'Leo ha cogido 2 cartas de Premio.',
+      'Fuera de Combate sin que queden Pokémon en Banca. Leo ha ganado.',
+    );
+    const attack = replay.steps.find((step) => step.kind === 'attack');
+    expect(attack?.targets.map(({ damage }) => damage)).toEqual([200, 60]);
+    const [mine] = last(replay).board.sides;
+    expect([mine.active, ...mine.bench]).toEqual([null]);
+    expect(mine.discard).toEqual(['Dreepy', 'Energía Fuego Básica', 'Dreepy']);
+    expect(replay.winner).toBe(1);
+  });
+
   it('una línea que no entiende sale como texto y no cambia nada', () => {
     const replay = game('Turno de Ana', 'Ana ha hecho algo muy raro.');
     expect(last(replay)).toMatchObject({ kind: 'other', text: 'Ana ha hecho algo muy raro.' });

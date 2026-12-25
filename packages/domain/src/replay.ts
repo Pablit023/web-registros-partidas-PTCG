@@ -196,7 +196,8 @@ const other = (side: Side): Side => (side === 0 ? 1 : 0);
 /** El que cae: las cartas que llevaba, unidas o debajo, y si era el Activo. */
 interface Fall {
   cards: string[];
-  wasActive: boolean;
+  /** Null si la partida acaba ahí, porque ya no sale nadie en su lugar. */
+  wasActive: boolean | null;
 }
 
 /** Lo que puede salir entre una baja y el nuevo Activo. */
@@ -520,7 +521,7 @@ class ReplayReader {
       if (active) return this.isActive(side, p) ? 1 : 0;
       // Un Estadio daña a los que acaban de entrar, uno a cada uno.
       if (byStadium) return (this.arrived.get(p.id) === this.turn ? 1000 : 0) - p.damage;
-      if (falls) return this.fits(side, p, falls);
+      if (falls) return this.fits(side, p, falls) + (this.isActive(side, p) ? 0 : 1);
       return (this.isActive(side, p) ? 0 : 1000) + p.damage;
     });
     if (!pokemon) return;
@@ -539,13 +540,25 @@ class ReplayReader {
    * sabe a cuál de los iguales le ha dado.
    */
   private nextFall(side: Side, name: string): Fall | null {
+    const falls: Fall[] = [];
     for (let i = this.index + 1; i < this.lines.length; i += 1) {
       const line = this.lines[i] ?? '';
       const fallen = this.knockedOut.exec(line);
-      if (fallen?.[1] === name && this.sideOf(fallen[2]) === side) return this.fallAt(i);
-      if (!fallen && !/^[-•·*]/.test(line)) return null;
+      if (fallen?.[1] === name && this.sideOf(fallen[2]) === side) falls.push(this.fallAt(i));
+      if (!fallen && !/^[-•·*]/.test(line) && !/^Se ha descartado /.test(line)) break;
     }
-    return null;
+    // Si el ataque ya le ha dado a otro igual, una de las bajas es la suya.
+    const already = inPlay(this.side(side)).find(
+      (p) => p.name === name && this.step?.targets.some(({ id }) => id === p.id),
+    );
+    if (already && falls.length > 1) {
+      const best = Math.max(...falls.map((fall) => this.fits(side, already, fall)));
+      falls.splice(
+        falls.findIndex((fall) => this.fits(side, already, fall) === best),
+        1,
+      );
+    }
+    return falls[0] ?? null;
   }
 
   /** Lo que el log cuenta del que cae en la línea `at`: sus cartas y si después sale otro Activo. */
@@ -560,14 +573,17 @@ class ReplayReader {
       : single
         ? [single.card]
         : [];
-    let wasActive = false;
+    let wasActive: boolean | null = null;
     for (const line of this.lines.slice(at + 1)) {
       const promoted = this.promoted.exec(line);
       if (promoted) {
         wasActive = this.sideOf(promoted[2]) === side;
         break;
       }
-      if (!CONSEQUENCES.test(line)) break;
+      if (!CONSEQUENCES.test(line)) {
+        wasActive = / ha ganado\.?$/.test(line) ? null : false;
+        break;
+      }
     }
     return { cards, wasActive };
   }
@@ -575,8 +591,8 @@ class ReplayReader {
   /** Cuánto encaja un Pokémon con el que ha caído. */
   private fits(side: Side, pokemon: PokemonInPlay, { cards, wasActive }: Fall): number {
     return (
-      (this.isActive(side, pokemon) === wasActive ? 10_000 : 0) +
-      (sameCards(cards, [...pokemon.attached, ...pokemon.stages]) ? 5_000 : 0) +
+      (this.isActive(side, pokemon) === wasActive ? 5_000 : 0) +
+      (sameCards(cards, [...pokemon.attached, ...pokemon.stages]) ? 10_000 : 0) +
       pokemon.damage
     );
   }
@@ -808,7 +824,11 @@ class ReplayReader {
           this.open('stadium', side, text, card);
           this.takeFromHand(side, card);
           const { stadium } = this.board;
-          if (stadium) this.side(stadium.side).discard.push(stadium.name);
+          if (stadium) {
+            this.side(stadium.side).discard.push(stadium.name);
+            if (stadium.name === this.doubleStadium)
+              this.side(stadium.side).discard.push(stadium.name);
+          }
           this.board.stadium = { name: card, side };
         },
       ],
@@ -1074,12 +1094,19 @@ class ReplayReader {
       ],
       [/^Resumen del daño/, () => undefined],
       [/^(?:Los efectos de|Se ha evitado)/, () => undefined],
-      // Un Estadio que el log cuenta como si se uniera a sí mismo justo antes de ponerlo.
-      [new RegExp(`^${player} ha unido (.+) a \\2\\.$`), () => undefined],
+      // Un Estadio de dos cartas: esta es la primera, y la otra sale después al ponerlo.
+      [
+        new RegExp(`^${player} ha unido (.+) a \\2\\.$`),
+        ([, who, card = '']) => {
+          this.takeFromHand(this.sideOf(who), card);
+          this.doubleStadium = card;
+        },
+      ],
     ];
   }
 
   private initialHand: Listing | null = null;
+  private doubleStadium: string | null = null;
   /** La habilidad de la jugada, si lo es. */
   private usedAbility = '';
 
