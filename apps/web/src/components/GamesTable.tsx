@@ -46,78 +46,80 @@ export function GamesTable({
   );
 
   return (
-    <table className="table games">
-      <thead>
-        <tr>
-          {showRound && <th>{t.common.round}</th>}
-          <th>{t.common.date}</th>
-          <th>{t.gamesTable.result}</th>
-          <th>{t.common.myDeck}</th>
-          <th>{t.common.opponentDeck}</th>
-          <th>{t.gamesTable.opponent}</th>
-          <th>{t.gamesTable.turnOrder}</th>
-          <th>{t.common.turns}</th>
-          <th>{t.gamesTable.prizes}</th>
-          {showTournament && <th>{t.common.tournament}</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {games.map((game) => {
-          const archetype = game.archetypeId ? archetypeById.get(game.archetypeId) : undefined;
-          return (
-            <tr
-              key={game.id}
-              onClick={() => navigate(`/partidas/${game.id}`)}
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && navigate(`/partidas/${game.id}`)}
-            >
-              {showRound && <td>{game.round ?? '—'}</td>}
-              <td>{formatDate(game.playedAt)}</td>
-              <td>
-                <ResultBadge result={game.status === 'finished' ? game.result : null} />
-              </td>
-              <td>
-                <DeckIcons
-                  icons={(game.deckId && deckIcons.get(game.deckId)) || []}
-                  label={game.deckName}
-                />
-              </td>
-              <td>
-                <DeckIcons
-                  icons={archetype?.icons ?? []}
-                  label={archetype?.name ?? t.common.unknown}
-                />
-              </td>
-              <td>
-                <ProfileLink
-                  username={game.opponentName}
-                  isFriend={friendIds.has(profileId(game.opponentName))}
-                />
-              </td>
-              <td>
-                {game.wentFirst === null
-                  ? '—'
-                  : game.wentFirst
-                    ? t.gamesTable.first
-                    : t.gamesTable.second}
-              </td>
-              <td>{game.turns ?? '—'}</td>
-              <td>
-                {game.prizes.length > 0
-                  ? `${game.prizes.filter((p) => p.taken).length}/${PRIZE_COUNT}`
-                  : '—'}
-              </td>
-              {showTournament && (
+    <div className="table-scroll">
+      <table className="table games">
+        <thead>
+          <tr>
+            {showRound && <th>{t.common.round}</th>}
+            <th>{t.common.date}</th>
+            <th>{t.gamesTable.result}</th>
+            <th>{t.common.myDeck}</th>
+            <th>{t.common.opponentDeck}</th>
+            <th>{t.gamesTable.opponent}</th>
+            <th>{t.gamesTable.turnOrder}</th>
+            <th>{t.common.turns}</th>
+            <th>{t.gamesTable.prizes}</th>
+            {showTournament && <th>{t.common.tournament}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {games.map((game) => {
+            const archetype = game.archetypeId ? archetypeById.get(game.archetypeId) : undefined;
+            return (
+              <tr
+                key={game.id}
+                onClick={() => navigate(`/partidas/${game.id}`)}
+                tabIndex={0}
+                onKeyDown={(e) => e.key === 'Enter' && navigate(`/partidas/${game.id}`)}
+              >
+                {showRound && <td>{game.round ?? '—'}</td>}
+                <td>{formatDate(game.playedAt)}</td>
                 <td>
-                  {game.tournamentId
-                    ? `${tournamentNames.get(game.tournamentId) ?? t.common.tournament}${game.round ? ` · ${t.gamesTable.roundShort(game.round)}` : ''}`
+                  <ResultBadge result={game.status === 'finished' ? game.result : null} />
+                </td>
+                <td>
+                  <DeckIcons
+                    icons={(game.deckId && deckIcons.get(game.deckId)) || []}
+                    label={game.deckName}
+                  />
+                </td>
+                <td>
+                  <DeckIcons
+                    icons={archetype?.icons ?? []}
+                    label={archetype?.name ?? t.common.unknown}
+                  />
+                </td>
+                <td>
+                  <ProfileLink
+                    username={game.opponentName}
+                    isFriend={friendIds.has(profileId(game.opponentName))}
+                  />
+                </td>
+                <td>
+                  {game.wentFirst === null
+                    ? '—'
+                    : game.wentFirst
+                      ? t.gamesTable.first
+                      : t.gamesTable.second}
+                </td>
+                <td>{game.turns ?? '—'}</td>
+                <td>
+                  {game.prizes.length > 0
+                    ? `${game.prizes.filter((p) => p.taken).length}/${PRIZE_COUNT}`
                     : '—'}
                 </td>
-              )}
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+                {showTournament && (
+                  <td>
+                    {game.tournamentId
+                      ? `${tournamentNames.get(game.tournamentId) ?? t.common.tournament}${game.round ? ` · ${t.gamesTable.roundShort(game.round)}` : ''}`
+                      : '—'}
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

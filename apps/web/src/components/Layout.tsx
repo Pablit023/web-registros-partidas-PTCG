@@ -1,104 +1,58 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { db } from '../data/db';
 import { usePeople } from '../data/people';
 import { useSession } from '../data/session';
 import { useActiveTournament } from '../data/hooks';
 import { applyLanguage, useT } from '../i18n';
-import { SECTIONS } from '../sections';
+import { type Section, sectionOf, SECTIONS } from '../sections';
 import { applySound } from '../sound';
 import { applyTheme } from '../theme';
 import { applyFont, applyFontSize } from '../typography';
 import { ErrorNotice } from './ErrorNotice';
+import { SectionIcon } from './SectionIcon';
 import { WantOffer } from './WantOffer';
 
+/**
+ * Arriba, las áreas de la app, siempre a mano (en el móvil van abajo, donde llega el pulgar). Dentro de
+ * un área solo salen sus páginas, con su color, para que se note en cuál estás.
+ */
 export function Layout() {
   const t = useT();
   const { pathname } = useLocation();
-  // Se guarda dónde se abrió el menú del móvil: al ir a otra pantalla se cierra solo.
-  const [openAt, setOpenAt] = useState<string | null>(null);
-  const menuOpen = openAt === pathname;
-  const settings = useLiveQuery(() => db.settings.get('settings'));
-  const language = settings?.language;
-  const loaded = settings !== undefined;
-
-  // El idioma guardado manda; también cuando llega de una copia o de otro dispositivo.
-  useEffect(() => {
-    if (loaded) applyLanguage(language ?? null);
-  }, [loaded, language]);
-
-  // Igual con el tema.
-  const theme = settings?.theme;
-  useEffect(() => {
-    if (loaded) applyTheme(theme ?? null);
-  }, [loaded, theme]);
-
-  // Y con la letra.
-  const font = settings?.font;
-  const fontSize = settings?.fontSize;
-  useEffect(() => {
-    if (loaded) applyFont(font ?? null);
-  }, [loaded, font]);
-  useEffect(() => {
-    if (loaded) applyFontSize(fontSize ?? null);
-  }, [loaded, fontSize]);
-
-  // Y con los sonidos.
-  const sound = settings?.sound;
-  const soundVolume = settings?.soundVolume;
-  useEffect(() => {
-    applySound(sound, soundVolume);
-  }, [sound, soundVolume]);
+  const section = sectionOf(pathname);
+  useSavedPreferences();
 
   return (
-    <div className="app">
-      <nav className="sidebar" aria-label={t.nav.label}>
-        <div className="sidebar-top">
-          <Link to="/" className="brand">
-            <img src="/favicon.svg" alt="" width={28} height={28} />
-            <span>{t.nav.brand}</span>
-          </Link>
-          {/* Solo en el móvil: la barra se pliega y este botón la abre. */}
-          <button
-            type="button"
-            className="menu-button"
-            aria-expanded={menuOpen}
-            aria-controls="app-menu"
-            onClick={() => setOpenAt(menuOpen ? null : pathname)}
-          >
-            {t.nav.menu}
-          </button>
-        </div>
-        <div id="app-menu" className={menuOpen ? 'menu open' : 'menu'}>
-          <NavLink to="/" end className="nav-link">
-            {t.nav.home}
-          </NavLink>
-          {SECTIONS.map((section) => (
-            <div
-              key={section.id}
-              className="nav-group"
-              role="group"
-              aria-labelledby={`nav-${section.id}`}
+    <div className={section ? `app section-${section.id}` : 'app'}>
+      <header className="topbar">
+        <Link to="/" className="brand">
+          <img src="/favicon.svg" alt="" width={28} height={28} />
+          <span>{t.nav.brand}</span>
+        </Link>
+        <nav className="areas" aria-label={t.nav.label}>
+          {SECTIONS.map((area) => (
+            <Link
+              key={area.id}
+              to={area.links[0].to}
+              className={`area section-${area.id}${area === section ? ' active' : ''}`}
+              aria-current={area === section ? 'true' : undefined}
             >
-              <span id={`nav-${section.id}`} className="nav-heading">
-                {t.nav.groups[section.id]}
+              <span className="area-icon">
+                <SectionIcon id={area.id} />
+                {area.id === 'people' && <PendingRequests />}
               </span>
-              {section.links.map((link) => (
-                <NavLink key={link.to} to={link.to} end={link.end} className="nav-link">
-                  {t.nav[link.label]}
-                  {link.to === '/amigos' && <PendingRequests />}
-                </NavLink>
-              ))}
-            </div>
+              {t.nav.groups[area.id]}
+            </Link>
           ))}
-          <NavLink to="/ajustes" className="nav-link nav-settings">
-            {t.nav.settings}
-          </NavLink>
-          <AccountLink />
+        </nav>
+        <div className="topbar-end">
           <ActiveTournament />
+          <AccountLink />
         </div>
-      </nav>
+      </header>
+      {section && <SectionPages section={section} />}
       <main className="content">
         <ErrorNotice />
         <WantOffer />
@@ -108,7 +62,53 @@ export function Layout() {
   );
 }
 
-/** Recordatorio del modo torneo en la barra lateral, con enlace al torneo. */
+/** Las páginas del área en la que estás. */
+function SectionPages({ section }: { section: Section }) {
+  const t = useT();
+  const { pathname } = useLocation();
+  const bar = useRef<HTMLElement>(null);
+  // Con la letra grande o en otro idioma no caben todas en el móvil: que se vea en cuál estás.
+  useEffect(() => {
+    const nav = bar.current;
+    const page = nav?.querySelector<HTMLElement>('.active');
+    if (nav && page) nav.scrollLeft = page.offsetLeft - (nav.clientWidth - page.offsetWidth) / 2;
+  }, [pathname]);
+  return (
+    <nav ref={bar} className="pages-bar" aria-label={t.nav.groups[section.id]}>
+      {section.links.map((link) => (
+        <NavLink key={link.to} to={link.to} end={link.end} className="page-link">
+          {t.nav[link.label]}
+          {link.to === '/amigos' && <PendingRequests />}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
+
+/** Lo elegido en Ajustes manda, también cuando llega de una copia o de otro dispositivo. */
+function useSavedPreferences(): void {
+  const settings = useLiveQuery(() => db.settings.get('settings'));
+  const loaded = settings !== undefined;
+  const { language, theme, font, fontSize, sound, soundVolume } = settings ?? {};
+
+  useEffect(() => {
+    if (loaded) applyLanguage(language ?? null);
+  }, [loaded, language]);
+  useEffect(() => {
+    if (loaded) applyTheme(theme ?? null);
+  }, [loaded, theme]);
+  useEffect(() => {
+    if (loaded) applyFont(font ?? null);
+  }, [loaded, font]);
+  useEffect(() => {
+    if (loaded) applyFontSize(fontSize ?? null);
+  }, [loaded, fontSize]);
+  useEffect(() => {
+    applySound(sound, soundVolume);
+  }, [sound, soundVolume]);
+}
+
+/** Recordatorio del modo torneo, con enlace al torneo. */
 function ActiveTournament() {
   const t = useT();
   const tournament = useActiveTournament();
@@ -116,7 +116,7 @@ function ActiveTournament() {
   return (
     <Link to={`/torneos/${tournament.id}`} className="tournament-mode">
       <span className="tournament-mode-label">{t.nav.tournamentMode}</span>
-      <span>{tournament.name}</span>
+      <span className="tournament-mode-name">{tournament.name}</span>
     </Link>
   );
 }
@@ -134,13 +134,28 @@ function PendingRequests() {
   );
 }
 
-/** Tu cuenta, con el nombre con el que has entrado. */
+/** Tu cuenta y los ajustes, con el nombre con el que has entrado. */
 function AccountLink() {
+  const t = useT();
   const session = useSession();
-  if (session.state !== 'signed-in') return null;
   return (
-    <NavLink to="/ajustes?seccion=account" className="nav-account">
-      {session.user.username}
+    <NavLink to="/ajustes" className="nav-account">
+      {session.state === 'signed-in' && (
+        <span className="nav-username">{session.user.username}</span>
+      )}
+      <svg
+        viewBox="0 0 24 24"
+        width={22}
+        height={22}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M4 7h9m5 0h2M4 17h2m5 0h9M15.5 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM8.5 14.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z" />
+      </svg>
+      <span className="sr-only">{t.nav.settings}</span>
     </NavLink>
   );
 }

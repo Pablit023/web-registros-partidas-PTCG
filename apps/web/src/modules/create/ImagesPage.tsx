@@ -16,9 +16,13 @@ export function ImagesPage() {
     <>
       <PageHeader title={t.nav.images} />
       <p className="muted">{t.create.imagesHelp}</p>
-      <CardPicker picks={picks} onChange={setPicks} />
-      <PickList picks={picks} onChange={setPicks} />
-      {picks.length > 0 && <Preview picks={picks} />}
+      <div className="split wide-end">
+        <CardPicker picks={picks} onChange={setPicks} />
+        <div className="split-end">
+          <PickList picks={picks} onChange={setPicks} />
+          {picks.length > 0 && <Preview picks={picks} />}
+        </div>
+      </div>
     </>
   );
 }

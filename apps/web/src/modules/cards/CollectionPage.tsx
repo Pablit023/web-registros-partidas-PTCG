@@ -92,84 +92,96 @@ function Collection({ items, catalog }: { items: CollectionItem[]; catalog: Cata
 
   return (
     <>
-      <div className="tiles">
-        <Tile label={t.collection.copies} value={String(copies)} />
-        <Tile label={t.collection.different} value={String(ownedIds.size)} />
-      </div>
-      <Value items={items} />
-      <details className="card">
-        <summary>{t.collection.progress(sets.length)}</summary>
-        <ul className="set-progress">
-          {sets.map((set) => {
-            const total = Math.max(set.total, set.have);
-            return (
-              <li key={set.id}>
-                <button className="link" onClick={() => chooseSet(set.id)}>
+      <div className="split end-first">
+        <div>
+          <div className="filters" role="search">
+            <input
+              className="search"
+              type="search"
+              value={text}
+              onChange={(e) => {
+                setText(e.target.value);
+                setLimit(PAGE_SIZE);
+              }}
+              placeholder={t.cards.placeholder}
+              aria-label={t.collection.search}
+            />
+            <select
+              value={setId}
+              onChange={(e) => chooseSet(e.target.value)}
+              aria-label={t.cards.set}
+            >
+              <option value="">{t.cards.allSets}</option>
+              {sets.map((set) => (
+                <option key={set.id} value={set.id}>
                   {set.name}
-                </button>
-                <progress max={total} value={set.have} aria-label={set.name} />
-                <span className="muted">
-                  {set.have}/{total} · {Math.floor((set.have / total) * 100)}%
-                </span>
-              </li>
-            );
-          })}
-        </ul>
-      </details>
-      <div className="filters" role="search">
-        <input
-          className="search"
-          type="search"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value);
-            setLimit(PAGE_SIZE);
-          }}
-          placeholder={t.cards.placeholder}
-          aria-label={t.collection.search}
-        />
-        <select value={setId} onChange={(e) => chooseSet(e.target.value)} aria-label={t.cards.set}>
-          <option value="">{t.cards.allSets}</option>
-          {sets.map((set) => (
-            <option key={set.id} value={set.id}>
-              {set.name}
-            </option>
-          ))}
-        </select>
-        {setId && (
-          <Link to={`/cartas?expansion=${encodeURIComponent(setId)}`}>{t.collection.wholeSet}</Link>
-        )}
-      </div>
-      {found.length === 0 && unknown.length === 0 && <Empty>{t.cards.nothing}</Empty>}
-      <div className="card-grid catalog owned">
-        {found.slice(0, limit).map((card) => (
-          <div key={card.id} className="catalog-cell">
-            <Link to={cardPath(card.id)} className="catalog-tile">
-              <CatalogTile card={card} setName={catalog.setNameOf(card)} />
-            </Link>
-            {piles.get(card.id)?.map((pile) => (
-              <Pile key={pile.id} pile={pile} />
-            ))}
-            <WantButton cardId={card.id} name={card.name} />
-          </div>
-        ))}
-        {found.length <= limit &&
-          unknown.map((id) => (
-            <div key={id} className="catalog-cell">
-              <span className="card-name">{id}</span>
-              {piles.get(id)?.map((pile) => (
-                <Pile key={pile.id} pile={pile} />
+                </option>
               ))}
-            </div>
-          ))}
+            </select>
+            {setId && (
+              <Link to={`/cartas?expansion=${encodeURIComponent(setId)}`}>
+                {t.collection.wholeSet}
+              </Link>
+            )}
+          </div>
+          {found.length === 0 && unknown.length === 0 && <Empty>{t.cards.nothing}</Empty>}
+          <div className="card-grid catalog owned">
+            {found.slice(0, limit).map((card) => (
+              <div key={card.id} className="catalog-cell">
+                <Link to={cardPath(card.id)} className="catalog-tile">
+                  <CatalogTile card={card} setName={catalog.setNameOf(card)} />
+                </Link>
+                {piles.get(card.id)?.map((pile) => (
+                  <Pile key={pile.id} pile={pile} />
+                ))}
+                <WantButton cardId={card.id} name={card.name} />
+              </div>
+            ))}
+            {found.length <= limit &&
+              unknown.map((id) => (
+                <div key={id} className="catalog-cell">
+                  <span className="card-name">{id}</span>
+                  {piles.get(id)?.map((pile) => (
+                    <Pile key={pile.id} pile={pile} />
+                  ))}
+                </div>
+              ))}
+          </div>
+          {found.length > limit && (
+            <p className="pages">
+              <button onClick={() => setLimit(limit + PAGE_SIZE)}>
+                {t.collection.more(found.length - limit)}
+              </button>
+            </p>
+          )}
+        </div>
+        <div className="split-end">
+          <div className="tiles">
+            <Tile label={t.collection.copies} value={String(copies)} />
+            <Tile label={t.collection.different} value={String(ownedIds.size)} />
+          </div>
+          <Value items={items} />
+          <details className="card">
+            <summary>{t.collection.progress(sets.length)}</summary>
+            <ul className="set-progress">
+              {sets.map((set) => {
+                const total = Math.max(set.total, set.have);
+                return (
+                  <li key={set.id}>
+                    <button className="link" onClick={() => chooseSet(set.id)}>
+                      {set.name}
+                    </button>
+                    <progress max={total} value={set.have} aria-label={set.name} />
+                    <span className="muted">
+                      {set.have}/{total} · {Math.floor((set.have / total) * 100)}%
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
+        </div>
       </div>
-      {found.length > limit && (
-        <p className="pages">
-          <button onClick={() => setLimit(limit + PAGE_SIZE)}>
-            {t.collection.more(found.length - limit)}
-          </button>
-        </p>
-      )}
     </>
   );
 }

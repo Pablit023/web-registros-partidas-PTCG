@@ -114,7 +114,12 @@ export function SettingsPage() {
           </button>
         ))}
       </div>
-      <div id={`settings-panel-${tab}`} role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
+      <div
+        id={`settings-panel-${tab}`}
+        className="settings-panel"
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${tab}`}
+      >
         {panels[tab]}
       </div>
     </>

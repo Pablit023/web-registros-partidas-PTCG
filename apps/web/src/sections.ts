@@ -1,5 +1,5 @@
-// Las secciones de la app. De aquí salen el menú de inicio y la barra: una sección nueva se añade
-// una sola vez.
+// Las secciones de la app. De aquí salen el menú de inicio, la barra de arriba y las páginas de cada
+// una: una sección nueva se añade una sola vez.
 
 import type { Messages } from './i18n';
 
@@ -27,10 +27,15 @@ export const SECTIONS: Section[] = [
       { to: '/partidas/nueva', label: 'newGame' },
       { to: '/torneos', label: 'tournaments' },
       { to: '/estadisticas', label: 'stats' },
+    ],
+  },
+  {
+    id: 'decks',
+    links: [
+      { to: '/mazos', label: 'decks' },
       { to: '/meta', label: 'meta' },
     ],
   },
-  { id: 'decks', links: [{ to: '/mazos', label: 'decks' }] },
   {
     id: 'cards',
     links: [
@@ -55,3 +60,10 @@ export const SECTIONS: Section[] = [
     ],
   },
 ];
+
+/** La sección a la que pertenece una dirección. El inicio y los ajustes no son de ninguna. */
+export function sectionOf(pathname: string): Section | undefined {
+  return SECTIONS.find((section) =>
+    section.links.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`)),
+  );
+}

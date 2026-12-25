@@ -22,9 +22,13 @@ export function ProxiesPage() {
     <>
       <PageHeader title={t.nav.proxies} />
       <p className="muted">{t.proxies.help}</p>
-      <CardPicker picks={picks} onChange={setPicks} />
-      <PickList picks={picks} onChange={setPicks} />
-      {picks.length > 0 && <Sheets picks={picks} />}
+      <div className="split wide-end">
+        <CardPicker picks={picks} onChange={setPicks} />
+        <div className="split-end">
+          <PickList picks={picks} onChange={setPicks} />
+          {picks.length > 0 && <Sheets picks={picks} />}
+        </div>
+      </div>
     </>
   );
 }

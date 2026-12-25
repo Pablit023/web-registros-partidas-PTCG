@@ -57,7 +57,6 @@ export const en: Messages = {
     settings: 'Settings',
     tournamentMode: 'Tournament mode',
     home: 'Home',
-    menu: 'Menu',
     groups: {
       games: 'Games',
       decks: 'Decks',

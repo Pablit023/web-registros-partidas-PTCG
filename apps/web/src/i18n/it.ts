@@ -57,7 +57,6 @@ export const it: Messages = {
     settings: 'Impostazioni',
     tournamentMode: 'Modalità torneo',
     home: 'Home',
-    menu: 'Menu',
     groups: {
       games: 'Partite',
       decks: 'Mazzi',

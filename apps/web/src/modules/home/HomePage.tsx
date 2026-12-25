@@ -3,7 +3,7 @@ import { formatPercent, overall } from '@pokehub/domain/stats';
 import { GamesTable } from '../../components/GamesTable';
 import { SectionIcon } from '../../components/SectionIcon';
 import { Empty } from '../../components/ui';
-import { useGames, usePlayerName } from '../../data/hooks';
+import { useCollection, useCurrentDeck, useGames, usePlayerName, useWants } from '../../data/hooks';
 import { useT } from '../../i18n';
 import { LegacyImport } from '../account/LegacyImport';
 import { type Section, SECTIONS } from '../../sections';
@@ -27,7 +27,13 @@ export function HomePage() {
         ))}
       </section>
       {isEmpty && <LegacyImport />}
-      <RecentGames />
+      <div className="split">
+        <RecentGames />
+        <aside className="split-end home-side">
+          <CurrentDeck />
+          <Papers />
+        </aside>
+      </div>
     </>
   );
 }
@@ -37,7 +43,7 @@ function SectionCard({ section }: { section: Section }) {
   const [main] = section.links;
   const name = t.nav.groups[section.id];
   return (
-    <article className={`hub-card hub-${section.id}`}>
+    <article className={`hub-card section-${section.id}`}>
       <span className="hub-icon">
         <SectionIcon id={section.id} />
       </span>
@@ -57,6 +63,59 @@ function SectionCard({ section }: { section: Section }) {
         </ul>
       )}
     </article>
+  );
+}
+
+/** El mazo con el que juegas ahora, cómo le va y la entrada rápida a otra partida. */
+function CurrentDeck() {
+  const t = useT();
+  const deck = useCurrentDeck();
+  const games = useGames();
+  if (deck === undefined || games === undefined) return null;
+  const record = overall(games.filter((game) => game.deckId === deck?.id));
+  return (
+    <section className="card section-decks">
+      <h2>{t.profile.parts.deck}</h2>
+      {deck ? (
+        <>
+          <p className="home-deck">{deck.name}</p>
+          {record.games > 0 && (
+            <p className="muted">
+              {t.common.games(record.games)}
+              {t.history.winsSuffix(formatPercent(record.winRate))}
+            </p>
+          )}
+          <Link to="/partidas/nueva" className="button primary">
+            {t.nav.newGame}
+          </Link>
+        </>
+      ) : (
+        <Empty>
+          {t.profile.noDeck} <Link to="/mazos">{t.nav.decks}</Link>
+        </Empty>
+      )}
+    </section>
+  );
+}
+
+/** Cuántas cartas tienes en papel y cuántas buscas. */
+function Papers() {
+  const t = useT();
+  const items = useCollection();
+  const wants = useWants();
+  if (items === undefined || wants === undefined) return null;
+  const copies = items.reduce((sum, item) => sum + item.quantity, 0);
+  return (
+    <div className="home-counts">
+      <Link to="/coleccion" className="tile section-cards">
+        <span className="tile-label">{t.nav.collection}</span>
+        <span className="tile-value">{copies}</span>
+      </Link>
+      <Link to="/wants" className="tile section-cards">
+        <span className="tile-label">{t.nav.wants}</span>
+        <span className="tile-value">{wants.length}</span>
+      </Link>
+    </div>
   );
 }
 

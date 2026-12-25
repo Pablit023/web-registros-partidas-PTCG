@@ -28,38 +28,44 @@ export function FriendsPage() {
     <>
       <PageHeader title={t.nav.friends} />
       <p className="muted">{t.friends.intro}</p>
-      <PeopleList title={t.friends.received} names={received} relation="received" />
-      <Search relationOf={(name) => relationIn(people, name)} />
-      <PeopleList title={t.friends.mine} names={friends} relation="friends">
-        <Empty>{t.friends.none}</Empty>
-      </PeopleList>
-      <PeopleList title={t.friends.sent} names={sent} relation="sent" />
-      <section className="card">
-        <label className="toggle">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={privacy.searchable}
-            onChange={() => void savePrivacy({ searchable: !privacy.searchable })}
-          />
-          <span className="toggle-track" aria-hidden="true" />
-          {t.friends.searchable}
-        </label>
-        <p className="muted">{t.friends.searchableHelp}</p>
-      </section>
-      {blocked.length > 0 && (
-        <section className="card">
-          <h2>{t.friends.blocked}</h2>
-          <ul className="people">
-            {blocked.map((name) => (
-              <li key={name}>
-                <span className="person-name">{name}</span>
-                <button onClick={() => void unblockPerson(name)}>{t.friends.unblock}</button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className="split">
+        <div>
+          <PeopleList title={t.friends.received} names={received} relation="received" />
+          <PeopleList title={t.friends.mine} names={friends} relation="friends">
+            <Empty>{t.friends.none}</Empty>
+          </PeopleList>
+          <PeopleList title={t.friends.sent} names={sent} relation="sent" />
+          {blocked.length > 0 && (
+            <section className="card">
+              <h2>{t.friends.blocked}</h2>
+              <ul className="people">
+                {blocked.map((name) => (
+                  <li key={name}>
+                    <span className="person-name">{name}</span>
+                    <button onClick={() => void unblockPerson(name)}>{t.friends.unblock}</button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+        <div className="split-end">
+          <Search relationOf={(name) => relationIn(people, name)} />
+          <section className="card">
+            <label className="toggle">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={privacy.searchable}
+                onChange={() => void savePrivacy({ searchable: !privacy.searchable })}
+              />
+              <span className="toggle-track" aria-hidden="true" />
+              {t.friends.searchable}
+            </label>
+            <p className="muted">{t.friends.searchableHelp}</p>
+          </section>
+        </div>
+      </div>
     </>
   );
 }

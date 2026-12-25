@@ -57,7 +57,6 @@ export const pt: Messages = {
     settings: 'Definições',
     tournamentMode: 'Modo torneio',
     home: 'Início',
-    menu: 'Menu',
     groups: {
       games: 'Partidas',
       decks: 'Baralhos',

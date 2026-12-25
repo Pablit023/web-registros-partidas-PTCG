@@ -59,7 +59,6 @@ export const es = {
     settings: 'Ajustes',
     tournamentMode: 'Modo torneo',
     home: 'Inicio',
-    menu: 'Menú',
     groups: {
       games: 'Partidas',
       decks: 'Mazos',

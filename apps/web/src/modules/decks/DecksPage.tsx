@@ -31,75 +31,79 @@ export function DecksPage() {
   return (
     <>
       <PageHeader title={t.decks.title} />
-      <ImportDeck isFirst={decks?.length === 0} />
-      <section className="card">
-        <h2>{t.decks.saved}</h2>
-        {decks?.length === 0 && <Empty>{t.decks.empty}</Empty>}
-        {decks && decks.length > 0 && <CardImagesStatus decks={decks} />}
-        <ul className="deck-list">
-          {decks?.map((deck) => (
-            <li key={deck.id} className={deck.isCurrent ? 'deck-row current' : 'deck-row'}>
-              <div className="deck-row-main">
-                <DeckIcons
-                  icons={
-                    deck.icons?.length ? deck.icons : guessDeckIcons(deck.cards, archetypes ?? [])
-                  }
-                  label=""
-                />
-                <button
-                  className="link"
-                  onClick={() => {
-                    setOpenId(openId === deck.id ? null : deck.id);
-                    setEditingId(null);
-                  }}
-                >
-                  {deck.name}
-                </button>
-                {deck.isCurrent && <span className="badge badge-current">{t.decks.current}</span>}
-                <span className="muted">
-                  {t.decks.cardCount(deck.cards.reduce((sum, card) => sum + card.count, 0))}
-                </span>
-              </div>
-              <div className="row-actions">
-                {!deck.isCurrent && (
-                  <button onClick={() => void setCurrentDeck(deck.id)}>
-                    {t.decks.makeCurrent}
+      <div className="split">
+        <section className="card">
+          <h2>{t.decks.saved}</h2>
+          {decks?.length === 0 && <Empty>{t.decks.empty}</Empty>}
+          {decks && decks.length > 0 && <CardImagesStatus decks={decks} />}
+          <ul className="deck-list">
+            {decks?.map((deck) => (
+              <li key={deck.id} className={deck.isCurrent ? 'deck-row current' : 'deck-row'}>
+                <div className="deck-row-main">
+                  <DeckIcons
+                    icons={
+                      deck.icons?.length ? deck.icons : guessDeckIcons(deck.cards, archetypes ?? [])
+                    }
+                    label=""
+                  />
+                  <button
+                    className="link"
+                    onClick={() => {
+                      setOpenId(openId === deck.id ? null : deck.id);
+                      setEditingId(null);
+                    }}
+                  >
+                    {deck.name}
                   </button>
+                  {deck.isCurrent && <span className="badge badge-current">{t.decks.current}</span>}
+                  <span className="muted">
+                    {t.decks.cardCount(deck.cards.reduce((sum, card) => sum + card.count, 0))}
+                  </span>
+                </div>
+                <div className="row-actions">
+                  {!deck.isCurrent && (
+                    <button onClick={() => void setCurrentDeck(deck.id)}>
+                      {t.decks.makeCurrent}
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      setEditingId(editingId === deck.id ? null : deck.id);
+                      setOpenId(null);
+                    }}
+                  >
+                    {t.common.edit}
+                  </button>
+                  <button className="danger" onClick={() => void confirmDelete(deck)}>
+                    {t.common.delete}
+                  </button>
+                </div>
+                {openId === deck.id && (
+                  <>
+                    <DeckWinRate deck={deck} />
+                    <DeckCards deck={deck} />
+                    <DeckNeeds deck={deck} />
+                    <p className="row-actions">
+                      <Link className="button" to={`/imagenes?mazo=${deck.id}`}>
+                        {t.create.image}
+                      </Link>
+                      <Link className="button" to={`/proxies?mazo=${deck.id}`}>
+                        {t.nav.proxies}
+                      </Link>
+                    </p>
+                  </>
                 )}
-                <button
-                  onClick={() => {
-                    setEditingId(editingId === deck.id ? null : deck.id);
-                    setOpenId(null);
-                  }}
-                >
-                  {t.common.edit}
-                </button>
-                <button className="danger" onClick={() => void confirmDelete(deck)}>
-                  {t.common.delete}
-                </button>
-              </div>
-              {openId === deck.id && (
-                <>
-                  <DeckWinRate deck={deck} />
-                  <DeckCards deck={deck} />
-                  <DeckNeeds deck={deck} />
-                  <p className="row-actions">
-                    <Link className="button" to={`/imagenes?mazo=${deck.id}`}>
-                      {t.create.image}
-                    </Link>
-                    <Link className="button" to={`/proxies?mazo=${deck.id}`}>
-                      {t.nav.proxies}
-                    </Link>
-                  </p>
-                </>
-              )}
-              {editingId === deck.id && (
-                <DeckEditor deck={deck} onClose={() => setEditingId(null)} />
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+                {editingId === deck.id && (
+                  <DeckEditor deck={deck} onClose={() => setEditingId(null)} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <div className="split-end">
+          <ImportDeck isFirst={decks?.length === 0} />
+        </div>
+      </div>
     </>
   );
 }

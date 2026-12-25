@@ -57,7 +57,6 @@ export const fr: Messages = {
     settings: 'Réglages',
     tournamentMode: 'Mode tournoi',
     home: 'Accueil',
-    menu: 'Menu',
     groups: {
       games: 'Parties',
       decks: 'Decks',

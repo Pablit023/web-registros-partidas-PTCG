@@ -72,34 +72,36 @@ export function PrizePicker({ cards, prizes, onChange, hideSlots = false }: Prop
           })}
         </div>
       )}
-      {(['pokemon', 'trainer', 'energy'] as const).map((category) => {
-        const group = cards.filter((card) => card.category === category);
-        if (group.length === 0) return null;
-        return (
-          <div key={category} className="card-group">
-            <h3>{t.categories[category]}</h3>
-            <div className="card-grid">
-              {group.map((card) => {
-                const left = card.count - (used.get(cardKey(card)) ?? 0);
-                return (
-                  <button
-                    key={cardKey(card)}
-                    className={`card-tile cat-${category}`}
-                    disabled={full || left <= 0}
-                    onClick={() => add(card)}
-                  >
-                    <CardImage src={imageOf(images, card)} category={category} />
-                    <span className="card-count">×{left}</span>
-                    <span className="card-name" title={card.logName ? card.name : undefined}>
-                      {logNameOf(card)}
-                    </span>
-                  </button>
-                );
-              })}
+      <div className="card-groups">
+        {(['pokemon', 'trainer', 'energy'] as const).map((category) => {
+          const group = cards.filter((card) => card.category === category);
+          if (group.length === 0) return null;
+          return (
+            <div key={category} className="card-group">
+              <h3>{t.categories[category]}</h3>
+              <div className="card-grid">
+                {group.map((card) => {
+                  const left = card.count - (used.get(cardKey(card)) ?? 0);
+                  return (
+                    <button
+                      key={cardKey(card)}
+                      className={`card-tile cat-${category}`}
+                      disabled={full || left <= 0}
+                      onClick={() => add(card)}
+                    >
+                      <CardImage src={imageOf(images, card)} category={category} />
+                      <span className="card-count">×{left}</span>
+                      <span className="card-name" title={card.logName ? card.name : undefined}>
+                        {logNameOf(card)}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }

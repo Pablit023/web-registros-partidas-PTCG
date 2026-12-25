@@ -94,19 +94,27 @@ function Profile({
           />
         )}
       </header>
-      {isMe && viewer === 'me' && <PrivacySettings username={profile.username} />}
-      {isMe && viewer === 'me' && !deck && (
-        <section className="card">
-          <h2>{t.profile.parts.deck}</h2>
-          <p className="muted">{t.profile.noDeck}</p>
-        </section>
-      )}
-      {deck && <DeckSection deck={deck} />}
-      {wants && (wants.length > 0 || isMe) && <WantsSection wants={wants} />}
-      {history && <HistorySection history={history} />}
-      {!deck && !history && !wants?.length && (
-        <Empty>{isMe ? t.profile.emptyPreview : t.profile.empty(profile.username)}</Empty>
-      )}
+      <div className={isMe && viewer === 'me' ? 'split end-first' : undefined}>
+        <div>
+          {isMe && viewer === 'me' && !deck && (
+            <section className="card">
+              <h2>{t.profile.parts.deck}</h2>
+              <p className="muted">{t.profile.noDeck}</p>
+            </section>
+          )}
+          {deck && <DeckSection deck={deck} />}
+          {wants && (wants.length > 0 || isMe) && <WantsSection wants={wants} />}
+          {history && <HistorySection history={history} />}
+          {!deck && !history && !wants?.length && (
+            <Empty>{isMe ? t.profile.emptyPreview : t.profile.empty(profile.username)}</Empty>
+          )}
+        </div>
+        {isMe && viewer === 'me' && (
+          <div className="split-end">
+            <PrivacySettings username={profile.username} />
+          </div>
+        )}
+      </div>
     </div>
   );
 }
