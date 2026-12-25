@@ -24,6 +24,9 @@ export function CollectionPage() {
   return (
     <>
       <PageHeader title={t.nav.collection}>
+        <Link className="button" to="/coleccion/anadir">
+          {t.addMany.title}
+        </Link>
         <Link className="button primary" to="/cartas">
           {t.collection.addCards}
         </Link>
@@ -31,7 +34,8 @@ export function CollectionPage() {
       <p className="muted">{t.collection.private}</p>
       {items.length === 0 ? (
         <Empty>
-          {t.collection.empty} <Link to="/cartas">{t.nav.cards}</Link>
+          {t.collection.empty} <Link to="/cartas">{t.nav.cards}</Link> ·{' '}
+          <Link to="/coleccion/anadir">{t.addMany.title}</Link>
         </Empty>
       ) : catalog.failed ? (
         <TcgdexFailed onRetry={catalog.retry} />

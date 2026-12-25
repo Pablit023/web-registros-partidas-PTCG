@@ -967,4 +967,46 @@ export const it: Messages = {
       `Non si sa se sono Base: ${names}. Selezionali qui se lo sono.`,
     noBasics: 'Senza Pokémon Base non si può iniziare una partita.',
   },
+  addMany: {
+    title: 'Aggiungine diverse',
+    pageTitle: 'Aggiungi più carte',
+    how: 'Come',
+    bySet: 'Da un’espansione',
+    byList: 'Incolla un elenco',
+    chooseSet: 'Scegli l’espansione delle tue carte.',
+    oneOfEach: 'Una di ciascuna',
+    missing: (n: number) => `Una di quelle che mi mancano (${n})`,
+    clear: 'Svuota',
+    tapHelp: 'Fai clic su una carta per ogni copia che hai, o scrivi i numeri.',
+    numbers: 'Numeri delle carte',
+    mark: 'Segna',
+    unknownNumbers: (numbers: string) => `Non sono in questa espansione: ${numbers}`,
+    list: 'Il tuo elenco',
+    listHelp:
+      'Una carta per riga, con la quantità. I dati più precisi sono espansione e numero, come in TCG Live, ma basta anche il solo nome.',
+    find: 'Cerca le carte',
+    finding: 'Ricerca…',
+    found: (n: number) => `${n} ${n === 1 ? 'carta trovata' : 'carte trovate'}`,
+    checkEdition: (n: number) =>
+      n === 1
+        ? 'Di 1 esistono più edizioni: controlla che sia la tua.'
+        : `Di ${n} esistono più edizioni: controlla che siano le tue.`,
+    edition: (name: string) => `Edizione di ${name}`,
+    notFound: 'Non trovate',
+    toAdd: 'Da aggiungere',
+    nothing: 'Non ne hai ancora segnata nessuna.',
+    count: (cards: number, copies: number) =>
+      `${cards} ${cards === 1 ? 'carta diversa' : 'carte diverse'}, ${copies} ${copies === 1 ? 'copia' : 'copie'}`,
+    usual: 'Quella abituale di ogni carta',
+    variantHelp: 'Se una carta non esiste nella variante scelta, si aggiunge quella abituale.',
+    add: (n: number) => `Aggiungi ${n} ${n === 1 ? 'copia' : 'copie'} alla collezione`,
+    adding: 'Aggiunta in corso…',
+    added: (n: number) =>
+      n === 1
+        ? 'Aggiunta 1 copia alla tua collezione.'
+        : `Aggiunte ${n} copie alla tua collezione.`,
+    undo: 'Annulla',
+    wanted: (n: number) =>
+      n === 1 ? 'Togli dai wants quella che cercavi' : `Togli dai wants le ${n} che cercavi`,
+  },
 };

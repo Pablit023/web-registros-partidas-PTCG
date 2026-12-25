@@ -963,6 +963,46 @@ export const es = {
       `No se ha podido saber si son Básicos: ${names}. Márcalos aquí si lo son.`,
     noBasics: 'Sin ningún Pokémon Básico no se puede empezar una partida.',
   },
+  addMany: {
+    title: 'Añadir varias',
+    pageTitle: 'Añadir varias cartas',
+    how: 'Cómo',
+    bySet: 'De una expansión',
+    byList: 'Pegar una lista',
+    chooseSet: 'Elige la expansión de las cartas que tienes.',
+    oneOfEach: 'Una de cada',
+    missing: (n: number) => `Una de las que me faltan (${n})`,
+    clear: 'Vaciar',
+    tapHelp: 'Pulsa una carta cada vez que la tengas, o escribe sus números.',
+    numbers: 'Números de las cartas',
+    mark: 'Marcar',
+    unknownNumbers: (numbers: string) => `En esta expansión no están: ${numbers}`,
+    list: 'Tu lista',
+    listHelp:
+      'Una carta por línea, con su cantidad. Lo más exacto es la expansión y el número, como en TCG Live, pero también vale solo el nombre.',
+    find: 'Buscar las cartas',
+    finding: 'Buscando…',
+    found: (n: number) => `${n} ${n === 1 ? 'carta encontrada' : 'cartas encontradas'}`,
+    checkEdition: (n: number) =>
+      n === 1
+        ? 'De 1 hay varias ediciones: mira que sea la tuya.'
+        : `De ${n} hay varias ediciones: mira que sean las tuyas.`,
+    edition: (name: string) => `Edición de ${name}`,
+    notFound: 'No se han encontrado',
+    toAdd: 'Para añadir',
+    nothing: 'Aún no has marcado ninguna.',
+    count: (cards: number, copies: number) =>
+      `${cards} ${cards === 1 ? 'carta distinta' : 'cartas distintas'}, ${copies} ${copies === 1 ? 'copia' : 'copias'}`,
+    usual: 'La habitual de cada carta',
+    variantHelp: 'Si una carta no existe en la variante que eliges, se añade en la habitual.',
+    add: (n: number) => `Añadir ${n} ${n === 1 ? 'copia' : 'copias'} a la colección`,
+    adding: 'Añadiendo…',
+    added: (n: number) =>
+      n === 1 ? 'Añadida 1 copia a tu colección.' : `Añadidas ${n} copias a tu colección.`,
+    undo: 'Deshacer',
+    wanted: (n: number) =>
+      n === 1 ? 'Quitar de wants la que buscabas' : `Quitar de wants las ${n} que buscabas`,
+  },
 };
 
 export type Messages = typeof es;

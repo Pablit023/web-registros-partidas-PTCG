@@ -10,11 +10,13 @@ import { readLegacyData } from './legacy';
 import {
   addDeck,
   addFriend,
+  addManyToCollection,
   addToCollection,
   deleteArchetype,
   deleteDeck,
   deleteTournament,
   exportBackup,
+  fulfilWants,
   openAccount,
   refreshAccount,
   saveGame,
@@ -252,6 +254,24 @@ describe('colección', () => {
     expect(await db.collection.count()).toBe(0);
   });
 
+  it('añade muchas a la vez, y deshacerlo deja lo que había', async () => {
+    await addToCollection(card, 1);
+    const before = await db.collection.toArray();
+    const added = [
+      { key: card, copies: 2 },
+      { key: card, copies: 1 },
+      { key: { ...card, cardId: 'sv06-128' }, copies: 4 },
+    ];
+    await addManyToCollection(added);
+    const all = await db.collection.toArray();
+    expect(all.map(({ cardId, quantity }) => [cardId, quantity])).toEqual([
+      ['sv06-128', 4],
+      [card.cardId, 4],
+    ]);
+    await addManyToCollection(added.map(({ key, copies }) => ({ key, copies: -copies })));
+    expect(await db.collection.toArray()).toEqual(before);
+  });
+
   it('no pasa del máximo y va en la copia de seguridad', async () => {
     await addToCollection(card, MAX_QUANTITY);
     await addToCollection(card, 5);
@@ -287,6 +307,26 @@ describe('wants', () => {
       ['a', 4, 'nota'],
       ['b', 2, 'nota'],
       ['c', 1, ''],
+    ]);
+  });
+});
+
+describe('conseguir cartas que se buscaban', () => {
+  it('descuenta las copias y quita las que ya no hacen falta', async () => {
+    await setWant('a', { quantity: 4, notes: 'nota' });
+    await setWant('b', { quantity: 1 });
+    await setWant('c', { quantity: 2 });
+    await fulfilWants(
+      new Map([
+        ['a', 3],
+        ['b', 2],
+        ['otra', 1],
+      ]),
+    );
+    const wants = await db.wants.toArray();
+    expect(wants.map(({ id, quantity, notes }) => [id, quantity, notes])).toEqual([
+      ['a', 1, 'nota'],
+      ['c', 2, ''],
     ]);
   });
 });

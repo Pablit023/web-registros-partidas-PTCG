@@ -13,6 +13,7 @@ import { PrivacyPage } from './modules/account/PrivacyPage';
 import { MaybeAccount, RequireAccount } from './modules/account/RequireAccount';
 import { SignInPage } from './modules/account/SignInPage';
 import { SignUpPage } from './modules/account/SignUpPage';
+import { AddManyPage } from './modules/cards/AddManyPage';
 import { CardPage } from './modules/cards/CardPage';
 import { CollectionPage } from './modules/cards/CollectionPage';
 import { WantsPage } from './modules/cards/WantsPage';
@@ -84,6 +85,7 @@ const router = createBrowserRouter([
           { path: '/cartas', element: <SearchPage /> },
           { path: '/cartas/:id', element: <CardPage /> },
           { path: '/coleccion', element: <CollectionPage /> },
+          { path: '/coleccion/anadir', element: <AddManyPage /> },
           { path: '/wants', element: <WantsPage /> },
           { path: '/imagenes', element: <ImagesPage /> },
           { path: '/proxies', element: <ProxiesPage /> },

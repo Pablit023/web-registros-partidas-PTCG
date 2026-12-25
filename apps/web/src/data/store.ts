@@ -372,6 +372,33 @@ export function addToCollection(key: CollectionKey, copies: number): Promise<voi
   });
 }
 
+export interface Copies {
+  key: CollectionKey;
+  copies: number;
+}
+
+/** Suma copias de muchas cartas a la vez (o las quita, con números negativos). */
+export function addManyToCollection(added: Copies[]): Promise<void> {
+  return change(async () => {
+    const merged = new Map<string, Copies>();
+    for (const { key, copies } of added) {
+      const id = collectionId(key);
+      merged.set(id, { key, copies: (merged.get(id)?.copies ?? 0) + copies });
+    }
+    const known = await db.collection.bulkGet([...merged.keys()]);
+    const now = new Date().toISOString();
+    return [...merged].flatMap(([id, { key, copies }], index): Change[] => {
+      const before = known[index];
+      const quantity = Math.min((before?.quantity ?? 0) + copies, MAX_QUANTITY);
+      if (quantity <= 0) return before ? [{ op: 'delete', table: 'collection', id }] : [];
+      const { cardId, variant, language, condition } = key;
+      const addedAt = before?.addedAt ?? now;
+      const value = { id, cardId, variant, language, condition, quantity, addedAt };
+      return [{ op: 'put', table: 'collection', value }];
+    });
+  });
+}
+
 // Wants
 
 /** Pone una carta en los wants, o cambia lo que se diga de ella. Con 0 copias se quita. */
@@ -405,6 +432,19 @@ export function wantCards(cards: { id: string; quantity: number }[]): Promise<vo
       return [
         { op: 'put', table: 'wants', value: { notes: '', addedAt, ...before, id, quantity } },
       ];
+    });
+  });
+}
+
+/** Descuenta de los wants las copias conseguidas. Las que ya no hacen falta se quitan. */
+export function fulfilWants(got: ReadonlyMap<string, number>): Promise<void> {
+  return change(async () => {
+    const wants = await db.wants.bulkGet([...got.keys()]);
+    return wants.flatMap((want): Change[] => {
+      if (!want) return [];
+      const quantity = want.quantity - (got.get(want.id) ?? 0);
+      if (quantity <= 0) return [{ op: 'delete', table: 'wants', id: want.id }];
+      return [{ op: 'put', table: 'wants', value: { ...want, quantity } }];
     });
   });
 }

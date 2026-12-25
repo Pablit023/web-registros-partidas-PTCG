@@ -956,4 +956,44 @@ export const en: Messages = {
       `Could not tell whether these are Basic: ${names}. Check them here if they are.`,
     noBasics: 'A game cannot start without a Basic Pokémon.',
   },
+  addMany: {
+    title: 'Add several',
+    pageTitle: 'Add several cards',
+    how: 'How',
+    bySet: 'From one set',
+    byList: 'Paste a list',
+    chooseSet: 'Choose the set your cards are from.',
+    oneOfEach: 'One of each',
+    missing: (n: number) => `One of each I am missing (${n})`,
+    clear: 'Clear',
+    tapHelp: 'Click a card once for each copy you have, or type their numbers.',
+    numbers: 'Card numbers',
+    mark: 'Mark',
+    unknownNumbers: (numbers: string) => `Not in this set: ${numbers}`,
+    list: 'Your list',
+    listHelp:
+      'One card per line, with how many you have. The set code and number are the most exact, as in TCG Live, but just the name works too.',
+    find: 'Find the cards',
+    finding: 'Searching…',
+    found: (n: number) => `${n} ${n === 1 ? 'card' : 'cards'} found`,
+    checkEdition: (n: number) =>
+      n === 1
+        ? '1 has several printings: check it is yours.'
+        : `${n} have several printings: check they are yours.`,
+    edition: (name: string) => `Printing of ${name}`,
+    notFound: 'Not found',
+    toAdd: 'To add',
+    nothing: 'You have not marked any yet.',
+    count: (cards: number, copies: number) =>
+      `${cards} different ${cards === 1 ? 'card' : 'cards'}, ${copies} ${copies === 1 ? 'copy' : 'copies'}`,
+    usual: 'The usual one for each card',
+    variantHelp: 'If a card does not exist in the variant you choose, the usual one is added.',
+    add: (n: number) => `Add ${n} ${n === 1 ? 'copy' : 'copies'} to the collection`,
+    adding: 'Adding…',
+    added: (n: number) =>
+      n === 1 ? 'Added 1 copy to your collection.' : `Added ${n} copies to your collection.`,
+    undo: 'Undo',
+    wanted: (n: number) =>
+      n === 1 ? 'Remove the one you wanted from wants' : `Remove the ${n} you wanted from wants`,
+  },
 };

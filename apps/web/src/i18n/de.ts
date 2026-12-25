@@ -959,4 +959,49 @@ export const de: Messages = {
       `Unklar, ob das Basis-Pokémon sind: ${names}. Markiere sie hier, falls ja.`,
     noBasics: 'Ohne Basis-Pokémon kann kein Spiel beginnen.',
   },
+  addMany: {
+    title: 'Mehrere hinzufügen',
+    pageTitle: 'Mehrere Karten hinzufügen',
+    how: 'Wie',
+    bySet: 'Aus einer Erweiterung',
+    byList: 'Liste einfügen',
+    chooseSet: 'Wähle die Erweiterung deiner Karten.',
+    oneOfEach: 'Je eine',
+    missing: (n: number) => `Je eine der fehlenden (${n})`,
+    clear: 'Leeren',
+    tapHelp: 'Klicke eine Karte für jedes Exemplar an oder gib die Nummern ein.',
+    numbers: 'Kartennummern',
+    mark: 'Markieren',
+    unknownNumbers: (numbers: string) => `Nicht in dieser Erweiterung: ${numbers}`,
+    list: 'Deine Liste',
+    listHelp:
+      'Eine Karte pro Zeile, mit Anzahl. Am genauesten sind Erweiterungskürzel und Nummer wie in TCG Live, aber der Name allein geht auch.',
+    find: 'Karten suchen',
+    finding: 'Suche…',
+    found: (n: number) => `${n} ${n === 1 ? 'Karte' : 'Karten'} gefunden`,
+    checkEdition: (n: number) =>
+      n === 1
+        ? '1 gibt es in mehreren Auflagen: Prüfe, ob es deine ist.'
+        : `${n} gibt es in mehreren Auflagen: Prüfe, ob es deine sind.`,
+    edition: (name: string) => `Auflage von ${name}`,
+    notFound: 'Nicht gefunden',
+    toAdd: 'Zum Hinzufügen',
+    nothing: 'Du hast noch keine markiert.',
+    count: (cards: number, copies: number) =>
+      `${cards} verschiedene ${cards === 1 ? 'Karte' : 'Karten'}, ${copies} ${copies === 1 ? 'Exemplar' : 'Exemplare'}`,
+    usual: 'Die übliche jeder Karte',
+    variantHelp:
+      'Gibt es eine Karte nicht in der gewählten Variante, wird die übliche hinzugefügt.',
+    add: (n: number) => `${n} ${n === 1 ? 'Exemplar' : 'Exemplare'} zur Sammlung hinzufügen`,
+    adding: 'Wird hinzugefügt…',
+    added: (n: number) =>
+      n === 1
+        ? '1 Exemplar zu deiner Sammlung hinzugefügt.'
+        : `${n} Exemplare zu deiner Sammlung hinzugefügt.`,
+    undo: 'Rückgängig',
+    wanted: (n: number) =>
+      n === 1
+        ? 'Die gesuchte aus den Wants entfernen'
+        : `Die ${n} gesuchten aus den Wants entfernen`,
+  },
 };

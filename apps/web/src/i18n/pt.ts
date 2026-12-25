@@ -959,4 +959,44 @@ export const pt: Messages = {
       `Não foi possível saber se são Básicos: ${names}. Marca-os aqui se forem.`,
     noBasics: 'Sem nenhum Pokémon Básico não se pode começar um jogo.',
   },
+  addMany: {
+    title: 'Adicionar várias',
+    pageTitle: 'Adicionar várias cartas',
+    how: 'Como',
+    bySet: 'De uma expansão',
+    byList: 'Colar uma lista',
+    chooseSet: 'Escolhe a expansão das cartas que tens.',
+    oneOfEach: 'Uma de cada',
+    missing: (n: number) => `Uma das que me faltam (${n})`,
+    clear: 'Esvaziar',
+    tapHelp: 'Clica numa carta por cada cópia que tens, ou escreve os números.',
+    numbers: 'Números das cartas',
+    mark: 'Marcar',
+    unknownNumbers: (numbers: string) => `Não estão nesta expansão: ${numbers}`,
+    list: 'A tua lista',
+    listHelp:
+      'Uma carta por linha, com a quantidade. O mais exato é a expansão e o número, como no TCG Live, mas também serve só o nome.',
+    find: 'Procurar as cartas',
+    finding: 'A procurar…',
+    found: (n: number) => `${n} ${n === 1 ? 'carta encontrada' : 'cartas encontradas'}`,
+    checkEdition: (n: number) =>
+      n === 1
+        ? 'De 1 há várias edições: vê se é a tua.'
+        : `De ${n} há várias edições: vê se são as tuas.`,
+    edition: (name: string) => `Edição de ${name}`,
+    notFound: 'Não encontradas',
+    toAdd: 'Para adicionar',
+    nothing: 'Ainda não marcaste nenhuma.',
+    count: (cards: number, copies: number) =>
+      `${cards} ${cards === 1 ? 'carta diferente' : 'cartas diferentes'}, ${copies} ${copies === 1 ? 'cópia' : 'cópias'}`,
+    usual: 'A habitual de cada carta',
+    variantHelp: 'Se uma carta não existir na variante escolhida, adiciona-se a habitual.',
+    add: (n: number) => `Adicionar ${n} ${n === 1 ? 'cópia' : 'cópias'} à coleção`,
+    adding: 'A adicionar…',
+    added: (n: number) =>
+      n === 1 ? 'Adicionada 1 cópia à tua coleção.' : `Adicionadas ${n} cópias à tua coleção.`,
+    undo: 'Desfazer',
+    wanted: (n: number) =>
+      n === 1 ? 'Tirar dos wants a que procuravas' : `Tirar dos wants as ${n} que procuravas`,
+  },
 };

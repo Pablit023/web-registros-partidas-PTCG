@@ -976,4 +976,48 @@ export const fr: Messages = {
       `Impossible de savoir si ce sont des Pokémon de base : ${names}. Coche-les ici si c’est le cas.`,
     noBasics: 'Impossible de commencer une partie sans Pokémon de base.',
   },
+  addMany: {
+    title: 'En ajouter plusieurs',
+    pageTitle: 'Ajouter plusieurs cartes',
+    how: 'Comment',
+    bySet: 'D’une extension',
+    byList: 'Coller une liste',
+    chooseSet: 'Choisis l’extension de tes cartes.',
+    oneOfEach: 'Une de chaque',
+    missing: (n: number) => `Une de celles qui me manquent (${n})`,
+    clear: 'Vider',
+    tapHelp: 'Clique sur une carte pour chaque exemplaire, ou écris leurs numéros.',
+    numbers: 'Numéros des cartes',
+    mark: 'Marquer',
+    unknownNumbers: (numbers: string) => `Pas dans cette extension : ${numbers}`,
+    list: 'Ta liste',
+    listHelp:
+      'Une carte par ligne, avec sa quantité. Le plus précis est le code de l’extension et le numéro, comme dans TCG Live, mais le nom seul suffit aussi.',
+    find: 'Chercher les cartes',
+    finding: 'Recherche…',
+    found: (n: number) => `${n} ${n === 1 ? 'carte trouvée' : 'cartes trouvées'}`,
+    checkEdition: (n: number) =>
+      n === 1
+        ? '1 existe en plusieurs éditions : vérifie que c’est la tienne.'
+        : `${n} existent en plusieurs éditions : vérifie que ce sont les tiennes.`,
+    edition: (name: string) => `Édition de ${name}`,
+    notFound: 'Introuvables',
+    toAdd: 'À ajouter',
+    nothing: 'Tu n’en as encore marqué aucune.',
+    count: (cards: number, copies: number) =>
+      `${cards} ${cards === 1 ? 'carte différente' : 'cartes différentes'}, ${copies} ${copies === 1 ? 'exemplaire' : 'exemplaires'}`,
+    usual: 'L’habituelle de chaque carte',
+    variantHelp: 'Si une carte n’existe pas dans la variante choisie, l’habituelle est ajoutée.',
+    add: (n: number) => `Ajouter ${n} ${n === 1 ? 'exemplaire' : 'exemplaires'} à la collection`,
+    adding: 'Ajout en cours…',
+    added: (n: number) =>
+      n === 1
+        ? '1 exemplaire ajouté à ta collection.'
+        : `${n} exemplaires ajoutés à ta collection.`,
+    undo: 'Annuler',
+    wanted: (n: number) =>
+      n === 1
+        ? 'Retirer des wants celle que tu cherchais'
+        : `Retirer des wants les ${n} que tu cherchais`,
+  },
 };

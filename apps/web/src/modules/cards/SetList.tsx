@@ -31,7 +31,16 @@ const countOwned = (cards: CatalogCard[], owned: Owned) =>
 let leftAt: number | null = null;
 
 /** Todas las expansiones, por bloques y de la más nueva a la más antigua. */
-export function SetList({ catalog, owned }: { catalog: Catalog; owned: Owned }) {
+export function SetList({
+  catalog,
+  owned,
+  page = '/cartas',
+}: {
+  catalog: Catalog;
+  owned: Owned;
+  /** La página que abre cada expansión. */
+  page?: string;
+}) {
   const t = useT();
   const series = useAsync(loadSeries, useLanguage());
   const cards = useMemo(() => cardsBySet(catalog), [catalog]);
@@ -62,7 +71,7 @@ export function SetList({ catalog, owned }: { catalog: Catalog; owned: Owned }) 
       <ul className="set-grid">
         {group.sets.map((set) => (
           <li key={set.id}>
-            <SetTile set={set} cards={cards.get(set.id) ?? []} owned={owned} />
+            <SetTile set={set} cards={cards.get(set.id) ?? []} owned={owned} page={page} />
           </li>
         ))}
       </ul>
@@ -70,12 +79,22 @@ export function SetList({ catalog, owned }: { catalog: Catalog; owned: Owned }) 
   ));
 }
 
-function SetTile({ set, cards, owned }: { set: CardSet; cards: CatalogCard[]; owned: Owned }) {
+function SetTile({
+  set,
+  cards,
+  owned,
+  page,
+}: {
+  set: CardSet;
+  cards: CatalogCard[];
+  owned: Owned;
+  page: string;
+}) {
   const t = useT();
   const have = countOwned(cards, owned);
   return (
     <Link
-      to={`/cartas?expansion=${encodeURIComponent(set.id)}`}
+      to={`${page}?expansion=${encodeURIComponent(set.id)}`}
       className="set-tile"
       onClick={() => {
         leftAt = window.scrollY;
@@ -133,7 +152,15 @@ function SetArt({ set, cards }: { set: CardSet; cards: CatalogCard[] }) {
 }
 
 /** En qué expansión estás, cuántas cartas llevas de ella y cómo volver a las demás. */
-export function SetHeader({ setId, owned }: { setId: string; owned: Owned }) {
+export function SetHeader({
+  setId,
+  owned,
+  page = '/cartas',
+}: {
+  setId: string;
+  owned: Owned;
+  page?: string;
+}) {
   const t = useT();
   const catalog = useCatalog().data;
   const set = catalog?.sets.find((one) => one.id === setId);
@@ -144,7 +171,7 @@ export function SetHeader({ setId, owned }: { setId: string; owned: Owned }) {
   const have = countOwned(cards, owned);
   return (
     <div className="set-header">
-      <Link className="button" to="/cartas">
+      <Link className="button" to={page}>
         ‹ {t.cards.allSets}
       </Link>
       {set && (
@@ -152,6 +179,14 @@ export function SetHeader({ setId, owned }: { setId: string; owned: Owned }) {
           {set.logo && <img src={set.logo} alt="" />}
           <h2>{set.name}</h2>
           {have > 0 && <span className="muted">{t.cards.ownedInSet(have, cards.length)}</span>}
+          {page === '/cartas' && (
+            <Link
+              className="button"
+              to={`/coleccion/anadir?expansion=${encodeURIComponent(setId)}`}
+            >
+              {t.addMany.title}
+            </Link>
+          )}
         </>
       )}
     </div>

@@ -16,6 +16,7 @@ import {
   readMarket,
   type TcgdexCard,
 } from '@pokehub/domain/catalog';
+import type { SetVariants } from '@pokehub/domain/cardList';
 import Dexie, { type EntityTable } from 'dexie';
 import { type Language, useLanguage } from '../i18n';
 import { setLogo } from './setLogos';
@@ -157,6 +158,14 @@ export function loadKind(kind: CardKind): Promise<Set<string>> {
 /** Los Pokémon Básicos, los únicos con los que se puede empezar una partida. */
 export function loadBasics(): Promise<Set<string>> {
   return idsOf('en/cards?stage=eq:Basic');
+}
+
+/** Las variantes que existen de cada carta de una expansión. */
+export async function loadSetVariants(setId: string): Promise<SetVariants> {
+  const ids = (variant: string) =>
+    idsOf(`en/cards?set.id=eq:${encodeURIComponent(setId)}&variants.${variant}=true`);
+  const [normal, holo, reverse] = await Promise.all([ids('normal'), ids('holo'), ids('reverse')]);
+  return { normal, holo, reverse };
 }
 
 /** Las rarezas, con el nombre que les da TCGdex en ese idioma. */
