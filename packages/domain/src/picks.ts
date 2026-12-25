@@ -64,6 +64,11 @@ export function suggestedColumns(cards: number): number {
   return Math.min(Math.max(Math.ceil(Math.sqrt(cards)), MIN_COLUMNS), 5);
 }
 
+/** Columnas para que la imagen quede apaisada, como para verla en un ordenador. */
+export function wideColumns(cards: number): number {
+  return Math.min(Math.max(Math.ceil(Math.sqrt(cards * 3)), MIN_COLUMNS), MAX_COLUMNS);
+}
+
 export interface ImageLayout {
   width: number;
   height: number;

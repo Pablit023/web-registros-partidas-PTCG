@@ -1948,6 +1948,99 @@ summary {
 .image-options .field {
   margin: 0;
 }
+/* Las expansiones, para entrar en una y ver sus cartas. */
+.set-group h2 {
+  margin: 1.25rem 0 0.75rem;
+}
+.set-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.75rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.set-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+.set-tile:hover {
+  border-color: var(--section, var(--accent));
+}
+.set-tile .set-name {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.set-tile progress {
+  width: 100%;
+  margin-top: auto;
+  accent-color: var(--accent);
+}
+.set-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 5.5rem;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+.set-art img {
+  max-width: 100%;
+  max-height: 100%;
+}
+/* Sin logotipo, tres cartas en abanico: se ve su mitad de arriba. */
+.set-art.fan {
+  align-items: flex-start;
+}
+.set-art.fan > * {
+  flex: none;
+  width: 5rem;
+  max-height: none;
+  margin: 0.6rem -0.9rem 0;
+  border-radius: 4px;
+}
+.set-art .blank {
+  aspect-ratio: 63 / 88;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.set-art.fan > :first-child:not(:only-child) {
+  transform: rotate(-9deg);
+}
+.set-art.fan > :last-child:not(:only-child) {
+  transform: rotate(9deg);
+}
+.set-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+.set-header h2 {
+  margin: 0;
+}
+.set-header img {
+  max-width: 8rem;
+  max-height: 3rem;
+}
+
+.deck-photo {
+  display: block;
+  width: 100%;
+  max-width: 80rem;
+  margin: 0 auto;
+  border-radius: 8px;
+}
 .image-preview {
   display: block;
   max-width: min(100%, 44rem);

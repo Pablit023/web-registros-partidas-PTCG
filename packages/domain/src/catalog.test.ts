@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  groupSets,
   cardmarketUrl,
   Catalog,
   isPocketCard,
@@ -34,6 +35,29 @@ const catalog = new Catalog(
 );
 const found = (text: string, setId?: string) =>
   catalog.search({ text, setId }).map((card) => card.id);
+
+describe('groupSets', () => {
+  const set = (id: string) => ({ id });
+  const series = [
+    { id: 'mc', name: "McDonald's", setIds: ['2024sv'] },
+    { id: 'base', name: 'Clásica', setIds: ['base1', 'base2'] },
+    { id: 'sv', name: 'Escarlata y Púrpura', setIds: ['sv01', 'sv06'] },
+  ];
+
+  it('ordena los bloques del más nuevo al más antiguo, con los sueltos al final', () => {
+    const sets = ['nuevo', '2024sv', 'sv06', 'sv01', 'base2', 'base1'].map(set);
+    expect(groupSets(sets, series)).toEqual([
+      { id: 'sv', name: 'Escarlata y Púrpura', sets: [set('sv06'), set('sv01')] },
+      { id: 'base', name: 'Clásica', sets: [set('base2'), set('base1')] },
+      { id: 'mc', name: "McDonald's", sets: [set('2024sv')] },
+      { id: '', name: null, sets: [set('nuevo')] },
+    ]);
+  });
+
+  it('sin bloques sale todo junto', () => {
+    expect(groupSets([set('sv06')], [])).toEqual([{ id: '', name: null, sets: [set('sv06')] }]);
+  });
+});
 
 describe('Catalog', () => {
   it('junta los dos idiomas y deja fuera las cartas de Pocket', () => {

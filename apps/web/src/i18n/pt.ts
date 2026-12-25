@@ -635,6 +635,8 @@ export const pt: Messages = {
     search: 'Procurar cartas',
     set: 'Expansão',
     allSets: 'Todas as expansões',
+    otherSets: 'Outras expansões',
+    ownedInSet: (have: number, total: number) => `Tem ${have} de ${total}`,
     kind: 'Tipo',
     allKinds: 'Todos os tipos',
     rarity: 'Raridade',

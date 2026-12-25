@@ -20,6 +20,38 @@ export interface CardSet {
   id: string;
   name: string;
   total: number;
+  /** Dirección del logotipo, sin formato (ver logoUrl). Muchas expansiones no tienen. */
+  logo?: string;
+}
+
+/** Un bloque de expansiones, como Escarlata y Púrpura. */
+export interface CardSeries {
+  id: string;
+  name: string;
+  setIds: string[];
+}
+
+/** Las que no son un bloque sino un cajón de años sueltos: van al final. */
+const LOOSE_SERIES = ['pop', 'mc', 'tk', 'misc'];
+
+/**
+ * Las expansiones por bloques, del más nuevo al más antiguo. `sets` ya viene en ese orden. Las que no
+ * son de ningún bloque conocido salen en uno sin nombre, el último.
+ */
+export function groupSets<S extends { id: string }>(
+  sets: S[],
+  series: CardSeries[],
+): { id: string; name: string | null; sets: S[] }[] {
+  const seriesOf = new Map(series.flatMap((one) => one.setIds.map((id) => [id, one] as const)));
+  const groups = new Map<string, { id: string; name: string | null; sets: S[] }>();
+  for (const set of sets) {
+    const { id, name } = seriesOf.get(set.id) ?? { id: '', name: null };
+    const group = groups.get(id);
+    if (group) group.sets.push(set);
+    else groups.set(id, { id, name, sets: [set] });
+  }
+  const place = (id: string) => (id === '' ? LOOSE_SERIES.length : LOOSE_SERIES.indexOf(id));
+  return [...groups.values()].sort((a, b) => place(a.id) - place(b.id));
 }
 
 /** Los tipos de Pokémon y las otras dos clases de carta, como los llama TCGdex en inglés. */
@@ -60,6 +92,8 @@ export function isPocketRarity(name: string): boolean {
 }
 
 export type ImageSize = 'low.webp' | 'high.webp' | 'high.png';
+
+export const logoUrl = (logo: string) => `${logo}.webp`;
 
 export function cardImageUrl(image: string, size: ImageSize): string {
   return `${image}/${size}`;

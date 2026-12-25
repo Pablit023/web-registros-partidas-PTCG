@@ -10,6 +10,7 @@ import {
   pickSheets,
   setPickQuantity,
   suggestedColumns,
+  wideColumns,
 } from './picks';
 
 const pick = (id: string, quantity = 1): Pick => ({ id, name: id, detail: '', quantity });
@@ -71,5 +72,6 @@ describe('imagen', () => {
 
   it('sugiere columnas según las cartas', () => {
     expect([1, 4, 9, 25, 100].map(suggestedColumns)).toEqual([1, 2, 3, 5, 5]);
+    expect([1, 4, 24, 60].map(wideColumns)).toEqual([2, 4, 9, 10]);
   });
 });

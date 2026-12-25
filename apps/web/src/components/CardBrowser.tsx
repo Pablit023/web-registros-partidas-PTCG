@@ -29,18 +29,24 @@ const kindIds = (kind: string) => (isCardKind(kind) ? loadKind(kind) : noFilter)
 const rarityIds = (language: string, rarity: string) =>
   rarity ? loadRarity(language as Language, rarity) : noFilter;
 
+const isEmptyQuery = ({ text, setId, kind, rarity }: CardQuery) =>
+  !text.trim() && !setId && !kind && !rarity;
+
 /** El buscador de cartas, con sus filtros y sus páginas. `renderCard` pinta cada resultado. */
 export function CardBrowser({
   query,
   onQuery,
   only = null,
   renderCard,
+  renderStart,
 }: {
   query: CardQuery;
   onQuery: (query: CardQuery) => void;
   /** Buscar solo entre estas cartas (sus ids). */
   only?: ReadonlySet<string> | null;
   renderCard: (card: CatalogCard, catalog: Catalog) => ReactNode;
+  /** Lo que sale mientras no se busca nada. Si no está, salen todas las cartas. */
+  renderStart?: (catalog: Catalog) => ReactNode;
 }) {
   const t = useT();
   const catalog = useCatalog();
@@ -59,6 +65,7 @@ export function CardBrowser({
       onQuery={onQuery}
       only={only}
       renderCard={renderCard}
+      renderStart={renderStart}
     />
   );
 }
@@ -79,12 +86,14 @@ function Results({
   onQuery,
   only,
   renderCard,
+  renderStart,
 }: {
   catalog: Catalog;
   query: CardQuery;
   onQuery: (query: CardQuery) => void;
   only: ReadonlySet<string> | null;
   renderCard: (card: CatalogCard, catalog: Catalog) => ReactNode;
+  renderStart?: (catalog: Catalog) => ReactNode;
 }) {
   const t = useT();
   const language = useLanguage();
@@ -166,24 +175,35 @@ function Results({
           ))}
         </select>
       </div>
-      <p className="muted" role="status">
-        {loading ? t.common.loading : t.cards.results(found.length)}
-      </p>
-      {!loading && found.length === 0 ? (
-        <Empty>{t.cards.nothing}</Empty>
+      {renderStart && isEmptyQuery({ ...query, text }) ? (
+        renderStart(catalog)
       ) : (
-        <div className="card-grid catalog">{shown.map((card) => renderCard(card, catalog))}</div>
-      )}
-      {pages > 1 && (
-        <nav className="pages" aria-label={t.cards.pages}>
-          <button disabled={page === 1} onClick={() => onQuery({ ...query, page: page - 1 })}>
-            {t.cards.previous}
-          </button>
-          <span>{t.cards.page(page, pages)}</span>
-          <button disabled={page === pages} onClick={() => onQuery({ ...query, page: page + 1 })}>
-            {t.cards.next}
-          </button>
-        </nav>
+        <>
+          <p className="muted" role="status">
+            {loading ? t.common.loading : t.cards.results(found.length)}
+          </p>
+          {!loading && found.length === 0 ? (
+            <Empty>{t.cards.nothing}</Empty>
+          ) : (
+            <div className="card-grid catalog">
+              {shown.map((card) => renderCard(card, catalog))}
+            </div>
+          )}
+          {pages > 1 && (
+            <nav className="pages" aria-label={t.cards.pages}>
+              <button disabled={page === 1} onClick={() => onQuery({ ...query, page: page - 1 })}>
+                {t.cards.previous}
+              </button>
+              <span>{t.cards.page(page, pages)}</span>
+              <button
+                disabled={page === pages}
+                onClick={() => onQuery({ ...query, page: page + 1 })}
+              >
+                {t.cards.next}
+              </button>
+            </nav>
+          )}
+        </>
       )}
     </>
   );

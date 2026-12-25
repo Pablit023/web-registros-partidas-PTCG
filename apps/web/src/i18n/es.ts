@@ -638,6 +638,8 @@ export const es = {
     search: 'Buscar cartas',
     set: 'Expansión',
     allSets: 'Todas las expansiones',
+    otherSets: 'Otras expansiones',
+    ownedInSet: (have: number, total: number) => `Tienes ${have} de ${total}`,
     kind: 'Tipo',
     allKinds: 'Todos los tipos',
     rarity: 'Rareza',

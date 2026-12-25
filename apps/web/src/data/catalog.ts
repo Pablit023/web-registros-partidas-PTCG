@@ -4,6 +4,7 @@
 
 import {
   type CardBrief,
+  type CardSeries,
   type CardKind,
   type CardSet,
   Catalog,
@@ -91,6 +92,7 @@ interface SetBrief {
   id: string;
   name: string;
   cardCount?: { total?: number };
+  logo?: string;
 }
 
 const NEWEST_FIRST = 'sort:field=releaseDate&sort:order=DESC';
@@ -108,15 +110,38 @@ export function loadCatalog(language: Language): Promise<Catalog> {
       setsOf('en'),
       language === 'en' ? [] : setsOf(language),
     ]);
-    const names = new Map(sets.map((set) => [set.id, set.name]));
+    const translatedSets = new Map(sets.map((set) => [set.id, set]));
     const all: CardSet[] = englishSets
       .filter((set) => !isPocketSet(set.id))
       .map((set) => ({
         id: set.id,
-        name: names.get(set.id) ?? set.name,
+        name: translatedSets.get(set.id)?.name ?? set.name,
         total: set.cardCount?.total ?? 0,
+        logo: translatedSets.get(set.id)?.logo ?? set.logo,
       }));
     return new Catalog(mergeCatalog(english, translated), all);
+  });
+}
+
+interface SeriesBrief {
+  id: string;
+  name: string;
+}
+
+/** Los bloques de expansiones. TCGdex dice las de cada uno por separado. */
+export function loadSeries(language: Language): Promise<CardSeries[]> {
+  return saved('lists', `${language}/series|sets`, CATALOG_AGE, async () => {
+    const [english, translated] = await Promise.all([
+      tcgdex<SeriesBrief[]>('en/series'),
+      language === 'en' ? [] : tcgdex<SeriesBrief[]>(`${language}/series`),
+    ]);
+    const names = new Map(translated.map(({ id, name }) => [id, name]));
+    return Promise.all(
+      english.map(async ({ id, name }) => {
+        const { sets = [] } = await tcgdex<{ sets?: { id: string }[] }>(`en/series/${id}`);
+        return { id, name: names.get(id) ?? name, setIds: sets.map((set) => set.id) };
+      }),
+    );
   });
 }
 

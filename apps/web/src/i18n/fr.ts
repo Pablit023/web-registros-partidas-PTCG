@@ -646,6 +646,8 @@ export const fr: Messages = {
     search: 'Rechercher des cartes',
     set: 'Extension',
     allSets: 'Toutes les extensions',
+    otherSets: 'Autres extensions',
+    ownedInSet: (have: number, total: number) => `Vous en avez ${have} sur ${total}`,
     kind: 'Type',
     allKinds: 'Tous les types',
     rarity: 'Rareté',

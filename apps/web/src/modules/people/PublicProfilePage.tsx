@@ -8,16 +8,20 @@ import {
   SHARED_GAMES,
   VISIBILITIES,
 } from '@pokehub/domain/social';
+import { type Pick, suggestedColumns, wideColumns } from '@pokehub/domain/picks';
 import { formatPercent } from '@pokehub/domain/stats';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { DeckIcons } from '../../components/DeckIcons';
 import { Empty, formatDay, ResultBadge } from '../../components/ui';
 import { api, type ApiErrorCode, errorCode } from '../../data/api';
+import { pickOf, useDeckMatching } from '../../data/deckCatalog';
 import { savePrivacy, usePeople } from '../../data/people';
 import { useSession } from '../../data/session';
 import { useT } from '../../i18n';
 import { WantGrid } from '../cards/WantGrid';
+import { cardsImageLayout } from '../create/cardsImage';
+import { useCardsImage } from '../create/useCardsImage';
 import { FriendActions } from './FriendsPage';
 import { Segmented } from '../../components/Segmented';
 
@@ -152,12 +156,68 @@ function PrivacySettings({ username }: { username: string }) {
 
 function DeckSection({ deck }: { deck: SharedDeck }) {
   const t = useT();
+  const { matcher, failed } = useDeckMatching(deck.cards);
+  const picks = useMemo(
+    () => matcher && deck.cards.map((card) => pickOf(card, card.count, matcher)),
+    [deck.cards, matcher],
+  );
   return (
     <section className="card">
       <div className="card-title-row">
         <h2>{t.profile.parts.deck}</h2>
         <DeckIcons icons={deck.icons} label="" />
       </div>
+      {picks && picks.length > 0 ? (
+        <DeckPhoto deck={deck} picks={picks} />
+      ) : failed || picks ? (
+        <DeckList deck={deck} />
+      ) : (
+        <DrawingDeck deck={deck} />
+      )}
+    </section>
+  );
+}
+
+const narrowScreen = window.matchMedia('(max-width: 720px)');
+
+/** Apaisada en el ordenador; en el móvil, con menos columnas para que las cartas se vean. */
+const deckColumns = (cards: number) =>
+  (narrowScreen.matches ? suggestedColumns : wideColumns)(cards);
+
+/** El hueco de la imagen, para que lo de debajo no salte cuando llegue. */
+function DrawingDeck({ deck }: { deck: SharedDeck }) {
+  const t = useT();
+  const cards = deck.cards.length;
+  const { width, height } = cardsImageLayout(cards, deckColumns(cards), deck.name);
+  return (
+    <p className="deck-photo muted" role="status" style={{ aspectRatio: `${width} / ${height}` }}>
+      {t.create.drawing}
+    </p>
+  );
+}
+
+/** El mazo en una imagen, hecha como las de la sección Imágenes. */
+function DeckPhoto({ deck, picks }: { deck: SharedDeck; picks: Pick[] }) {
+  const t = useT();
+  const columns = useMemo(() => deckColumns(picks.length), [picks.length]);
+  const { image, failed } = useCardsImage({
+    picks,
+    columns,
+    title: deck.name,
+    showQuantities: true,
+    brand: t.nav.brand,
+    photoSize: 'low.webp',
+  });
+  if (failed) return <DeckList deck={deck} />;
+  if (!image) return <DrawingDeck deck={deck} />;
+  const list = picks.map((pick) => `${pick.quantity} ${pick.name}`).join(', ');
+  return <img className="deck-photo" src={image.url} alt={`${deck.name}: ${list}`} />;
+}
+
+/** El mazo escrito, para cuando no se puede hacer la imagen. */
+function DeckList({ deck }: { deck: SharedDeck }) {
+  return (
+    <>
       <h3>{deck.name}</h3>
       <ul className="shared-cards">
         {deck.cards.map((card) => (
@@ -169,7 +229,7 @@ function DeckSection({ deck }: { deck: SharedDeck }) {
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }
 

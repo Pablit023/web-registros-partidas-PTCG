@@ -17,11 +17,18 @@ export interface DeckMatcher {
 }
 
 /** Null mientras se carga, o si no se puede hablar con TCGdex. */
-export function useDeckMatcher(cards: DeckCard[]): DeckMatcher | null {
-  const catalog = useCatalog().data;
+export const useDeckMatcher = (cards: DeckCard[]): DeckMatcher | null =>
+  useDeckMatching(cards).matcher;
+
+/** Como useDeckMatcher, pero dice también si no se ha podido cargar. */
+export function useDeckMatching(cards: DeckCard[]): {
+  matcher: DeckMatcher | null;
+  failed: boolean;
+} {
+  const { data: catalog, failed: noCatalog } = useCatalog();
   const codes = [...new Set(cards.map((card) => card.set).filter(Boolean))].sort().join(',');
-  const setIds = useAsync(loadSetIds, codes).data;
-  return useMemo(() => {
+  const { data: setIds, failed: noSets } = useAsync(loadSetIds, codes);
+  const matcher = useMemo((): DeckMatcher | null => {
     if (!catalog || !setIds) return null;
     // La misma carta puede ser "7" en el mazo y "007" en el catálogo.
     const key = (setId: string | undefined, number: string) =>
@@ -32,6 +39,7 @@ export function useDeckMatcher(cards: DeckCard[]): DeckMatcher | null {
       cardIdOf: (card) => ids.get(key(setIds.get(card.set), card.number)) ?? null,
     };
   }, [catalog, setIds]);
+  return { matcher, failed: noCatalog || noSets };
 }
 
 /** Las cartas del mazo de las que no hay bastantes copias en la colección. */

@@ -15,7 +15,7 @@ export interface SectionLink {
 
 export interface Section {
   id: SectionId;
-  /** El primero es al que lleva su tarjeta del inicio. */
+  /** El primero es el que se abre al entrar en la sección. */
   links: [SectionLink, ...SectionLink[]];
 }
 
@@ -39,8 +39,8 @@ export const SECTIONS: Section[] = [
   {
     id: 'cards',
     links: [
-      { to: '/cartas', label: 'cards' },
       { to: '/coleccion', label: 'collection' },
+      { to: '/cartas', label: 'cards' },
       { to: '/wants', label: 'wants' },
     ],
   },

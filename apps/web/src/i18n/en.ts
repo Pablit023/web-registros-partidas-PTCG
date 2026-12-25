@@ -632,6 +632,8 @@ export const en: Messages = {
     search: 'Search cards',
     set: 'Set',
     allSets: 'All sets',
+    otherSets: 'Other sets',
+    ownedInSet: (have: number, total: number) => `You have ${have} of ${total}`,
     kind: 'Type',
     allKinds: 'All types',
     rarity: 'Rarity',

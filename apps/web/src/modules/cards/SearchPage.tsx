@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { CardBrowser, type CardQuery } from '../../components/CardBrowser';
 import { CatalogTile } from '../../components/CatalogTile';
 import { PageHeader } from '../../components/ui';
@@ -7,14 +7,26 @@ import { useOwned } from '../../data/hooks';
 import { useT } from '../../i18n';
 import { cardPath } from './cardPath';
 import { QuickAdd } from './QuickAdd';
+import { SetHeader, SetList } from './SetList';
 
-/** Buscar cualquier carta. La búsqueda va en la dirección, para no perderla al volver de una ficha. */
+/**
+ * Buscar cualquier carta. Se empieza por las expansiones, y al escribir o filtrar salen las cartas. La
+ * búsqueda va en la dirección, para no perderla al volver de una ficha.
+ */
 export function SearchPage() {
   const t = useT();
   const owned = useOwned();
   const [params, setParams] = useSearchParams();
   // El texto vive en el estado para escribir sin saltos, y se copia en la dirección.
   const [text, setText] = useState(() => params.get('q') ?? '');
+  // Con un enlace o con Atrás manda la dirección; los cambios de aquí la reemplazan.
+  const { key } = useLocation();
+  const navigation = useNavigationType();
+  const [seen, setSeen] = useState(key);
+  if (key !== seen) {
+    setSeen(key);
+    if (navigation !== 'REPLACE') setText(params.get('q') ?? '');
+  }
   const query: CardQuery = {
     text,
     setId: params.get('expansion') ?? '',
@@ -40,9 +52,11 @@ export function SearchPage() {
   return (
     <>
       <PageHeader title={t.nav.cards} />
+      {query.setId && <SetHeader setId={query.setId} owned={owned} />}
       <CardBrowser
         query={query}
         onQuery={onQuery}
+        renderStart={(catalog) => <SetList catalog={catalog} owned={owned} />}
         renderCard={(card, catalog) => (
           <div key={card.id} className="catalog-cell">
             <Link to={cardPath(card.id)} className="catalog-tile">

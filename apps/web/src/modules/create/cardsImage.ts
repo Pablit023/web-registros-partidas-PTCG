@@ -1,6 +1,6 @@
 // Una imagen PNG con las cartas elegidas.
 
-import { cardImageUrl } from '@pokehub/domain/catalog';
+import { cardImageUrl, type ImageSize } from '@pokehub/domain/catalog';
 import { IMAGE_PAD, imageLayout, type Pick } from '@pokehub/domain/picks';
 import { fit, loadImage, roundedRect, themeColors, toPng } from '../../canvas';
 
@@ -10,13 +10,15 @@ export interface CardsImageOptions {
   title: string;
   showQuantities: boolean;
   brand: string;
+  /** El tamaño de las fotos. El pequeño basta si las cartas salen pequeñas. */
+  photoSize?: ImageSize;
 }
 
 /** Las fotos ya cargadas, para que cambiar el título o las columnas sea inmediato. */
 const loaded = new Map<string, Promise<HTMLImageElement | null>>();
 
-function loadPhoto(image: string): Promise<HTMLImageElement | null> {
-  const url = cardImageUrl(image, 'high.webp');
+function loadPhoto(image: string, size: ImageSize): Promise<HTMLImageElement | null> {
+  const url = cardImageUrl(image, size);
   const known = loaded.get(url);
   if (known) return known;
   const photo = loadImage(url, true, 15_000);
@@ -26,6 +28,10 @@ function loadPhoto(image: string): Promise<HTMLImageElement | null> {
   return photo;
 }
 
+/** Las medidas de la imagen, que se saben antes de dibujarla. */
+export const cardsImageLayout = (cards: number, columns: number, title: string) =>
+  imageLayout(cards, columns, { header: title ? 148 : IMAGE_PAD, footer: 84 });
+
 /** Dibuja la imagen. `missing` son las cartas de las que solo ha podido salir el nombre. */
 export async function renderCardsImage({
   picks,
@@ -33,13 +39,13 @@ export async function renderCardsImage({
   title,
   showQuantities,
   brand,
+  photoSize = 'high.webp',
 }: CardsImageOptions): Promise<{ blob: Blob; missing: string[] }> {
-  const photos = await Promise.all(picks.map(({ image }) => (image ? loadPhoto(image) : null)));
+  const photos = await Promise.all(
+    picks.map(({ image }) => (image ? loadPhoto(image, photoSize) : null)),
+  );
   const colors = themeColors();
-  const layout = imageLayout(picks.length, columns, {
-    header: title ? 148 : IMAGE_PAD,
-    footer: 84,
-  });
+  const layout = cardsImageLayout(picks.length, columns, title);
   const { width, height, scale, cardWidth, cardHeight, cells } = layout;
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
