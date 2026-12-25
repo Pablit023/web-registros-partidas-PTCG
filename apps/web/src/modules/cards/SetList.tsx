@@ -4,7 +4,6 @@ import {
   type Catalog,
   type CatalogCard,
   groupSets,
-  logoUrl,
 } from '@pokehub/domain/catalog';
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
@@ -101,7 +100,7 @@ function SetArt({ set, cards }: { set: CardSet; cards: CatalogCard[] }) {
   if (logo && !broken.includes(logo)) {
     return (
       <span className="set-art">
-        <img src={logoUrl(logo)} alt="" loading="lazy" onError={() => drop(logo)} />
+        <img src={logo} alt="" loading="lazy" onError={() => drop(logo)} />
       </span>
     );
   }
@@ -150,7 +149,7 @@ export function SetHeader({ setId, owned }: { setId: string; owned: Owned }) {
       </Link>
       {set && (
         <>
-          {set.logo && <img src={logoUrl(set.logo)} alt="" />}
+          {set.logo && <img src={set.logo} alt="" />}
           <h2>{set.name}</h2>
           {have > 0 && <span className="muted">{t.cards.ownedInSet(have, cards.length)}</span>}
         </>

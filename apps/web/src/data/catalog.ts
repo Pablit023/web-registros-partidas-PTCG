@@ -18,6 +18,7 @@ import {
 } from '@pokehub/domain/catalog';
 import Dexie, { type EntityTable } from 'dexie';
 import { type Language, useLanguage } from '../i18n';
+import { setLogo } from './setLogos';
 import { setIdByCode, tcgdex, TcgdexError } from './tcgdex';
 import { type Async, useAsync } from './useAsync';
 
@@ -111,13 +112,15 @@ export function loadCatalog(language: Language): Promise<Catalog> {
       language === 'en' ? [] : setsOf(language),
     ]);
     const translatedSets = new Map(sets.map((set) => [set.id, set]));
+    const englishLogos = new Map(englishSets.map((set) => [set.id, set.logo]));
+    const tcgdexLogo = (id: string) => translatedSets.get(id)?.logo ?? englishLogos.get(id);
     const all: CardSet[] = englishSets
       .filter((set) => !isPocketSet(set.id))
       .map((set) => ({
         id: set.id,
         name: translatedSets.get(set.id)?.name ?? set.name,
         total: set.cardCount?.total ?? 0,
-        logo: translatedSets.get(set.id)?.logo ?? set.logo,
+        logo: setLogo(set.id, language, tcgdexLogo),
       }));
     return new Catalog(mergeCatalog(english, translated), all);
   });

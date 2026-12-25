@@ -20,7 +20,7 @@ export interface CardSet {
   id: string;
   name: string;
   total: number;
-  /** Dirección del logotipo, sin formato (ver logoUrl). Muchas expansiones no tienen. */
+  /** Dirección del logotipo. */
   logo?: string;
 }
 
@@ -92,8 +92,6 @@ export function isPocketRarity(name: string): boolean {
 }
 
 export type ImageSize = 'low.webp' | 'high.webp' | 'high.png';
-
-export const logoUrl = (logo: string) => `${logo}.webp`;
 
 export function cardImageUrl(image: string, size: ImageSize): string {
   return `${image}/${size}`;

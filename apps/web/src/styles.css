@@ -1997,6 +1997,10 @@ summary {
   max-width: 100%;
   max-height: 100%;
 }
+/* Muchos logotipos son oscuros: un borde claro para que se lean sobre el fondo oscuro. */
+:root:not([data-theme='light']) :is(.set-art:not(.fan), .set-header) img {
+  filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.75));
+}
 /* Sin logotipo, tres cartas en abanico: se ve su mitad de arriba. */
 .set-art.fan {
   align-items: flex-start;

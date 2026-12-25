@@ -11,7 +11,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ### Added
 
-- _Buscar cartas_ empieza por las expansiones, con su logotipo, agrupadas por bloques y de la más nueva a la más antigua. Al entrar en una salen sus cartas, y se ve cuántas tienes de ella. Al escribir o elegir un filtro se busca en todas, como antes.
+- _Buscar cartas_ empieza por las expansiones, todas con su logotipo, agrupadas por bloques y de la más nueva a la más antigua. Al entrar en una salen sus cartas, y se ve cuántas tienes de ella. Al escribir o elegir un filtro se busca en todas, como antes.
 - En el perfil, el mazo actual sale en una imagen con sus cartas, hecha como las de _Imágenes_, en vez de en una lista.
 
 ### Changed

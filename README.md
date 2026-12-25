@@ -78,7 +78,7 @@ Cuando salga un mazo nuevo, añádelo en _Meta_ con sus iconos: hasta 2 Pokémon
 
 ## 💶 Cartas y precios
 
-Los datos, las fotos y los precios salen de la API pública de TCGdex, que copia cada día los precios de Cardmarket. El navegador la llama directamente y no le manda nada de tu cuenta. Todo lo que habla con ella pasa por `apps/web/src/data/tcgdex.ts`.
+Los datos, las fotos y los precios salen de la API pública de TCGdex, que copia cada día los precios de Cardmarket. Los logotipos de expansiones que le faltan están en `apps/web/public/logos` (de pokemontcg.io y Scrydex), y `src/data/setLogos.ts` dice cuál es de cada una. El navegador la llama directamente y no le manda nada de tu cuenta. Todo lo que habla con ella pasa por `apps/web/src/data/tcgdex.ts`.
 
 El enlace a Cardmarket usa el número de producto que da TCGdex, así que abre la carta exacta. Si una carta no lo tiene, abre la búsqueda por su nombre. Las cartas de Pokémon TCG Pocket no salen, porque no existen en papel.
 
