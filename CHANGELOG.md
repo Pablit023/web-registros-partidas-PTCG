@@ -7,6 +7,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.42] - 2026-12-25
+
+### Added
+
+- _Entrenador de manos_, en el área de Mazos: reparte manos iniciales de cualquiera de tus mazos, con sus mulligans y sus Premios, y deja robar más cartas. Eliges lo que buscas y dice con qué frecuencia sale en la mano inicial y después de robar 1, 2, 3 o 5 cartas. También enseña la frecuencia de cada carta y la de mulligan.
+
 ## [0.0.41] - 2026-12-25
 
 ### Added
