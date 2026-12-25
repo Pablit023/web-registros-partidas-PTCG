@@ -7,6 +7,20 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.39] - 2026-12-25
+
+### Changed
+
+- El menú separa los temas: las cinco áreas (Partidas, Mazos, Cartas, Creación y Personas) están siempre arriba, cada una con su color, y dentro de cada área solo salen sus páginas. En el móvil, las áreas van abajo.
+- La app aprovecha las pantallas anchas: lo principal a la izquierda y lo que lo acompaña a la derecha en el inicio, mazos, torneos, colección, imágenes, proxies, perfil, amigos y cada partida.
+- _Meta_ pasa del área de Partidas a la de Mazos.
+- El inicio enseña también tu mazo actual con su récord y cuántas cartas tienes en la colección y en wants.
+
+### Fixed
+
+- En el móvil, la tabla del historial se desplaza dentro de su sitio y ya no ensancha la página.
+- En _Torneos_, un clic dado mientras carga la página ya no puede terminar el torneo activo por error.
+
 ## [0.0.38] - 2026-12-24
 
 ### Added
