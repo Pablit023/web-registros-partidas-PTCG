@@ -1,6 +1,6 @@
 {
   "name": "registro-partidas-ptcg",
-  "version": "0.0.40",
+  "version": "0.0.41",
   "private": true,
   "description": "PokeHub: partidas, mazos, colección, imágenes y amigos de Pokémon TCG.",
   "type": "module",

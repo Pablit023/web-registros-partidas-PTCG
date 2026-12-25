@@ -7,6 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.41] - 2026-12-25
+
+### Added
+
+- _Repeticiones_, en el área de Partidas: un reproductor que rehace cada partida a partir de su log de TCG Live. Enseña el tablero jugada a jugada, con el daño, las Energías, el estadio, los Premios, las manos y los descartes. Se reproduce solo o a mano, a tres velocidades, y se puede ir a un turno, a una jugada o a los momentos clave. También se maneja con el teclado.
+- Las repeticiones de tus amigos, si las comparten. Cada cual elige quién ve las suyas (solo él, sus amigos o cualquiera), y empiezan en privado. Al compartirlas, el nombre del rival no sale.
+- El historial y cada partida con log tienen un botón para ver su repetición.
+
 ## [0.0.40] - 2026-12-25
 
 ### Added
