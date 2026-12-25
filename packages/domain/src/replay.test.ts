@@ -3,6 +3,7 @@ import log from './__fixtures__/log-ejemplo.txt?raw';
 import {
   buildReplay,
   hasReplay,
+  HIDDEN_RIVAL,
   logOwner,
   type PokemonInPlay,
   type Replay,
@@ -52,11 +53,11 @@ describe('buildReplay', () => {
     const { board, kind } = last(replay as Replay);
     expect(kind).toBe('result');
     const [mine, theirs] = board.sides;
-    expect(show(mine.active)).toBe('Dreepy 20');
+    expect(show(mine.active)).toBe('Dreepy 10');
     expect(mine.bench.map(show)).toEqual(['Drakloak 10 Energía Fuego Básica', 'Budew 10']);
     expect(mine.prizes).toBe(5);
-    expect(show(theirs.active)).toBe('Dreepy 0 Energía Psíquica Básica');
-    expect(theirs.bench.map(show)).toEqual(['Dreepy 0 Energía Fuego Básica']);
+    expect(show(theirs.active)).toBe('Dreepy 0 Energía Psíquica Básica Energía Fuego Básica');
+    expect(theirs.bench.map(show)).toEqual(['Dreepy 0']);
     expect(theirs.discard).toContain('Budew');
   });
 
@@ -95,6 +96,22 @@ describe('buildReplay', () => {
     const [mine, theirs] = (replay as Replay).steps[0]?.board.sides ?? [];
     expect(mine?.hand).toEqual(Array.from({ length: 7 }, () => null));
     expect(theirs?.hand).toHaveLength(8);
+  });
+
+  it('tras un mulligan, una carta que sale estaba en la mano desde el principio', () => {
+    const replay = buildReplay(
+      [
+        'Ana ha robado 7 cartas de la mano inicial.',
+        'Leo ha robado 7 cartas de la mano inicial.',
+        'Ana ha declarado un mulligan.',
+        'Turno de Ana',
+        'Ana ha robado Cambio.',
+        'Ana ha jugado Juez.',
+      ].join('\n'),
+      'Ana',
+    );
+    const hands = replay?.steps.map((step) => step.board.sides[0].hand.filter(Boolean));
+    expect(hands).toEqual([['Juez'], ['Juez', 'Cambio'], ['Cambio']]);
   });
 
   it('la mano cambia al jugar, buscar, descartar y barajar', () => {
@@ -258,6 +275,87 @@ describe('buildReplay', () => {
     expect(board.sides[0].hand).toHaveLength(8);
   });
 
+  it('un Estadio daña a los que acaban de entrar, no a los de antes', () => {
+    const replay = game(
+      'Turno de Ana',
+      'Ana ha puesto en juego la carta de Estadio Ruinas Peligrosas.',
+      'Ana ha jugado Pokochos Gemelos.',
+      '- Ana ha robado 2 cartas y las ha puesto en juego en la Banca.',
+      '   • Dreepy, Dreepy',
+      'Se ha activado Ruinas Peligrosas.',
+      '- El Dreepy de Ana ha recibido 2 contadores de daño de Ana.',
+      '- El Dreepy de Ana ha recibido 2 contadores de daño de Ana.',
+    );
+    const [mine] = last(replay).board.sides;
+    expect(show(mine.active)).toBe('Dreepy 0');
+    // Ana ya tenía uno en la Banca, que entró antes de empezar.
+    expect(mine.bench.map(show)).toEqual(['Dreepy 0', 'Dreepy 20', 'Dreepy 20']);
+  });
+
+  it('entre iguales cae el que llevaba las cartas que dice el log', () => {
+    const replay = game(
+      'Turno de Ana',
+      'Ana ha unido Energía del Team Rocket al Dreepy en el Puesto Activo.',
+      'Turno de Leo',
+      'El Mew ex de Leo ha usado Estallido.',
+      '- El Dreepy de Leo ha recibido 5 contadores de daño de Leo.',
+      '¡El Dreepy de Ana ha quedado Fuera de Combate!',
+      'Se ha descartado Energía del Team Rocket del Dreepy de Ana.',
+      'Leo ha cogido una carta de Premio.',
+      'Se ha añadido Una carta a la mano de Leo.',
+      'El Dreepy de Ana pasa a estar en el Puesto Activo.',
+    );
+    const knockout = replay.steps.find((step) => step.kind === 'knockout');
+    expect(knockout?.board.sides[0].active).toMatchObject({ knockedOut: true, damage: 50 });
+    expect(knockout?.board.sides[0].bench.map(show)).toEqual(['Dreepy 0']);
+    expect(last(replay).board.sides[0].discard).toEqual(['Dreepy', 'Energía del Team Rocket']);
+  });
+
+  it('el retroceso es para el que ataca', () => {
+    const replay = game(
+      'Turno de Ana',
+      'El Dreepy de Ana ha infligido 30 puntos de daño usando Derribo contra el Mew ex de Leo.',
+      '- El Dreepy de Ana ha recibido 10 puntos de daño.',
+    );
+    expect(show(last(replay).board.sides[0].active)).toBe('Dreepy 10');
+  });
+
+  it('una habilidad que une Energía se la une a quien la usa, uno por turno', () => {
+    const replay = game(
+      'Turno de Ana',
+      'Ana ha jugado Ultra Ball.',
+      '- Ana ha descartado 2 cartas.',
+      '   • Energía Fuego Básica, Cambio',
+      'Ana ha puesto en juego a Dreepy en la Banca.',
+      'El Dreepy de Ana ha usado Cargando.',
+      '- Ana ha unido Energía Fuego Básica al Dreepy en la Banca.',
+      'El Dreepy de Ana ha usado Cargando.',
+      '- Ana ha unido Energía Fuego Básica al Dreepy en la Banca.',
+    );
+    const [mine] = last(replay).board.sides;
+    expect(mine.bench.map(show)).toEqual([
+      'Dreepy 0 Energía Fuego Básica',
+      'Dreepy 0 Energía Fuego Básica',
+    ]);
+    // Venía del descarte.
+    expect(mine.discard).toEqual(['Ultra Ball', 'Cambio']);
+  });
+
+  it('reciclar Energías no toca la mano', () => {
+    const replay = game(
+      'Turno de Ana',
+      'Ana ha jugado Ultra Ball.',
+      '- Ana ha descartado 2 cartas.',
+      '   • Energía Fuego Básica, Cambio',
+      'Ana ha jugado Reciclaje de Energía.',
+      '- Ana ha puesto una carta en su baraja y ha barajado todas las cartas.',
+      '   • Energía Fuego Básica',
+    );
+    const [mine] = last(replay).board.sides;
+    expect(mine.hand).toEqual(['Drakloak', 'Juez']);
+    expect(mine.discard).toEqual(['Ultra Ball', 'Cambio', 'Reciclaje de Energía']);
+  });
+
   it('un Estadio sustituye al anterior', () => {
     const replay = game(
       'Turno de Ana',
@@ -315,25 +413,24 @@ describe('shareableLog', () => {
   it('no deja el nombre del rival en ningún sitio', () => {
     const shared = shareableLog(`${log}\nNota: rivaldeprueba, alias Leo_1`, '', {
       owner: 'Ana',
-      rival: 'Rival',
       alsoRival: 'Leo_1',
     });
     expect(shared).not.toMatch(/rivaldeprueba|pablolo23|leo_1/i);
     // Y la repetición es la misma.
     const [original, anonymous] = [buildReplay(log), buildReplay(shared ?? '')];
-    expect(anonymous?.players).toEqual(['Ana', 'Rival']);
+    expect(anonymous?.players).toEqual(['Ana', HIDDEN_RIVAL]);
     expect(anonymous?.steps.at(-2)?.board).toEqual(original?.steps.at(-1)?.board);
   });
 
   it('no cambia los nombres de carta que contienen el del jugador', () => {
     const text = 'Turno de Ana\nAna ha jugado Anaconda.\nTurno de Leo';
-    expect(shareableLog(text, 'Ana', { owner: 'Eva', rival: 'Rival' })).toBe(
-      'Turno de Eva\nEva ha jugado Anaconda.\nTurno de Rival',
+    expect(shareableLog(text, 'Ana', { owner: 'Eva' })).toBe(
+      `Turno de Eva\nEva ha jugado Anaconda.\nTurno de ${HIDDEN_RIVAL}`,
     );
   });
 
   it('si no se sabe quién es quién, no se comparte', () => {
     const text = 'Turno de Ana\nTurno de Leo';
-    expect(shareableLog(text, 'Otra', { owner: 'Eva', rival: 'Rival' })).toBeNull();
+    expect(shareableLog(text, 'Otra', { owner: 'Eva' })).toBeNull();
   });
 });

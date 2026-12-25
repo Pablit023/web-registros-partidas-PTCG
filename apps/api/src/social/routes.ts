@@ -17,6 +17,8 @@ import {
   savePrivacy,
   unblockPerson,
 } from './people';
+import { friendsReplays } from './replays';
+import { sharedReplay } from './shapes';
 
 export const usernameSchema = z
   .string()
@@ -33,6 +35,7 @@ const visibility = z.enum(VISIBILITIES);
 const privacySchema = z.object({
   searchable: z.boolean(),
   history: visibility,
+  replays: visibility,
   deck: visibility,
   wants: visibility,
 });
@@ -74,6 +77,12 @@ export async function peopleRoutes(
       },
     },
     async (request) => ({ people: await searchPeople(db, request.user.id, request.query.q) }),
+  );
+
+  routes.get(
+    '/friends/replays',
+    { schema: { response: { 200: z.object({ replays: z.array(sharedReplay) }) } } },
+    async (request) => ({ replays: await friendsReplays(db, request.user.id) }),
   );
 
   routes.patch(

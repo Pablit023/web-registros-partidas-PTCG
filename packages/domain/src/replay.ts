@@ -87,12 +87,22 @@ export interface Replay {
   unread: string[];
 }
 
+/**
+ * Cómo se llama el rival en un log compartido. Lleva un signo que no puede llevar un nombre de usuario,
+ * así que no se confunde con el de nadie.
+ */
+export const HIDDEN_RIVAL = 'Rival·';
+
 const HAND_SIZE = 7;
 
 /** Lo que solo repite la línea de encima. */
 const HIDDEN = /^\d+ cartas robadas/;
 /** Une Energías que saca de la baraja; las demás cartas y habilidades, del descarte. */
 const ATTACHES_FROM_DECK = /^Denis$/;
+/** Las une de la mano. */
+const ATTACHES_FROM_HAND = /^Llama Dorada$/;
+/** Baraja cartas del descarte, no de la mano. */
+const RECYCLES = /^Reciclaje de Energía$/;
 /** Pasa una Energía de un Pokémon a otro. */
 const MOVES_ENERGY = /^Interruptor de Energía$/;
 
@@ -138,21 +148,21 @@ export function hasReplay(log: string, playerName = ''): boolean {
 }
 
 /**
- * El log para enseñárselo a otra persona: el dueño sale con `owner` y el rival con `rival`, en todos los
- * sitios donde aparezcan. Null si no se sabe quién es quién, para no enseñar nunca un nombre por error.
+ * El log para enseñárselo a otra persona: el dueño sale con `owner` y el rival con HIDDEN_RIVAL, en todos
+ * los sitios donde aparezcan. Null si no se sabe quién es quién, para no enseñar nunca un nombre por error.
  * `alsoRival` es el nombre del rival apuntado en la partida, por si es otro.
  */
 export function shareableLog(
   log: string,
   playerName: string,
-  { owner, rival, alsoRival = '' }: { owner: string; rival: string; alsoRival?: string },
+  { owner, alsoRival = '' }: { owner: string; alsoRival?: string },
 ): string | null {
   const players = replayPlayers(log, playerName);
   if (!players) return null;
   const names = new Map([[players[0].toLowerCase(), owner]]);
   for (const name of [players[1], alsoRival.trim()]) {
     const key = name.toLowerCase();
-    if (key && !names.has(key)) names.set(key, rival);
+    if (key && !names.has(key)) names.set(key, HIDDEN_RIVAL);
   }
   // Los más largos primero, por si uno empieza como otro.
   const alternatives = [...names.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp);
@@ -160,7 +170,7 @@ export function shareableLog(
     `(?<![\\p{L}\\p{N}_])(?:${alternatives.join('|')})(?![\\p{L}\\p{N}_])`,
     'giu',
   );
-  return log.replace(pattern, (name) => names.get(name.toLowerCase()) ?? rival);
+  return log.replace(pattern, (name) => names.get(name.toLowerCase()) ?? HIDDEN_RIVAL);
 }
 
 export function buildReplay(log: string, playerName = ''): Replay | null {
@@ -182,6 +192,16 @@ const inPlay = (side: ReplaySide): PokemonInPlay[] =>
   (side.active ? [side.active, ...side.bench] : side.bench).filter((p) => !p.knockedOut);
 
 const other = (side: Side): Side => (side === 0 ? 1 : 0);
+
+/** El que cae: las cartas que llevaba, unidas o debajo, y si era el Activo. */
+interface Fall {
+  cards: string[];
+  wasActive: boolean;
+}
+
+/** Lo que puede salir entre una baja y el nuevo Activo. */
+const CONSEQUENCES =
+  /^[-¡•·*]|^Se (?:ha|han) (?:añadido|descartado|activado)|ha cogido (?:una|\d+) cartas? de Premio/;
 
 /** Lo que se está listando debajo de una línea, como «• Dreepy, Budew». */
 type Listing = (cards: string[]) => void;
@@ -208,6 +228,8 @@ class ReplayReader {
   private retreated: number | null = null;
   /** En qué turno entró en juego o evolucionó cada Pokémon: ese turno no puede evolucionar. */
   private readonly arrived = new Map<number, number>();
+  /** En qué turno usó una habilidad cada uno: casi todas son de una vez por turno. */
+  private readonly used = new Map<number, number>();
 
   constructor(
     private readonly players: [string, string],
@@ -285,6 +307,7 @@ class ReplayReader {
     if (this.turn === 0 && this.steps.length > 0 && kind !== 'result') return;
     if (kind !== 'knockout' && kind !== 'prize') this.fallen = [];
     if (kind !== 'promote') this.retreated = null;
+    this.usedAbility = '';
     this.removeFallen();
     this.steps.push({
       kind: this.turn === 0 && kind !== 'result' ? 'setup' : kind,
@@ -379,14 +402,35 @@ class ReplayReader {
     const known = name === null ? -1 : hand.indexOf(name);
     const unknown = hand.indexOf(null);
     if (known >= 0) hand.splice(known, 1);
-    else if (unknown >= 0) hand.splice(unknown, 1);
-    else if (name === null) hand.pop();
+    else if (unknown >= 0) {
+      hand.splice(unknown, 1);
+      if (name !== null) this.reveal(side, name);
+    }
+    // De la propia se sabe todo: si no hay ninguna por conocer, la que se va no era de la mano.
+    else if (name === null && side === 1) hand.pop();
+  }
+
+  /**
+   * En la mano propia solo se desconocen las cartas que quedan tras un mulligan. Al salir una, ya se sabe
+   * que estaba ahí desde el principio.
+   */
+  private reveal(side: Side, name: string) {
+    if (side !== 0) return;
+    for (const { board } of this.steps.slice(0, -1)) {
+      const { hand } = board.sides[side];
+      const unknown = hand.indexOf(null);
+      if (unknown >= 0) hand[unknown] = name;
+    }
   }
 
   /** Una carta que une otra carta no viene de la mano. */
   private takeFromPlay(side: Side, card: string, receiver: PokemonInPlay) {
     const played = this.step?.card ?? '';
     if (ATTACHES_FROM_DECK.test(played)) return;
+    if (ATTACHES_FROM_HAND.test(this.usedAbility)) {
+      this.takeFromHand(side, card);
+      return;
+    }
     let from = this.side(side).discard;
     if (MOVES_ENERGY.test(played)) {
       // El log no dice de cuál: lo normal es quitársela a uno de la Banca.
@@ -470,11 +514,15 @@ class ReplayReader {
   }
 
   private hit(side: Side, name: string, damage: number, active = false) {
-    const pokemon = this.find(
-      side,
-      name,
-      (p) => (this.isActive(side, p) === active ? 1000 : 0) + p.damage,
-    );
+    const falls = active ? null : this.nextFall(side, name);
+    const byStadium = this.kind === 'effect';
+    const pokemon = this.find(side, name, (p) => {
+      if (active) return this.isActive(side, p) ? 1 : 0;
+      // Un Estadio daña a los que acaban de entrar, uno a cada uno.
+      if (byStadium) return (this.arrived.get(p.id) === this.turn ? 1000 : 0) - p.damage;
+      if (falls) return this.fits(side, p, falls);
+      return (this.isActive(side, p) ? 0 : 1000) + p.damage;
+    });
     if (!pokemon) return;
     pokemon.damage = Math.max(0, pokemon.damage + damage);
     this.target(pokemon, damage);
@@ -486,13 +534,76 @@ class ReplayReader {
     else this.step?.targets.push({ id: pokemon.id, damage });
   }
 
-  /** Las cartas que llevaba el que acaba de caer, si el log las dice en la línea siguiente. */
-  private carriedByFallen(): string[] | null {
-    const next = this.lines[this.index + 1] ?? '';
-    const single = /^(?:- )?Se ha descartado (.+?) (?:del|de la) /.exec(next)?.[1];
-    if (single && !this.knockedOut.test(next)) return [single];
-    const list = /^[•·*]\s*(.+)$/.exec(this.lines[this.index + 2] ?? '')?.[1];
-    return /Se han descartado \d+ cartas/.test(next) && list ? list.split(/,\s+/) : null;
+  /**
+   * Si con el golpe que se está leyendo cae uno de ese nombre, qué llevaba y si era el Activo. Así se
+   * sabe a cuál de los iguales le ha dado.
+   */
+  private nextFall(side: Side, name: string): Fall | null {
+    for (let i = this.index + 1; i < this.lines.length; i += 1) {
+      const line = this.lines[i] ?? '';
+      const fallen = this.knockedOut.exec(line);
+      if (fallen?.[1] === name && this.sideOf(fallen[2]) === side) return this.fallAt(i);
+      if (!fallen && !/^[-•·*]/.test(line)) return null;
+    }
+    return null;
+  }
+
+  /** Lo que el log cuenta del que cae en la línea `at`: sus cartas y si después sale otro Activo. */
+  private fallAt(at: number): Fall {
+    const fallen = this.knockedOut.exec(this.lines[at] ?? '');
+    const side = this.sideOf(fallen?.[2]);
+    const next = (this.lines[at + 1] ?? '').replace(/^-\s*/, '');
+    const list = /^[•·*]\s*(.+)$/.exec(this.lines[at + 2] ?? '')?.[1];
+    const single = this.splitDiscard(next, fallen?.[1]);
+    const cards = /^Se han descartado \d+ cartas/.test(next)
+      ? (list?.split(/,\s+/) ?? [])
+      : single
+        ? [single.card]
+        : [];
+    let wasActive = false;
+    for (const line of this.lines.slice(at + 1)) {
+      const promoted = this.promoted.exec(line);
+      if (promoted) {
+        wasActive = this.sideOf(promoted[2]) === side;
+        break;
+      }
+      if (!CONSEQUENCES.test(line)) break;
+    }
+    return { cards, wasActive };
+  }
+
+  /** Cuánto encaja un Pokémon con el que ha caído. */
+  private fits(side: Side, pokemon: PokemonInPlay, { cards, wasActive }: Fall): number {
+    return (
+      (this.isActive(side, pokemon) === wasActive ? 10_000 : 0) +
+      (sameCards(cards, [...pokemon.attached, ...pokemon.stages]) ? 5_000 : 0) +
+      pokemon.damage
+    );
+  }
+
+  /**
+   * «Se ha descartado Energía del Team Rocket del Mimikyu del Team Rocket de Ana»: dónde acaba la carta
+   * y empieza el Pokémon se sabe por los que hay en juego.
+   */
+  private splitDiscard(
+    text: string,
+    fallen?: string,
+  ): { card: string; name: string; side: Side } | null {
+    const match = new RegExp(`^Se ha descartado (.+) de ${this.player}\\.?$`).exec(text);
+    const said = match?.[1];
+    if (!said) return null;
+    const side = this.sideOf(match[2]);
+    const names = fallen
+      ? [fallen]
+      : [
+          ...inPlay(this.side(side)).map((p) => p.name),
+          ...this.fallen.filter((gone) => gone.side === side).map((gone) => gone.name),
+        ].sort((a, b) => b.length - a.length);
+    for (const name of names) {
+      const card = new RegExp(`^(.+?) (?:del|de la) ${escapeRegExp(name)}$`).exec(said)?.[1];
+      if (card) return { card, name, side };
+    }
+    return null;
   }
 
   /** Quita de un Pokémon las cartas que ha perdido. */
@@ -637,16 +748,27 @@ class ReplayReader {
         ),
         ([, who, count = '1', card]) => {
           const side = this.sideOf(who);
-          const played = this.step?.card ?? '';
-          if (this.usesPokemon) {
-            this.shuffleIntoDeck(side, played);
+          const list = /^[•·*]\s*(.+)$/.exec(this.lines[this.index + 1] ?? '')?.[1];
+          const cards = list?.split(/,\s+/) ?? (card ? [card] : []);
+          // Dudunsparce vuelve a la baraja con lo que lleva.
+          const user = this.step?.kind === 'ability' ? this.actorOf(side) : undefined;
+          if (user && cards.includes(user.name)) {
+            this.shuffleIntoDeck(side, user.name);
             return;
           }
-          // Las cartas de Entrenador que barajan la mano la devuelven entera, así que con ellas se
+          const { discard } = this.side(side);
+          if (RECYCLES.test(this.step?.card ?? '')) {
+            for (const name of cards) {
+              const index = discard.lastIndexOf(name);
+              if (index >= 0) discard.splice(index, 1);
+            }
+            return;
+          }
+          if (cards.length > 0) for (const name of cards) this.takeFromHand(side, name);
+          else this.takeSome(side, numberOf(count));
+          // Las demás cartas de Entrenador que barajan la mano la devuelven entera, así que con ellas se
           // corrige la cuenta si se había torcido.
           if (this.kind === 'play') this.side(side).hand = [];
-          else if (card) this.takeFromHand(side, card);
-          else this.takeSome(side, numberOf(count));
         },
       ],
       [
@@ -657,21 +779,24 @@ class ReplayReader {
       ],
       [new RegExp(`^${player} ha barajado `), () => undefined],
       [
-        new RegExp(`^Se ha descartado (.+?) ${from}\\.?$`),
-        ([, card = '', name = '', who]) => this.detach(this.sideOf(who), name, [card]),
-      ],
-      [
-        new RegExp(`^Se han descartado \\d+ cartas ${from}\\.?$`),
-        ([, name = '', who]) => {
-          this.listing = (cards) => this.detach(this.sideOf(who), name, cards);
-        },
-      ],
-      [
         new RegExp(`^Se ha descartado (.+?) de la mano de ${player}`),
         ([, card = '', who]) => {
           const side = this.sideOf(who);
           this.takeFromHand(side, card);
           this.side(side).discard.push(card);
+        },
+      ],
+      [
+        new RegExp(`^Se ha descartado .+ (?:del|de la) .+ de ${player}\\.?$`),
+        ([text = '']) => {
+          const discarded = this.splitDiscard(text);
+          if (discarded) this.detach(discarded.side, discarded.name, [discarded.card]);
+        },
+      ],
+      [
+        new RegExp(`^Se han descartado \\d+ cartas ${from}\\.?$`),
+        ([, name = '', who]) => {
+          this.listing = (cards) => this.detach(this.sideOf(who), name, cards);
         },
       ],
 
@@ -713,7 +838,21 @@ class ReplayReader {
             this.open('attach', side, text, card);
             this.takeFromHand(side, card);
           }
-          const pokemon = this.at(side, name, where === 'Puesto Activo', (p) => p.attached.length);
+          // Entre iguales, el que más lleva sin repetir Energía; con una habilidad, el que no la ha usado.
+          const byAbility = isDetail && this.actorOf(side)?.name === name;
+          const pokemon = this.at(side, name, where === 'Puesto Activo', (p) =>
+            byAbility
+              ? this.used.get(p.id) === this.turn && p.id !== this.step?.actor
+                ? 0
+                : 1
+              : (p.attached.includes(card) ? 0 : 10) + p.attached.length,
+          );
+          if (byAbility && this.step) {
+            if (this.step.actor !== null && this.step.actor !== pokemon.id)
+              this.used.delete(this.step.actor);
+            this.step.actor = pokemon.id;
+            this.used.set(pokemon.id, this.turn);
+          }
           if (isDetail) this.takeFromPlay(side, card, pokemon);
           pokemon.attached.push(card);
           this.target(pokemon, 0);
@@ -791,7 +930,7 @@ class ReplayReader {
       ],
       [
         new RegExp(`^${owned} ha usado (.+?)\\.?$`),
-        ([text = '', name = '', who], isDetail) => {
+        ([text = '', name = '', who, ability = ''], isDetail) => {
           const side = this.sideOf(who);
           // Una habilidad que evita parte de un ataque se cuenta con él.
           const protects = /^- (?:Los efectos de|Se ha evitado)/.test(
@@ -799,8 +938,15 @@ class ReplayReader {
           );
           if (protects && this.kind === 'attack') return;
           if (!isDetail) this.open('ability', side, text);
-          const user = this.find(side, name, (p) => (this.isActive(side, p) ? 1 : 0));
-          if (user && this.step) this.step.actor = user.id;
+          const user = this.find(
+            side,
+            name,
+            (p) => (this.used.get(p.id) === this.turn ? 0 : 2) + (this.isActive(side, p) ? 1 : 0),
+          );
+          if (!user || !this.step || isDetail) return;
+          this.usedAbility = ability;
+          this.step.actor = user.id;
+          this.used.set(user.id, this.turn);
         },
       ],
       [
@@ -825,6 +971,13 @@ class ReplayReader {
       [
         new RegExp(`^${owned} ha recibido (\\d+) puntos de daño`),
         ([, name = '', who, damage = '0']) => {
+          // El que ataca también puede hacerse daño.
+          const attacker = this.kind === 'attack' ? this.actorOf(this.sideOf(who)) : undefined;
+          if (attacker?.name === name) {
+            attacker.damage += Number(damage);
+            this.target(attacker, Number(damage));
+            return;
+          }
           this.hit(this.ownerOfHit(name, this.sideOf(who)), name, Number(damage));
         },
       ],
@@ -872,29 +1025,25 @@ class ReplayReader {
         this.knockedOut,
         ([text = '', name = '', who]) => {
           const side = this.sideOf(who);
-          const carried = this.carriedByFallen();
+          const fall = this.fallAt(this.index);
           const pokemon = this.find(
             side,
             name,
             (p) =>
-              (this.step?.targets.some(({ id }) => id === p.id) ? 1000 : 0) +
-              p.damage +
-              // Entre dos iguales, el que llevaba las cartas que el log dice que se descartan.
-              (sameCards(carried, [...p.attached, ...p.stages]) ? 5 : 0),
+              (this.step?.targets.some(({ id }) => id === p.id) ? 100_000 : 0) +
+              this.fits(side, p, fall),
           );
           this.open('knockout', side, text, name);
           this.fallen.push({ side, name });
           if (pokemon) {
             pokemon.knockedOut = true;
-            if (carried) {
-              const own = [...carried];
-              // Las de debajo ya se saben; lo demás es lo que llevaba unido.
-              for (const stage of pokemon.stages) {
-                const index = own.indexOf(stage);
-                if (index >= 0) own.splice(index, 1);
-              }
-              pokemon.attached = own;
+            // Las de debajo ya se saben; lo demás es lo que llevaba unido.
+            const attached = [...fall.cards];
+            for (const stage of pokemon.stages) {
+              const index = attached.indexOf(stage);
+              if (index >= 0) attached.splice(index, 1);
             }
+            pokemon.attached = attached;
             this.target(pokemon, 0);
           }
         },
@@ -931,14 +1080,16 @@ class ReplayReader {
   }
 
   private initialHand: Listing | null = null;
+  /** La habilidad de la jugada, si lo es. */
+  private usedAbility = '';
 
   private get kind(): StepKind {
     return this.step?.kind ?? 'other';
   }
 
-  /** Si la jugada es la habilidad de un Pokémon que sale como si se jugara su carta. */
-  private get usesPokemon(): boolean {
-    return this.step?.kind === 'ability' && this.step.card !== null;
+  /** El Pokémon que hace la jugada, si es de ese lado. */
+  private actorOf(side: Side): PokemonInPlay | undefined {
+    return inPlay(this.side(side)).find((p) => p.id === this.step?.actor);
   }
 
   /** Robar al empezar el turno, que no hace falta enseñar aparte. */
@@ -947,7 +1098,6 @@ class ReplayReader {
   }
 }
 
-const sameCards = (a: string[] | null, b: string[]) =>
-  a !== null && [...a].sort().join('|') === [...b].sort().join('|');
+const sameCards = (a: string[], b: string[]) => [...a].sort().join('|') === [...b].sort().join('|');
 
 const cardsOf = (pokemon: PokemonInPlay) => [pokemon.name, ...pokemon.stages, ...pokemon.attached];

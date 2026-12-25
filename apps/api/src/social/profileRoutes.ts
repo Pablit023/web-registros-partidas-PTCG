@@ -1,4 +1,4 @@
-// Los perfiles. Es la única parte de los datos que se puede pedir sin haber entrado, y solo da lo que
+// Los perfiles y sus repeticiones. Es la única parte de los datos que se puede pedir sin haber entrado, y solo da lo que
 // su dueño ha hecho público.
 
 import type { FastifyInstance } from 'fastify';
@@ -9,9 +9,9 @@ import { readUser } from '../auth/session';
 import type { Db } from '../db/client';
 import { limitAttempts } from '../http/limiter';
 import { readProfile } from './profile';
+import { readReplay } from './replays';
 import { usernameSchema } from './routes';
-
-const icons = z.array(z.string());
+import { icons, sharedGame, sharedReplay } from './shapes';
 
 const profileSchema = z.object({
   username: z.string(),
@@ -21,19 +21,10 @@ const profileSchema = z.object({
       wins: z.number(),
       losses: z.number(),
       ties: z.number(),
-      games: z.array(
-        z.object({
-          playedAt: z.string(),
-          result: z.enum(['win', 'loss', 'tie']).nullable(),
-          deckName: z.string(),
-          deckIcons: icons,
-          opponentDeck: z.object({ name: z.string(), icons }).nullable(),
-          wentFirst: z.boolean().nullable(),
-          turns: z.number().nullable(),
-        }),
-      ),
+      games: z.array(sharedGame),
     })
     .nullable(),
+  replays: z.array(sharedReplay).nullable(),
   deck: z
     .object({
       name: z.string(),
@@ -56,7 +47,8 @@ export async function profileRoutes(
   app: FastifyInstance,
   { db, auth, limitFactor }: { db: Db; auth: Auth; limitFactor: number },
 ): Promise<void> {
-  app.withTypeProvider<ZodTypeProvider>().get(
+  const routes = app.withTypeProvider<ZodTypeProvider>();
+  routes.get(
     '/users/:username',
     {
       onRequest: limitAttempts(120 * limitFactor, 1),
@@ -69,6 +61,21 @@ export async function profileRoutes(
     async (request) => {
       const viewer = await readUser(auth, request);
       return readProfile(db, request.params.username, viewer?.id ?? null, request.query.as);
+    },
+  );
+  routes.get(
+    '/users/:username/replays/:id',
+    {
+      onRequest: limitAttempts(120 * limitFactor, 1),
+      schema: {
+        params: z.object({ username: usernameSchema, id: z.uuid() }),
+        response: { 200: sharedReplay.extend({ log: z.string() }) },
+      },
+    },
+    async (request) => {
+      const viewer = await readUser(auth, request);
+      const { username, id } = request.params;
+      return readReplay(db, username, id, viewer?.id ?? null);
     },
   );
 }

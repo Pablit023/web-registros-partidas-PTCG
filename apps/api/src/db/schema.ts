@@ -275,4 +275,5 @@ export const privacy = pgTable('privacy', {
   history: text('history').$type<Visibility>().notNull().default('private'),
   deck: text('deck').$type<Visibility>().notNull().default('private'),
   wants: text('wants').$type<Visibility>().notNull().default('private'),
+  replays: text('replays').$type<Visibility>().notNull().default('private'),
 });

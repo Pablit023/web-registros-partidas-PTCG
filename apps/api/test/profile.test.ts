@@ -64,6 +64,7 @@ describe('perfil', () => {
       history: 'private',
       deck: 'private',
       wants: 'private',
+      replays: 'private',
     });
     for (const client of [visitor, stranger, friend]) {
       expect(await profile(client)).toMatchObject({

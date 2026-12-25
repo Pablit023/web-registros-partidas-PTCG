@@ -43,6 +43,13 @@
       "when": 1798139776048,
       "tag": "0005_wants",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798196253518,
+      "tag": "0006_replays",
+      "breakpoints": true
     }
   ]
 }

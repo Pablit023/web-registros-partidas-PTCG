@@ -13,6 +13,7 @@ const PUBLIC = [
   'GET /api/v1/health',
   'GET /api/v1/icons/{name}',
   'GET /api/v1/users/{username}',
+  'GET /api/v1/users/{username}/replays/{id}',
   'POST /api/v1/auth/request-password-reset',
   'POST /api/v1/auth/resend-verification',
   'POST /api/v1/auth/reset-password',
