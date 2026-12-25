@@ -26,6 +26,7 @@ import { formatPercent } from '@pokehub/domain/stats';
 import type { Archetype, Game } from '@pokehub/domain/types';
 import { playSound, soundForSavedGame } from '../../sound';
 import { getMessages, useT } from '../../i18n';
+import { hasReplay } from '@pokehub/domain/replay';
 
 export function GamePage() {
   const t = useT();
@@ -111,6 +112,11 @@ function GameEditor({ game, archetypes }: { game: Game; archetypes: Archetype[] 
     <>
       <PageHeader title={`${draft.deckName || t.game.title} · ${formatDate(draft.playedAt)}`}>
         <ResultBadge result={draft.status === 'finished' ? draft.result : null} />
+        {hasReplay(game.log, playerName) && (
+          <Link className="button" to={`/repeticiones/${game.id}`}>
+            ▶︎ {t.replay.watch}
+          </Link>
+        )}
         <button className="danger" onClick={() => void remove()}>
           {t.common.delete}
         </button>

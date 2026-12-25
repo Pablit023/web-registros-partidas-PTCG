@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router';
-import { useArchetypes, useDecks, useFriendIds, useTournaments } from '../data/hooks';
+import { Link, useNavigate } from 'react-router';
+import {
+  useArchetypes,
+  useDecks,
+  useFriendIds,
+  usePlayerName,
+  useTournaments,
+} from '../data/hooks';
+import { hasReplay } from '@pokehub/domain/replay';
 import { profileId } from '@pokehub/domain/profiles';
 import { guessDeckIcons } from '@pokehub/domain/pokemonIcons';
 import { PRIZE_COUNT } from '@pokehub/domain/prizes';
@@ -28,6 +35,7 @@ export function GamesTable({
   const decks = useDecks();
   const tournaments = useTournaments();
   const friendIds = useFriendIds();
+  const playerName = usePlayerName();
   const tournamentNames = useMemo(
     () => new Map(tournaments?.map((t) => [t.id, t.name])),
     [tournaments],
@@ -60,6 +68,7 @@ export function GamesTable({
             <th>{t.common.turns}</th>
             <th>{t.gamesTable.prizes}</th>
             {showTournament && <th>{t.common.tournament}</th>}
+            <th>{t.replay.gameTitle}</th>
           </tr>
         </thead>
         <tbody>
@@ -115,6 +124,22 @@ export function GamesTable({
                       : '—'}
                   </td>
                 )}
+                <td>
+                  {hasReplay(game.log, playerName) ? (
+                    <Link
+                      className="profile-link"
+                      to={`/repeticiones/${game.id}`}
+                      aria-label={t.replay.watch}
+                      title={t.replay.watch}
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                    >
+                      ▶︎
+                    </Link>
+                  ) : (
+                    '—'
+                  )}
+                </td>
               </tr>
             );
           })}

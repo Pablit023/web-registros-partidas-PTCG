@@ -4,6 +4,7 @@ import {
   type PublicProfile,
   type SharedDeck,
   type SharedHistory,
+  type SharedReplay,
   type SharedWant,
   SHARED_GAMES,
   VISIBILITIES,
@@ -22,6 +23,7 @@ import { useT } from '../../i18n';
 import { WantGrid } from '../cards/WantGrid';
 import { cardsImageLayout } from '../create/cardsImage';
 import { useCardsImage } from '../create/useCardsImage';
+import { ReplayGrid } from '../replays/ReplayGrid';
 import { FriendActions } from './FriendsPage';
 import { Segmented } from '../../components/Segmented';
 
@@ -76,7 +78,7 @@ function Profile({
   }
   if (!profile) return null;
 
-  const { history, deck, wants, relation } = profile;
+  const { history, replays, deck, wants, relation } = profile;
   return (
     <div className="profile">
       <header className="profile-head">
@@ -108,8 +110,9 @@ function Profile({
           )}
           {deck && <DeckSection deck={deck} />}
           {wants && (wants.length > 0 || isMe) && <WantsSection wants={wants} />}
+          {replays && replays.length > 0 && <ReplaysSection replays={replays} isMe={isMe} />}
           {history && <HistorySection history={history} />}
-          {!deck && !history && !wants?.length && (
+          {!deck && !history && !replays?.length && !wants?.length && (
             <Empty>{isMe ? t.profile.emptyPreview : t.profile.empty(profile.username)}</Empty>
           )}
         </div>
@@ -242,6 +245,33 @@ function WantsSection({ wants }: { wants: SharedWant[] }) {
         {wants.length > 0 && <span className="muted">{t.wants.cards(wants.length)}</span>}
       </div>
       {wants.length === 0 ? <p className="muted">{t.wants.none}</p> : <WantGrid wants={wants} />}
+    </section>
+  );
+}
+
+/** Cuántas repeticiones salen en un perfil sin pedir más. */
+const FEW_REPLAYS = 4;
+
+function ReplaysSection({ replays, isMe }: { replays: SharedReplay[]; isMe: boolean }) {
+  const t = useT();
+  const [all, setAll] = useState(false);
+  // Las de uno mismo se abren con el nombre del rival; las de otra persona, desde su perfil.
+  const entries = (all ? replays : replays.slice(0, FEW_REPLAYS)).map((replay) => ({
+    ...replay,
+    who: '',
+    to: isMe ? `/repeticiones/${replay.id}` : `/u/${replay.owner}/repeticiones/${replay.id}`,
+  }));
+  return (
+    <section className="card">
+      <div className="card-title-row">
+        <h2>{t.profile.parts.replays}</h2>
+        {!all && replays.length > FEW_REPLAYS && (
+          <button className="link" onClick={() => setAll(true)}>
+            {t.replay.showAll(replays.length)}
+          </button>
+        )}
+      </div>
+      <ReplayGrid entries={entries} />
     </section>
   );
 }

@@ -25,6 +25,7 @@ export const SECTIONS: Section[] = [
     links: [
       { to: '/partidas', label: 'history', end: true },
       { to: '/partidas/nueva', label: 'newGame' },
+      { to: '/repeticiones', label: 'replays' },
       { to: '/torneos', label: 'tournaments' },
       { to: '/estadisticas', label: 'stats' },
     ],

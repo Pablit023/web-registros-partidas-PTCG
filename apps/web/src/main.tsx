@@ -29,6 +29,8 @@ import { ProfilePage } from './modules/profiles/ProfilePage';
 import { ProfilesPage } from './modules/profiles/ProfilesPage';
 import { FriendsPage } from './modules/people/FriendsPage';
 import { PublicProfilePage } from './modules/people/PublicProfilePage';
+import { MyReplayPage, SharedReplayPage } from './modules/replays/ReplayPage';
+import { ReplaysPage } from './modules/replays/ReplaysPage';
 import { SettingsPage } from './modules/settings/SettingsPage';
 import { StatsPage } from './modules/games/StatsPage';
 import { TournamentPage } from './modules/games/TournamentPage';
@@ -55,6 +57,7 @@ const router = createBrowserRouter([
     element: <MaybeAccount />,
     children: [
       { path: '/u/:usuario', element: <PublicProfilePage /> },
+      { path: '/u/:usuario/repeticiones/:id', element: <SharedReplayPage /> },
       { path: '/privacidad', element: <PrivacyPage /> },
     ],
   },
@@ -68,6 +71,9 @@ const router = createBrowserRouter([
           { path: '/partidas', element: <HistoryPage /> },
           { path: '/partidas/nueva', element: <NewGamePage /> },
           { path: '/partidas/:id', element: <GamePage /> },
+          { path: '/repeticiones', element: <ReplaysPage /> },
+          { path: '/repeticiones/:id', element: <MyReplayPage /> },
+          { path: '/repeticiones/:usuario/:id', element: <SharedReplayPage /> },
           { path: '/mazos', element: <DecksPage /> },
           { path: '/meta', element: <MetaPage /> },
           { path: '/estadisticas', element: <StatsPage /> },
