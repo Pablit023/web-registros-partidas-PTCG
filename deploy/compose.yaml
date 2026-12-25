@@ -1,0 +1,91 @@
+# PokeHub en un servidor: la app, PostgreSQL, las copias de seguridad y Caddy, que pone el https.
+# Solo Caddy se ve desde internet. Cómo se usa: docs/alojamiento.md
+name: pokehub
+
+services:
+  app:
+    build: ..
+    image: pokehub:${VERSION:-local}
+    restart: unless-stopped
+    environment:
+      APP_URL: https://${DOMAIN:?pon DOMAIN en deploy/.env}
+      DATABASE_URL: postgres://pokehub:${POSTGRES_PASSWORD:?pon POSTGRES_PASSWORD en deploy/.env}@db:5432/pokehub
+      AUTH_SECRET: ${AUTH_SECRET:?pon AUTH_SECRET en deploy/.env}
+      SMTP_URL: ${SMTP_URL:?pon SMTP_URL en deploy/.env}
+      MAIL_FROM: ${MAIL_FROM:?pon MAIL_FROM en deploy/.env}
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+      # Delante solo está Caddy.
+      TRUST_PROXY: 1
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [web, datos]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    mem_limit: 768m
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pokehub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: pokehub
+    volumes: ['db:/var/lib/postgresql/data']
+    # Sin puertos: desde internet no se llega.
+    networks: [datos]
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U pokehub']
+      interval: 5s
+      retries: 20
+    logging: *logging
+
+  copias:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment: &postgres
+      PGHOST: db
+      PGUSER: pokehub
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: pokehub
+    volumes:
+      - ./copias:/copias
+      - ./copia.sh:/copia.sh:ro
+    entrypoint: ['sh', '-c', 'while true; do sh /copia.sh; sleep 86400 & wait $$!; done']
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [datos]
+    security_opt: ['no-new-privileges:true']
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on: [app]
+    networks: [web]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ['no-new-privileges:true']
+    logging: *logging
+
+networks:
+  web:
+  # Sin salida a internet.
+  datos:
+    internal: true
+
+volumes:
+  db:
+  caddy:
