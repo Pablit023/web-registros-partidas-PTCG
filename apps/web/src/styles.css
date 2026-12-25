@@ -2809,3 +2809,77 @@ summary {
     animation: none;
   }
 }
+
+/* Entrenador de manos */
+.hand-cards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 10.5rem));
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+.hand-cards li {
+  display: grid;
+  align-content: start;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.hand-cards .wanted .card-image,
+.card-tile.chosen .card-image {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.hand-status {
+  min-height: 1.6rem;
+}
+.hand-status p {
+  margin: 0.25rem 0;
+}
+.card-tile .goal-mark {
+  position: absolute;
+  top: 0.1rem;
+  left: 0.1rem;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+.hand-goal {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.hand-goal.active {
+  border-color: var(--accent);
+}
+.hand-goal p {
+  margin: 0.25rem 0;
+}
+.hand-min {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.hand-odds {
+  margin-top: 1rem;
+}
+.hand-odds th {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: inherit;
+}
+.hand-odds td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 700px) {
+  .hand-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

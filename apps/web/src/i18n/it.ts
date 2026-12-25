@@ -72,6 +72,7 @@ export const it: Messages = {
     friends: 'Amici',
     myProfile: 'Il mio profilo',
     replays: 'Replay',
+    hands: 'Allenatore di mani',
   },
   history: {
     title: 'Cronologia',
@@ -921,5 +922,49 @@ export const it: Messages = {
     ],
     turns: (n: number) => (n === 1 ? '1 turno' : `${n} turni`),
     showAll: (n: number) => `Mostra tutti e ${n}`,
+  },
+  hands: {
+    deck: 'Mazzo',
+    loading: 'Controllo quali Pokémon sono Base…',
+    tooSmall: (n: number) =>
+      `Questo mazzo ha ${n} carte. Ne servono almeno 13 per la mano e le carte Premio.`,
+    notSixty: (n: number) =>
+      `Questo mazzo ha ${n} carte, non 60: le percentuali valgono per quelle ${n}.`,
+    hand: 'Mano iniziale',
+    newHand: 'Nuova mano',
+    draw: 'Pesca una carta',
+    drawn: 'Pescate dopo',
+    left: (n: number) => (n === 1 ? 'Resta 1 carta nel mazzo' : `Restano ${n} carte nel mazzo`),
+    found: 'Hai quello che cerchi',
+    notFound: 'Non c’è quello che cerchi',
+    mulligans: (n: number) =>
+      n === 1
+        ? 'Prima c’è stato 1 mulligan: l’avversario può pescare 1 carta.'
+        : `Prima ci sono stati ${n} mulligan: l’avversario può pescare fino a ${n} carte.`,
+    prizes: 'Mostra le carte Premio',
+    looking: 'Quello che cerchi',
+    chooseHelp:
+      'Fai clic nel tuo mazzo sulle carte che vuoi vedere. Se ne scegli più di una, vale una qualsiasi.',
+    goal: (n: number) => `Condizione ${n}`,
+    atLeast: 'Almeno',
+    of: 'di',
+    addGoal: 'E inoltre…',
+    removeGoal: (n: number) => `Rimuovi la condizione ${n}`,
+    removeCard: (name: string) => `Rimuovi ${name}`,
+    inHand: 'Nella mano iniziale',
+    afterDraws: (n: number) =>
+      n === 1 ? 'Dopo aver pescato 1 carta' : `Dopo aver pescato ${n} carte`,
+    yourHands: (good: number, n: number) =>
+      `È uscito in ${good} ${good === 1 ? 'mano' : 'mani'} su ${n}`,
+    oddsHelp:
+      'È la percentuale esatta, contando solo le carte che peschi. Se una carta può cercare quello che vuoi, come Ultra Ball, aggiungila.',
+    mulliganOdds: 'Mulligan (mano senza Base)',
+    basicsCount: 'Pokémon Base',
+    yourDeck: 'Il tuo mazzo',
+    tileHelp: 'La percentuale indica quanto spesso esce almeno una copia nella mano iniziale.',
+    whichBasics: 'Quali Pokémon sono Base',
+    unknownBasics: (names: string) =>
+      `Non si sa se sono Base: ${names}. Selezionali qui se lo sono.`,
+    noBasics: 'Senza Pokémon Base non si può iniziare una partita.',
   },
 };

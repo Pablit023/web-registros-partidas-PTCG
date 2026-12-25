@@ -84,6 +84,9 @@ export function DecksPage() {
                     <DeckCards deck={deck} />
                     <DeckNeeds deck={deck} />
                     <p className="row-actions">
+                      <Link className="button" to={`/manos?mazo=${deck.id}`}>
+                        {t.nav.hands}
+                      </Link>
                       <Link className="button" to={`/imagenes?mazo=${deck.id}`}>
                         {t.create.image}
                       </Link>

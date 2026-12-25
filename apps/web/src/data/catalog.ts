@@ -154,6 +154,11 @@ export function loadKind(kind: CardKind): Promise<Set<string>> {
   return idsOf(`en/cards?${filter}=eq:${kind}`);
 }
 
+/** Los Pokémon Básicos, los únicos con los que se puede empezar una partida. */
+export function loadBasics(): Promise<Set<string>> {
+  return idsOf('en/cards?stage=eq:Basic');
+}
+
 /** Las rarezas, con el nombre que les da TCGdex en ese idioma. */
 export function loadRarities(language: Language): Promise<string[]> {
   return saved('lists', `${language}/rarities`, CATALOG_AGE, async () =>

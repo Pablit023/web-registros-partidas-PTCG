@@ -74,6 +74,7 @@ export const es = {
     friends: 'Amigos',
     myProfile: 'Mi perfil',
     replays: 'Repeticiones',
+    hands: 'Entrenador de manos',
   },
   history: {
     title: 'Historial',
@@ -917,6 +918,50 @@ export const es = {
     ],
     turns: (n: number) => (n === 1 ? '1 turno' : `${n} turnos`),
     showAll: (n: number) => `Ver las ${n}`,
+  },
+  hands: {
+    deck: 'Mazo',
+    loading: 'Mirando qué Pokémon son Básicos…',
+    tooSmall: (n: number) =>
+      `Este mazo tiene ${n} cartas. Hacen falta al menos 13 para la mano y los Premios.`,
+    notSixty: (n: number) =>
+      `Este mazo tiene ${n} cartas, no 60: los porcentajes son para esas ${n}.`,
+    hand: 'Mano inicial',
+    newHand: 'Nueva mano',
+    draw: 'Robar una carta',
+    drawn: 'Robadas después',
+    left: (n: number) =>
+      n === 1 ? 'Queda 1 carta en la baraja' : `Quedan ${n} cartas en la baraja`,
+    found: 'Tienes lo que buscas',
+    notFound: 'No sale lo que buscas',
+    mulligans: (n: number) =>
+      n === 1
+        ? 'Antes hubo 1 mulligan: el rival puede robar 1 carta.'
+        : `Antes hubo ${n} mulligans: el rival puede robar hasta ${n} cartas.`,
+    prizes: 'Ver los Premios',
+    looking: 'Lo que buscas',
+    chooseHelp:
+      'Pulsa en tu mazo las cartas que quieres ver. Si eliges varias, vale cualquiera de ellas.',
+    goal: (n: number) => `Condición ${n}`,
+    atLeast: 'Al menos',
+    of: 'de',
+    addGoal: 'Y además…',
+    removeGoal: (n: number) => `Quitar la condición ${n}`,
+    removeCard: (name: string) => `Quitar ${name}`,
+    inHand: 'En la mano inicial',
+    afterDraws: (n: number) => (n === 1 ? 'Tras robar 1 carta' : `Tras robar ${n} cartas`),
+    yourHands: (good: number, n: number) =>
+      `Ha salido en ${good} de ${n} ${n === 1 ? 'mano' : 'manos'}`,
+    oddsHelp:
+      'Es el porcentaje exacto, solo con las cartas que robas. Si una carta te busca lo que quieres, como Ultra Ball, añádela también.',
+    mulliganOdds: 'Mulligan (mano sin Básicos)',
+    basicsCount: 'Pokémon Básicos',
+    yourDeck: 'Tu mazo',
+    tileHelp: 'El porcentaje es lo que sale al menos una copia en la mano inicial.',
+    whichBasics: 'Qué Pokémon son Básicos',
+    unknownBasics: (names: string) =>
+      `No se ha podido saber si son Básicos: ${names}. Márcalos aquí si lo son.`,
+    noBasics: 'Sin ningún Pokémon Básico no se puede empezar una partida.',
   },
 };
 

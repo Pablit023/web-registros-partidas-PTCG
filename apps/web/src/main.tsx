@@ -21,6 +21,7 @@ import { ProxiesPage } from './modules/create/ProxiesPage';
 import { SearchPage } from './modules/cards/SearchPage';
 import { HomePage } from './modules/home/HomePage';
 import { DecksPage } from './modules/decks/DecksPage';
+import { HandsPage } from './modules/decks/HandsPage';
 import { GamePage } from './modules/games/GamePage';
 import { HistoryPage } from './modules/games/HistoryPage';
 import { MetaPage } from './modules/games/MetaPage';
@@ -75,6 +76,7 @@ const router = createBrowserRouter([
           { path: '/repeticiones/:id', element: <MyReplayPage /> },
           { path: '/repeticiones/:usuario/:id', element: <SharedReplayPage /> },
           { path: '/mazos', element: <DecksPage /> },
+          { path: '/manos', element: <HandsPage /> },
           { path: '/meta', element: <MetaPage /> },
           { path: '/estadisticas', element: <StatsPage /> },
           { path: '/torneos', element: <TournamentsPage /> },

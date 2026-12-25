@@ -72,6 +72,7 @@ export const fr: Messages = {
     friends: 'Amis',
     myProfile: 'Mon profil',
     replays: 'Replays',
+    hands: 'Entraîneur de mains',
   },
   history: {
     title: 'Historique',
@@ -928,5 +929,51 @@ export const fr: Messages = {
     ],
     turns: (n: number) => (n > 1 ? `${n} tours` : `${n} tour`),
     showAll: (n: number) => `Voir les ${n}`,
+  },
+  hands: {
+    deck: 'Deck',
+    loading: 'Recherche des Pokémon de base…',
+    tooSmall: (n: number) =>
+      `Ce deck a ${n} cartes. Il en faut au moins 13 pour la main et les cartes Récompense.`,
+    notSixty: (n: number) =>
+      `Ce deck a ${n} cartes, pas 60 : les pourcentages valent pour ces ${n}.`,
+    hand: 'Main de départ',
+    newHand: 'Nouvelle main',
+    draw: 'Piocher une carte',
+    drawn: 'Piochées ensuite',
+    left: (n: number) =>
+      n === 1 ? 'Il reste 1 carte dans le deck' : `Il reste ${n} cartes dans le deck`,
+    found: 'Tu as ce que tu cherches',
+    notFound: 'Ce que tu cherches n’est pas là',
+    mulligans: (n: number) =>
+      n === 1
+        ? 'Il y a eu 1 mulligan avant : l’adversaire peut piocher 1 carte.'
+        : `Il y a eu ${n} mulligans avant : l’adversaire peut piocher jusqu’à ${n} cartes.`,
+    prizes: 'Voir les cartes Récompense',
+    looking: 'Ce que tu cherches',
+    chooseHelp:
+      'Clique dans ton deck sur les cartes que tu veux voir. Si tu en choisis plusieurs, n’importe laquelle compte.',
+    goal: (n: number) => `Condition ${n}`,
+    atLeast: 'Au moins',
+    of: 'de',
+    addGoal: 'Et aussi…',
+    removeGoal: (n: number) => `Supprimer la condition ${n}`,
+    removeCard: (name: string) => `Retirer ${name}`,
+    inHand: 'Dans la main de départ',
+    afterDraws: (n: number) =>
+      n === 1 ? 'Après avoir pioché 1 carte' : `Après avoir pioché ${n} cartes`,
+    yourHands: (good: number, n: number) =>
+      `C’est sorti dans ${good} ${n === 1 ? 'main' : 'mains'} sur ${n}`,
+    oddsHelp:
+      'C’est le pourcentage exact, avec seulement les cartes piochées. Si une carte peut chercher ce que tu veux, comme Hyper Ball, ajoute-la aussi.',
+    mulliganOdds: 'Mulligan (main sans Pokémon de base)',
+    basicsCount: 'Pokémon de base',
+    yourDeck: 'Ton deck',
+    tileHelp:
+      'Le pourcentage indique la fréquence d’au moins un exemplaire dans la main de départ.',
+    whichBasics: 'Quels Pokémon sont de base',
+    unknownBasics: (names: string) =>
+      `Impossible de savoir si ce sont des Pokémon de base : ${names}. Coche-les ici si c’est le cas.`,
+    noBasics: 'Impossible de commencer une partie sans Pokémon de base.',
   },
 };

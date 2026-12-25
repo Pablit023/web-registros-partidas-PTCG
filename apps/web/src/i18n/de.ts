@@ -72,6 +72,7 @@ export const de: Messages = {
     friends: 'Freunde',
     myProfile: 'Mein Profil',
     replays: 'Wiederholungen',
+    hands: 'Handtrainer',
   },
   history: {
     title: 'Verlauf',
@@ -914,5 +915,48 @@ export const de: Messages = {
     ],
     turns: (n: number) => (n === 1 ? '1 Zug' : `${n} Züge`),
     showAll: (n: number) => `Alle ${n} zeigen`,
+  },
+  hands: {
+    deck: 'Deck',
+    loading: 'Prüfe, welche Pokémon Basis-Pokémon sind…',
+    tooSmall: (n: number) =>
+      `Dieses Deck hat ${n} Karten. Für Hand und Preiskarten braucht es mindestens 13.`,
+    notSixty: (n: number) =>
+      `Dieses Deck hat ${n} statt 60 Karten: Die Prozentwerte gelten für diese ${n}.`,
+    hand: 'Starthand',
+    newHand: 'Neue Hand',
+    draw: 'Karte ziehen',
+    drawn: 'Danach gezogen',
+    left: (n: number) => (n === 1 ? 'Noch 1 Karte im Deck' : `Noch ${n} Karten im Deck`),
+    found: 'Du hast, was du suchst',
+    notFound: 'Das Gesuchte ist nicht dabei',
+    mulligans: (n: number) =>
+      n === 1
+        ? 'Davor gab es 1 Mulligan: Dein Gegner darf 1 Karte ziehen.'
+        : `Davor gab es ${n} Mulligans: Dein Gegner darf bis zu ${n} Karten ziehen.`,
+    prizes: 'Preiskarten ansehen',
+    looking: 'Was du suchst',
+    chooseHelp:
+      'Klicke in deinem Deck auf die Karten, die du sehen willst. Bei mehreren zählt jede davon.',
+    goal: (n: number) => `Bedingung ${n}`,
+    atLeast: 'Mindestens',
+    of: 'von',
+    addGoal: 'Und außerdem…',
+    removeGoal: (n: number) => `Bedingung ${n} entfernen`,
+    removeCard: (name: string) => `${name} entfernen`,
+    inHand: 'Auf der Starthand',
+    afterDraws: (n: number) => (n === 1 ? 'Nach 1 gezogenen Karte' : `Nach ${n} gezogenen Karten`),
+    yourHands: (good: number, n: number) =>
+      `Kam in ${good} von ${n} ${n === 1 ? 'Hand' : 'Händen'} vor`,
+    oddsHelp:
+      'Das ist der genaue Prozentwert, nur mit den gezogenen Karten. Wenn eine Karte das Gewünschte suchen kann, wie Hyperball, füge sie auch hinzu.',
+    mulliganOdds: 'Mulligan (Hand ohne Basis-Pokémon)',
+    basicsCount: 'Basis-Pokémon',
+    yourDeck: 'Dein Deck',
+    tileHelp: 'Der Prozentwert zeigt, wie oft mindestens ein Exemplar auf der Starthand ist.',
+    whichBasics: 'Welche Pokémon Basis-Pokémon sind',
+    unknownBasics: (names: string) =>
+      `Unklar, ob das Basis-Pokémon sind: ${names}. Markiere sie hier, falls ja.`,
+    noBasics: 'Ohne Basis-Pokémon kann kein Spiel beginnen.',
   },
 };

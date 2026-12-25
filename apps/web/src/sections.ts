@@ -34,6 +34,7 @@ export const SECTIONS: Section[] = [
     id: 'decks',
     links: [
       { to: '/mazos', label: 'decks' },
+      { to: '/manos', label: 'hands' },
       { to: '/meta', label: 'meta' },
     ],
   },

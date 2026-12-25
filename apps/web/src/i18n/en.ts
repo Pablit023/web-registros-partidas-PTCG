@@ -72,6 +72,7 @@ export const en: Messages = {
     friends: 'Friends',
     myProfile: 'My profile',
     replays: 'Replays',
+    hands: 'Hand trainer',
   },
   history: {
     title: 'History',
@@ -911,5 +912,48 @@ export const en: Messages = {
     ],
     turns: (n: number) => (n === 1 ? '1 turn' : `${n} turns`),
     showAll: (n: number) => `Show all ${n}`,
+  },
+  hands: {
+    deck: 'Deck',
+    loading: 'Checking which Pokémon are Basic…',
+    tooSmall: (n: number) =>
+      `This deck has ${n} cards. It takes at least 13 for the hand and the Prize cards.`,
+    notSixty: (n: number) =>
+      `This deck has ${n} cards, not 60: the percentages are for those ${n}.`,
+    hand: 'Opening hand',
+    newHand: 'New hand',
+    draw: 'Draw a card',
+    drawn: 'Drawn afterwards',
+    left: (n: number) => (n === 1 ? '1 card left in the deck' : `${n} cards left in the deck`),
+    found: 'You have what you are looking for',
+    notFound: 'What you are looking for is not here',
+    mulligans: (n: number) =>
+      n === 1
+        ? 'There was 1 mulligan first: your opponent may draw 1 card.'
+        : `There were ${n} mulligans first: your opponent may draw up to ${n} cards.`,
+    prizes: 'Show the Prize cards',
+    looking: 'What you are looking for',
+    chooseHelp:
+      'Click the cards you want to see in your deck. If you choose several, any of them counts.',
+    goal: (n: number) => `Condition ${n}`,
+    atLeast: 'At least',
+    of: 'of',
+    addGoal: 'And also…',
+    removeGoal: (n: number) => `Remove condition ${n}`,
+    removeCard: (name: string) => `Remove ${name}`,
+    inHand: 'In the opening hand',
+    afterDraws: (n: number) => (n === 1 ? 'After drawing 1 card' : `After drawing ${n} cards`),
+    yourHands: (good: number, n: number) =>
+      `It came up in ${good} of ${n} ${n === 1 ? 'hand' : 'hands'}`,
+    oddsHelp:
+      'This is the exact percentage, counting only the cards you draw. If a card can search for what you want, like Ultra Ball, add it too.',
+    mulliganOdds: 'Mulligan (no Basic in hand)',
+    basicsCount: 'Basic Pokémon',
+    yourDeck: 'Your deck',
+    tileHelp: 'The percentage is how often at least one copy is in the opening hand.',
+    whichBasics: 'Which Pokémon are Basic',
+    unknownBasics: (names: string) =>
+      `Could not tell whether these are Basic: ${names}. Check them here if they are.`,
+    noBasics: 'A game cannot start without a Basic Pokémon.',
   },
 };
