@@ -156,7 +156,7 @@ function readVariant(value: unknown): CardVariant | null {
   if (exact) return exact;
   if (/reverse/.test(text)) return 'reverse';
   if (/1st|first/.test(text)) return 'firstEdition';
-  if (/^(non|no)(foil|holo)|regular|normal/.test(text)) return 'normal';
+  if (/^(non|no)(foil|holo)/.test(text) || /regular|normal/.test(text)) return 'normal';
   return /holo|foil/.test(text) ? 'holo' : null;
 }
 
