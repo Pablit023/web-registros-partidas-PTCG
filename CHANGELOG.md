@@ -7,6 +7,21 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.40] - 2026-12-25
+
+### Added
+
+- _Buscar cartas_ empieza por las expansiones, con su logotipo, agrupadas por bloques y de la más nueva a la más antigua. Al entrar en una salen sus cartas, y se ve cuántas tienes de ella. Al escribir o elegir un filtro se busca en todas, como antes.
+- En el perfil, el mazo actual sale en una imagen con sus cartas, hecha como las de _Imágenes_, en vez de en una lista.
+
+### Changed
+
+- El área de Cartas se abre en _Colección_.
+
+### Fixed
+
+- Al volver a pulsar _Buscar cartas_ con algo escrito, el buscador se vacía.
+
 ## [0.0.39] - 2026-12-25
 
 ### Changed
