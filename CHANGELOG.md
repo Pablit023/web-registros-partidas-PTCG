@@ -7,6 +7,14 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.43] - 2026-12-25
+
+### Added
+
+- _Añadir varias_, en _Colección_ y en cada expansión: marca todas las cartas de una expansión de golpe, solo las que te faltan, las que pulses o las que escribas por su número (`1-20, 45, 130`).
+- También se puede pegar una lista, como la de un mazo de TCG Live. Vale una carta por su expansión y número o solo por su nombre; si tiene varias ediciones, se elige cuál es.
+- Todo se añade junto, con la variante, el idioma y el estado que elijas, y se puede deshacer. Si buscabas alguna, se ofrece quitarla de los wants.
+
 ## [0.0.42] - 2026-12-25
 
 ### Added
