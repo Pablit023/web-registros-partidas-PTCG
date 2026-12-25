@@ -1009,4 +1009,29 @@ export const it: Messages = {
     wanted: (n: number) =>
       n === 1 ? 'Togli dai wants quella che cercavi' : `Togli dai wants le ${n} che cercavi`,
   },
+  importCards: {
+    export: 'Esporta',
+    import: 'Importa',
+    fileName: 'collezione-pokemon',
+    title: 'Importa la collezione',
+    help: 'Scegli un file JSON: uno esportato da qui, una copia di sicurezza o quello di un’altra app. Prima di aggiungere qualcosa vedrai quali carte contiene.',
+    choose: 'Scegli file',
+    reading: 'Lettura del file…',
+    noCards: 'In questo file non ci sono carte leggibili.',
+    tooBig: 'Il file è troppo grande: al massimo 20 MB.',
+    allFound: 'Tutte le carte sono state trovate.',
+    notFound: (n: number) => `Non trovate (${n}). Non vengono importate:`,
+    andMore: (n: number) => `e altre ${n}`,
+    mode: 'Cosa fare con quello che hai già',
+    sum: 'Aggiungerle alla mia collezione',
+    replace: 'Sostituire la mia collezione',
+    sumHelp: 'Se il file contiene carte che hai già, le copie si sommano.',
+    replaceHelp: (n: number) =>
+      `Resterà solo il contenuto del file: vengono tolte le ${n} copie che hai ora.`,
+    defaults: 'Quello che il file non dice viene importato così:',
+    confirmReplace: (n: number) =>
+      `Sostituire la tua collezione? Le ${n} copie che hai ora verranno tolte e resteranno solo quelle del file.`,
+    replaceWith: (n: number) => `Lascia solo queste ${n} copie`,
+    replaced: (n: number) => `La tua collezione ha ora le ${n} copie del file.`,
+  },
 };

@@ -16,6 +16,7 @@ import { SignUpPage } from './modules/account/SignUpPage';
 import { AddManyPage } from './modules/cards/AddManyPage';
 import { CardPage } from './modules/cards/CardPage';
 import { CollectionPage } from './modules/cards/CollectionPage';
+import { ImportPage } from './modules/cards/ImportPage';
 import { WantsPage } from './modules/cards/WantsPage';
 import { ImagesPage } from './modules/create/ImagesPage';
 import { ProxiesPage } from './modules/create/ProxiesPage';
@@ -85,6 +86,7 @@ const router = createBrowserRouter([
           { path: '/cartas', element: <SearchPage /> },
           { path: '/cartas/:id', element: <CardPage /> },
           { path: '/coleccion', element: <CollectionPage /> },
+          { path: '/coleccion/importar', element: <ImportPage /> },
           { path: '/coleccion/anadir', element: <AddManyPage /> },
           { path: '/wants', element: <WantsPage /> },
           { path: '/imagenes', element: <ImagesPage /> },

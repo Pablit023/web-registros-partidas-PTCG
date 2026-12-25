@@ -2,7 +2,12 @@
 // así que lo que se ve en pantalla es siempre lo que está guardado. Si la API no responde, el cambio no
 // se hace y la pantalla lo dice.
 
-import { collectionId, type CollectionKey, MAX_QUANTITY } from '@pokehub/domain/collection';
+import {
+  collectionId,
+  type CollectionItem,
+  type CollectionKey,
+  MAX_QUANTITY,
+} from '@pokehub/domain/collection';
 import { newProfile, profileId } from '@pokehub/domain/profiles';
 import {
   type AccountSettings,
@@ -375,27 +380,68 @@ export function addToCollection(key: CollectionKey, copies: number): Promise<voi
 export interface Copies {
   key: CollectionKey;
   copies: number;
+  /** Cuándo se consiguieron, si se sabe. Un montón que ya estaba conserva su fecha. */
+  addedAt?: string | null;
 }
+
+/** Junta las copias iguales en un solo montón. */
+function mergeCopies(added: Copies[]): Map<string, Copies> {
+  const merged = new Map<string, Copies>();
+  for (const one of added) {
+    const id = collectionId(one.key);
+    const known = merged.get(id);
+    merged.set(id, known ? { ...known, copies: known.copies + one.copies } : one);
+  }
+  return merged;
+}
+
+const pileOf = ({ key, copies, addedAt }: Copies, now: string): CollectionItem => {
+  const { cardId, variant, language, condition } = key;
+  return {
+    id: collectionId(key),
+    cardId,
+    variant,
+    language,
+    condition,
+    quantity: Math.min(copies, MAX_QUANTITY),
+    addedAt: addedAt ?? now,
+  };
+};
 
 /** Suma copias de muchas cartas a la vez (o las quita, con números negativos). */
 export function addManyToCollection(added: Copies[]): Promise<void> {
   return change(async () => {
-    const merged = new Map<string, Copies>();
-    for (const { key, copies } of added) {
-      const id = collectionId(key);
-      merged.set(id, { key, copies: (merged.get(id)?.copies ?? 0) + copies });
-    }
+    const merged = mergeCopies(added);
     const known = await db.collection.bulkGet([...merged.keys()]);
     const now = new Date().toISOString();
-    return [...merged].flatMap(([id, { key, copies }], index): Change[] => {
+    return [...merged].flatMap(([id, one], index): Change[] => {
       const before = known[index];
-      const quantity = Math.min((before?.quantity ?? 0) + copies, MAX_QUANTITY);
-      if (quantity <= 0) return before ? [{ op: 'delete', table: 'collection', id }] : [];
-      const { cardId, variant, language, condition } = key;
-      const addedAt = before?.addedAt ?? now;
-      const value = { id, cardId, variant, language, condition, quantity, addedAt };
-      return [{ op: 'put', table: 'collection', value }];
+      const copies = (before?.quantity ?? 0) + one.copies;
+      if (copies <= 0) return before ? [{ op: 'delete', table: 'collection', id }] : [];
+      const addedAt = before?.addedAt ?? one.addedAt;
+      return [{ op: 'put', table: 'collection', value: pileOf({ ...one, copies, addedAt }, now) }];
     });
+  });
+}
+
+/** Deja en la colección solo estas copias. */
+export function replaceCollection(copies: Copies[]): Promise<void> {
+  return change(async () => {
+    const merged = mergeCopies(copies);
+    const now = new Date().toISOString();
+    const known = new Map((await db.collection.toArray()).map((item) => [item.id, item]));
+    // Lo que sobra se borra al final: si algo falla a medias, no se ha perdido nada.
+    return [
+      ...[...merged].flatMap(([id, one]): Change[] => {
+        const before = known.get(id);
+        const value = pileOf({ ...one, addedAt: one.addedAt ?? before?.addedAt }, now);
+        const same = before?.quantity === value.quantity && before.addedAt === value.addedAt;
+        return same ? [] : [{ op: 'put', table: 'collection', value }];
+      }),
+      ...[...known.keys()]
+        .filter((id) => !merged.has(id))
+        .map((id): Change => ({ op: 'delete', table: 'collection', id })),
+    ];
   });
 }
 

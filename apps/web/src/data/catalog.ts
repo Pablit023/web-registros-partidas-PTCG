@@ -120,6 +120,7 @@ export function loadCatalog(language: Language): Promise<Catalog> {
       .map((set) => ({
         id: set.id,
         name: translatedSets.get(set.id)?.name ?? set.name,
+        englishName: set.name,
         total: set.cardCount?.total ?? 0,
         logo: setLogo(set.id, language, tcgdexLogo),
       }));

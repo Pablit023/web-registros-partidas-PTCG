@@ -19,6 +19,7 @@ import {
   fulfilWants,
   openAccount,
   refreshAccount,
+  replaceCollection,
   saveGame,
   savePlayerName,
   setCurrentDeck,
@@ -269,6 +270,29 @@ describe('colección', () => {
       [card.cardId, 4],
     ]);
     await addManyToCollection(added.map(({ key, copies }) => ({ key, copies: -copies })));
+    expect(await db.collection.toArray()).toEqual(before);
+  });
+
+  it('sustituye toda la colección y se puede volver a la de antes', async () => {
+    await addToCollection(card, 3);
+    await addToCollection({ ...card, cardId: 'sv06-128' }, 1);
+    const before = await db.collection.toArray();
+    server.changes = [];
+    const addedAt = '2025-01-02T03:04:05.000Z';
+    await replaceCollection([
+      { key: { ...card, cardId: 'sv01-001' }, copies: 2, addedAt },
+      { key: card, copies: 1 },
+      { key: card, copies: 2 },
+    ]);
+    // La que no cambia no se vuelve a guardar, y lo que sobra se borra al final.
+    expect(server.changes.map(({ op }) => op)).toEqual(['put', 'delete']);
+    expect(await db.collection.toArray()).toEqual([
+      expect.objectContaining({ cardId: 'sv01-001', quantity: 2, addedAt }),
+      before.find((item) => item.cardId === card.cardId),
+    ]);
+    await replaceCollection(
+      before.map((item) => ({ key: item, copies: item.quantity, addedAt: item.addedAt })),
+    );
     expect(await db.collection.toArray()).toEqual(before);
   });
 

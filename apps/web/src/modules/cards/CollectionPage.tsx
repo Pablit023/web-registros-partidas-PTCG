@@ -1,5 +1,6 @@
 import type { Catalog } from '@pokehub/domain/catalog';
 import type { CollectionItem } from '@pokehub/domain/collection';
+import { exportCollection } from '@pokehub/domain/collectionFile';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { TcgdexFailed } from '../../components/CardBrowser';
@@ -7,6 +8,7 @@ import { CatalogTile } from '../../components/CatalogTile';
 import { Empty, PageHeader, Tile } from '../../components/ui';
 import { loadValues, useCatalog } from '../../data/catalog';
 import { useCollection } from '../../data/hooks';
+import { downloadJson } from '../../download';
 import { useT } from '../../i18n';
 import { cardPath } from './cardPath';
 import { formatMoney } from './money';
@@ -24,6 +26,14 @@ export function CollectionPage() {
   return (
     <>
       <PageHeader title={t.nav.collection}>
+        {items.length > 0 && (
+          <button onClick={() => exportToFile(items, catalog.data, t.importCards.fileName)}>
+            {t.importCards.export}
+          </button>
+        )}
+        <Link className="button" to="/coleccion/importar">
+          {t.importCards.import}
+        </Link>
         <Link className="button" to="/coleccion/anadir">
           {t.addMany.title}
         </Link>
@@ -35,7 +45,8 @@ export function CollectionPage() {
       {items.length === 0 ? (
         <Empty>
           {t.collection.empty} <Link to="/cartas">{t.nav.cards}</Link> ·{' '}
-          <Link to="/coleccion/anadir">{t.addMany.title}</Link>
+          <Link to="/coleccion/anadir">{t.addMany.title}</Link> ·{' '}
+          <Link to="/coleccion/importar">{t.importCards.import}</Link>
         </Empty>
       ) : catalog.failed ? (
         <TcgdexFailed onRetry={catalog.retry} />
@@ -48,6 +59,11 @@ export function CollectionPage() {
       )}
     </>
   );
+}
+
+function exportToFile(items: CollectionItem[], catalog: Catalog | undefined, name: string) {
+  const file = exportCollection(items, catalog, new Date().toISOString());
+  downloadJson(file, `${name}-${file.exportedAt.slice(0, 10)}.json`);
 }
 
 function Collection({ items, catalog }: { items: CollectionItem[]; catalog: Catalog }) {

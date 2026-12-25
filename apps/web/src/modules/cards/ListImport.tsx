@@ -117,12 +117,12 @@ export function ListImport({
   );
 }
 
-function FoundRow({
+export function FoundRow({
   row,
   catalog,
   onChange,
 }: {
-  row: ListRow;
+  row: Omit<ListRow, 'line'>;
   catalog: Catalog;
   onChange: (changes: Partial<ListRow>) => void;
 }) {

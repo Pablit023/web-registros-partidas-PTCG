@@ -1,23 +1,14 @@
-import { type SetVariants, variantFor } from '@pokehub/domain/cardList';
 import type { Catalog } from '@pokehub/domain/catalog';
-import {
-  CARD_CONDITIONS,
-  CARD_LANGUAGES,
-  type CardCondition,
-  type CardLanguage,
-  type CardVariant,
-} from '@pokehub/domain/collection';
 import { useState } from 'react';
 import { ApiError } from '../../data/api';
-import { loadSetVariants } from '../../data/catalog';
 import { useWants } from '../../data/hooks';
 import { addManyToCollection, type Copies, fulfilWants } from '../../data/store';
-import { getLanguage, useT } from '../../i18n';
+import { useT } from '../../i18n';
+import { CopyOptions } from './CopyOptions';
+import { keyFor, usualOptions, variantsOfSets } from './copyKeys';
 
 /** Cuántas copias se van a añadir de cada carta, por su id. */
 export type Chosen = ReadonlyMap<string, number>;
-
-const VARIANTS = ['normal', 'holo', 'reverse'] as const satisfies CardVariant[];
 
 interface Done {
   added: Copies[];
@@ -40,9 +31,7 @@ export function AddPanel({
 }) {
   const t = useT();
   const wants = useWants();
-  const [variant, setVariant] = useState<CardVariant | ''>('');
-  const [language, setLanguage] = useState<CardLanguage>(getLanguage());
-  const [condition, setCondition] = useState<CardCondition>('NM');
+  const [options, setOptions] = useState(usualOptions);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const [done, setDone] = useState<Done | null>(null);
@@ -54,20 +43,10 @@ export function AddPanel({
     setFailed(false);
     setDone(null);
     try {
-      const setIds = [...new Set([...cards.keys()].map((id) => catalog.get(id)?.setId ?? ''))];
-      const known = new Map<string, SetVariants>(
-        await Promise.all(
-          setIds.filter(Boolean).map(async (id) => [id, await loadSetVariants(id)] as const),
-        ),
-      );
-      const added = [...cards].map(([cardId, quantity]) => ({
-        key: {
-          cardId,
-          variant: variantFor(cardId, variant || null, known.get(catalog.get(cardId)?.setId ?? '')),
-          language,
-          condition,
-        },
-        copies: quantity,
+      const known = await variantsOfSets([...cards.keys()], catalog);
+      const added = [...cards].map(([cardId, copies]) => ({
+        key: keyFor(cardId, options, known),
+        copies,
       }));
       await addManyToCollection(added);
       const wanted = new Map([...cards].filter(([id]) => wants?.some((want) => want.id === id)));
@@ -102,47 +81,7 @@ export function AddPanel({
           t.addMany.count(cards.size, copies)
         )}
       </p>
-      <details>
-        <summary>
-          {[
-            variant === '' ? t.addMany.usual : t.collection.variants[variant],
-            t.collection.languages[language],
-            t.collection.conditions[condition],
-          ].join(' · ')}
-        </summary>
-        <label className="field">
-          {t.collection.variant}
-          <select value={variant} onChange={(e) => setVariant(e.target.value as CardVariant | '')}>
-            <option value="">{t.addMany.usual}</option>
-            {VARIANTS.map((one) => (
-              <option key={one} value={one}>
-                {t.collection.variants[one]}
-              </option>
-            ))}
-          </select>
-          {variant !== '' && <span className="muted">{t.addMany.variantHelp}</span>}
-        </label>
-        <label className="field">
-          {t.settings.language}
-          <select value={language} onChange={(e) => setLanguage(e.target.value as CardLanguage)}>
-            {CARD_LANGUAGES.map((one) => (
-              <option key={one} value={one}>
-                {t.collection.languages[one]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          {t.collection.condition}
-          <select value={condition} onChange={(e) => setCondition(e.target.value as CardCondition)}>
-            {CARD_CONDITIONS.map((one) => (
-              <option key={one} value={one}>
-                {one} · {t.collection.conditions[one]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </details>
+      <CopyOptions value={options} onChange={setOptions} />
       {copies > 0 && (
         <button className="primary" disabled={busy} onClick={() => void add()}>
           {busy ? t.addMany.adding : t.addMany.add(copies)}

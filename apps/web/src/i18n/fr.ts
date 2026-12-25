@@ -1020,4 +1020,29 @@ export const fr: Messages = {
         ? 'Retirer des wants celle que tu cherchais'
         : `Retirer des wants les ${n} que tu cherchais`,
   },
+  importCards: {
+    export: 'Exporter',
+    import: 'Importer',
+    fileName: 'collection-pokemon',
+    title: 'Importer la collection',
+    help: 'Choisis un fichier JSON : un export d’ici, une sauvegarde ou celui d’une autre app. Avant d’ajouter quoi que ce soit, tu verras quelles cartes il contient.',
+    choose: 'Choisir un fichier',
+    reading: 'Lecture du fichier…',
+    noCards: 'Il n’y a pas de cartes lisibles dans ce fichier.',
+    tooBig: 'Le fichier est trop gros : 20 Mo maximum.',
+    allFound: 'Toutes les cartes ont été trouvées.',
+    notFound: (n: number) => `Introuvables (${n}). Elles ne sont pas importées :`,
+    andMore: (n: number) => `et ${n} de plus`,
+    mode: 'Que faire de ce que tu as déjà',
+    sum: 'Les ajouter à ma collection',
+    replace: 'Remplacer ma collection',
+    sumHelp: 'Si le fichier contient des cartes que tu as déjà, les exemplaires s’additionnent.',
+    replaceHelp: (n: number) =>
+      `Il ne restera que le contenu du fichier : tes ${n} exemplaires actuels sont retirés.`,
+    defaults: 'Ce que le fichier ne précise pas est importé ainsi :',
+    confirmReplace: (n: number) =>
+      `Remplacer ta collection ? Tes ${n} exemplaires actuels seront retirés et il ne restera que ceux du fichier.`,
+    replaceWith: (n: number) => `Garder seulement ces ${n} exemplaires`,
+    replaced: (n: number) => `Ta collection a maintenant les ${n} exemplaires du fichier.`,
+  },
 };

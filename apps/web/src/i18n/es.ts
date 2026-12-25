@@ -1003,6 +1003,31 @@ export const es = {
     wanted: (n: number) =>
       n === 1 ? 'Quitar de wants la que buscabas' : `Quitar de wants las ${n} que buscabas`,
   },
+  importCards: {
+    export: 'Exportar',
+    import: 'Importar',
+    fileName: 'coleccion-pokemon',
+    title: 'Importar la colección',
+    help: 'Elige un archivo JSON: el que has exportado de aquí, una copia de seguridad o el de otra app. Antes de añadir nada verás qué cartas trae.',
+    choose: 'Elegir archivo',
+    reading: 'Leyendo el archivo…',
+    noCards: 'En este archivo no hay cartas que se puedan leer.',
+    tooBig: 'El archivo es demasiado grande: como mucho, 20 MB.',
+    allFound: 'Se han encontrado todas las cartas.',
+    notFound: (n: number) => `Sin encontrar (${n}). No se importan:`,
+    andMore: (n: number) => `y ${n} más`,
+    mode: 'Qué hacer con lo que ya tienes',
+    sum: 'Sumarlas a mi colección',
+    replace: 'Sustituir mi colección',
+    sumHelp: 'Si el archivo trae cartas que ya tienes, sus copias se suman.',
+    replaceHelp: (n: number) =>
+      `Solo quedará lo del archivo: se quitan las ${n} copias que tienes ahora.`,
+    defaults: 'Lo que el archivo no diga se importa así:',
+    confirmReplace: (n: number) =>
+      `¿Sustituir tu colección? Se quitarán las ${n} copias que tienes ahora y quedarán solo las del archivo.`,
+    replaceWith: (n: number) => `Dejar solo estas ${n} copias`,
+    replaced: (n: number) => `Tu colección tiene ahora las ${n} copias del archivo.`,
+  },
 };
 
 export type Messages = typeof es;

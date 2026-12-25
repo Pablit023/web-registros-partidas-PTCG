@@ -19,6 +19,8 @@ export interface CatalogCard extends CardBrief {
 export interface CardSet {
   id: string;
   name: string;
+  /** Como la llaman casi todas las apps. */
+  englishName?: string;
   total: number;
   /** Dirección del logotipo. */
   logo?: string;
