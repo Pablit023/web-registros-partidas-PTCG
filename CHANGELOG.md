@@ -7,6 +7,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), y
 
 ## [Unreleased]
 
+## [0.0.44] - 2026-12-25
+
+### Added
+
+- La colección se puede exportar a un archivo JSON, con cada carta, su expansión, su número, su variante, su idioma, su estado y sus copias.
+- _Importar_, en _Colección_: trae las cartas de ese archivo, de una copia de seguridad o del JSON de otra app. Antes de guardar nada dice cuáles ha encontrado, cuáles no y de cuáles hay varias ediciones. Se eligen dos formas: sumarlas a las que ya tienes o sustituir la colección. Las dos se pueden deshacer.
+
 ## [0.0.43] - 2026-12-25
 
 ### Added
